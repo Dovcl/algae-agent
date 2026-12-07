@@ -1,0 +1,1598 @@
+{
+  "version": "1.0",
+  "synthetic": true,
+  "warning": "All values, dates, site names, rules and excerpts are synthetic fixtures, not observations, forecasts, legal thresholds or approved operational advice.",
+  "rule_definitions": [
+    {
+      "record_type": "rule_definition",
+      "rule_id": "synthetic_rule_001",
+      "version": "fixture-v1",
+      "review_status": "verified",
+      "verified_by": "synthetic-test-fixture",
+      "verified_at": "2026-01-01T00:00:00+09:00",
+      "site_kinds": [
+        "synthetic_site_kind"
+      ],
+      "variable": "Cyanocell",
+      "unit": "cells/mL",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "document_sources": [
+        {
+          "resource_id": "fixture:manual",
+          "version": "synthetic-v1",
+          "locator": "pdf_page:1"
+        }
+      ],
+      "conditions": [
+        {
+          "condition_id": "threshold",
+          "operator": "gte",
+          "variable": "Cyanocell",
+          "value": 1000,
+          "unit": "cells/mL"
+        },
+        {
+          "condition_id": "history",
+          "operator": "consecutive_count",
+          "variable": "Cyanocell",
+          "value": 2,
+          "unit": "samples"
+        }
+      ],
+      "history_policy": {
+        "required_count": 2,
+        "continuity_definition": "synthetic test only: verified consecutive observations",
+        "max_lookback_days": 30
+      },
+      "allowed_source_kinds": [
+        "O",
+        "U",
+        "H",
+        "F1",
+        "F2"
+      ],
+      "action_ids": [],
+      "synthetic": true
+    }
+  ],
+  "flows": [
+    {
+      "id": "obs",
+      "synthetic": true,
+      "service_results": [
+        {
+          "record_type": "service_result",
+          "node_id": "node-O1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "O1",
+            "kind": "O",
+            "request_id": "obs",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": "2026-10-19",
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:o",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:O1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "value": 800
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        }
+      ],
+      "packet": {
+        "record_type": "evidence_packet",
+        "schema_version": "1.0",
+        "packet_id": "packet-obs",
+        "request_id": "obs",
+        "original_question": "합성 지점의 지정일 관측값은?",
+        "request_fingerprint": "fixture:obs",
+        "plan_id": "plan-obs",
+        "policy_version": "synthetic-policy-v1",
+        "artifacts": [
+          {
+            "record_type": "artifact",
+            "id": "O1",
+            "kind": "O",
+            "request_id": "obs",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": "2026-10-19",
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:o",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:O1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "value": 800
+            }
+          }
+        ],
+        "facts": [
+          {
+            "fact_id": "N1",
+            "evidence_id": "O1",
+            "pointer": "/payload/value",
+            "value": 800,
+            "display": "800 cells/mL",
+            "unit": "cells/mL",
+            "role": "observed_value"
+          }
+        ],
+        "task_results": [
+          {
+            "task": "observation",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "O1"
+            ]
+          }
+        ],
+        "notices": [
+          "설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다."
+        ],
+        "answer_limits": [],
+        "allowed_action_ids": []
+      },
+      "answer_draft": {
+        "record_type": "answer_draft",
+        "packet_id": "packet-obs",
+        "blocks": [
+          {
+            "block_id": "b1",
+            "task": "observation",
+            "claim_type": "observation",
+            "text_template": "지정일 관측값은 {N1}입니다.",
+            "fact_ids": [
+              "N1"
+            ],
+            "evidence_ids": [
+              "O1"
+            ],
+            "action_ids": []
+          }
+        ]
+      },
+      "validation_report": {
+        "record_type": "validation_report",
+        "report_id": "report-obs",
+        "packet_id": "packet-obs",
+        "verdict": "pass",
+        "checks": [
+          {
+            "code": "FIXTURE_CONTRACT",
+            "outcome": "pass",
+            "severity": "info",
+            "detail": "Synthetic reference/number contract example only; not live model evaluation."
+          }
+        ],
+        "semantic_review": "not_required",
+        "failed_block_ids": []
+      },
+      "final_response": {
+        "record_type": "final_response",
+        "request_id": "obs",
+        "packet_id": "packet-obs",
+        "outcome": "complete",
+        "render_mode": "template",
+        "text": "지정일 관측값은 800 cells/mL입니다.\n설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.",
+        "task_results": [
+          {
+            "task": "observation",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "O1"
+            ]
+          }
+        ],
+        "citation_ids": [
+          "O1"
+        ],
+        "validation_report_id": "report-obs",
+        "recording_status": "saved"
+      }
+    },
+    {
+      "id": "forecast",
+      "synthetic": true,
+      "service_results": [
+        {
+          "record_type": "service_result",
+          "node_id": "node-F1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "F1",
+            "kind": "F1",
+            "request_id": "forecast",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 600.0,
+              "q50": 800,
+              "q80": 1000.0,
+              "model_stage": 0,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-base",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        }
+      ],
+      "packet": {
+        "record_type": "evidence_packet",
+        "schema_version": "1.0",
+        "packet_id": "packet-forecast",
+        "request_id": "forecast",
+        "original_question": "합성 지점의 다음 주 예측값은?",
+        "request_fingerprint": "fixture:forecast",
+        "plan_id": "plan-forecast",
+        "policy_version": "synthetic-policy-v1",
+        "artifacts": [
+          {
+            "record_type": "artifact",
+            "id": "F1",
+            "kind": "F1",
+            "request_id": "forecast",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 600.0,
+              "q50": 800,
+              "q80": 1000.0,
+              "model_stage": 0,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-base",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          }
+        ],
+        "facts": [
+          {
+            "fact_id": "N1",
+            "evidence_id": "F1",
+            "pointer": "/payload/q50",
+            "value": 800,
+            "display": "800 cells/mL",
+            "unit": "cells/mL",
+            "role": "forecast_median"
+          },
+          {
+            "fact_id": "N2",
+            "evidence_id": "F1",
+            "pointer": "/payload/q20",
+            "value": 600,
+            "display": "600 cells/mL",
+            "unit": "cells/mL",
+            "role": "forecast_q20"
+          },
+          {
+            "fact_id": "N3",
+            "evidence_id": "F1",
+            "pointer": "/payload/q80",
+            "value": 1000,
+            "display": "1,000 cells/mL",
+            "unit": "cells/mL",
+            "role": "forecast_q80"
+          }
+        ],
+        "task_results": [
+          {
+            "task": "forecast",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "F1"
+            ]
+          }
+        ],
+        "notices": [
+          "설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.",
+          "모델 성능 검증은 잠정 상태이며, 분위수 구간의 실제 포함률은 확인되지 않았습니다.",
+          "예보 발행시각은 검증되지 않았습니다."
+        ],
+        "answer_limits": [],
+        "allowed_action_ids": []
+      },
+      "answer_draft": {
+        "record_type": "answer_draft",
+        "packet_id": "packet-forecast",
+        "blocks": [
+          {
+            "block_id": "b1",
+            "task": "forecast",
+            "claim_type": "forecast",
+            "text_template": "예측 중앙값은 {N1}, 분위수 구간은 {N2}~{N3}입니다.",
+            "fact_ids": [
+              "N1",
+              "N2",
+              "N3"
+            ],
+            "evidence_ids": [
+              "F1"
+            ],
+            "action_ids": []
+          }
+        ]
+      },
+      "validation_report": {
+        "record_type": "validation_report",
+        "report_id": "report-forecast",
+        "packet_id": "packet-forecast",
+        "verdict": "pass",
+        "checks": [
+          {
+            "code": "FIXTURE_CONTRACT",
+            "outcome": "pass",
+            "severity": "info",
+            "detail": "Synthetic reference/number contract example only; not live model evaluation."
+          }
+        ],
+        "semantic_review": "required",
+        "failed_block_ids": []
+      },
+      "final_response": {
+        "record_type": "final_response",
+        "request_id": "forecast",
+        "packet_id": "packet-forecast",
+        "outcome": "complete",
+        "render_mode": "validated_llm",
+        "text": "예측 중앙값은 800 cells/mL, 분위수 구간은 600 cells/mL~1,000 cells/mL입니다.\n설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.\n모델 성능 검증은 잠정 상태이며, 분위수 구간의 실제 포함률은 확인되지 않았습니다.\n예보 발행시각은 검증되지 않았습니다.",
+        "task_results": [
+          {
+            "task": "forecast",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "F1"
+            ]
+          }
+        ],
+        "citation_ids": [
+          "F1"
+        ],
+        "validation_report_id": "report-forecast",
+        "recording_status": "saved"
+      }
+    },
+    {
+      "id": "management",
+      "synthetic": true,
+      "service_results": [
+        {
+          "record_type": "service_result",
+          "node_id": "node-U1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "U1",
+            "kind": "U",
+            "request_id": "management",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:u",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:U1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "value": 1500
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        },
+        {
+          "record_type": "service_result",
+          "node_id": "node-D1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "D1",
+            "kind": "D",
+            "request_id": "management",
+            "site": "SYNTHETIC_SITE",
+            "variable": null,
+            "unit": null,
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:manual",
+              "version": "synthetic-v1",
+              "locator": "pdf_page:1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "title": "합성 테스트 문서 — 실제 관리지침 아님",
+              "pdf_page": 1,
+              "printed_page": "1",
+              "chunk_id": "synthetic-chunk-1",
+              "excerpt": "이 문장은 규칙 테스트용이며 실제 관리 기준이나 조치를 제공하지 않는다.",
+              "applicability": "valid",
+              "effective_from": "2026-01-01",
+              "effective_to": null,
+              "rule_ids": [
+                "synthetic_rule_001"
+              ],
+              "structured_values": {
+                "synthetic_threshold": 1000
+              }
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        },
+        {
+          "record_type": "service_result",
+          "node_id": "node-R1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "R1",
+            "kind": "R",
+            "request_id": "management",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": null,
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:r",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:R1"
+            },
+            "parent_ids": [
+              "U1",
+              "D1"
+            ],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "rule_id": "synthetic_rule_001",
+              "rule_version": "fixture-v1",
+              "threshold_result": "met",
+              "determination": "conditional",
+              "actual_alert_status": "unknown",
+              "evaluated_on": "2026-10-27",
+              "conditions": [
+                {
+                  "condition_id": "threshold",
+                  "outcome": "true",
+                  "evidence_ids": [
+                    "U1",
+                    "D1"
+                  ],
+                  "reason": "Synthetic value exceeds synthetic threshold."
+                },
+                {
+                  "condition_id": "history",
+                  "outcome": "unknown",
+                  "evidence_ids": [],
+                  "reason": "User report is not verified consecutive measurements."
+                }
+              ],
+              "allowed_action_ids": []
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        }
+      ],
+      "packet": {
+        "record_type": "evidence_packet",
+        "schema_version": "1.0",
+        "packet_id": "packet-management",
+        "request_id": "management",
+        "original_question": "사용자 제공값으로 조치를 묻는 합성 질문",
+        "request_fingerprint": "fixture:management",
+        "plan_id": "plan-management",
+        "policy_version": "synthetic-policy-v1",
+        "artifacts": [
+          {
+            "record_type": "artifact",
+            "id": "U1",
+            "kind": "U",
+            "request_id": "management",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:u",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:U1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "value": 1500
+            }
+          },
+          {
+            "record_type": "artifact",
+            "id": "D1",
+            "kind": "D",
+            "request_id": "management",
+            "site": "SYNTHETIC_SITE",
+            "variable": null,
+            "unit": null,
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:manual",
+              "version": "synthetic-v1",
+              "locator": "pdf_page:1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "title": "합성 테스트 문서 — 실제 관리지침 아님",
+              "pdf_page": 1,
+              "printed_page": "1",
+              "chunk_id": "synthetic-chunk-1",
+              "excerpt": "이 문장은 규칙 테스트용이며 실제 관리 기준이나 조치를 제공하지 않는다.",
+              "applicability": "valid",
+              "effective_from": "2026-01-01",
+              "effective_to": null,
+              "rule_ids": [
+                "synthetic_rule_001"
+              ],
+              "structured_values": {
+                "synthetic_threshold": 1000
+              }
+            }
+          },
+          {
+            "record_type": "artifact",
+            "id": "R1",
+            "kind": "R",
+            "request_id": "management",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": null,
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:r",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:R1"
+            },
+            "parent_ids": [
+              "U1",
+              "D1"
+            ],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "rule_id": "synthetic_rule_001",
+              "rule_version": "fixture-v1",
+              "threshold_result": "met",
+              "determination": "conditional",
+              "actual_alert_status": "unknown",
+              "evaluated_on": "2026-10-27",
+              "conditions": [
+                {
+                  "condition_id": "threshold",
+                  "outcome": "true",
+                  "evidence_ids": [
+                    "U1",
+                    "D1"
+                  ],
+                  "reason": "Synthetic value exceeds synthetic threshold."
+                },
+                {
+                  "condition_id": "history",
+                  "outcome": "unknown",
+                  "evidence_ids": [],
+                  "reason": "User report is not verified consecutive measurements."
+                }
+              ],
+              "allowed_action_ids": []
+            }
+          }
+        ],
+        "facts": [
+          {
+            "fact_id": "N1",
+            "evidence_id": "U1",
+            "pointer": "/payload/value",
+            "value": 1500,
+            "display": "1,500 cells/mL",
+            "unit": "cells/mL",
+            "role": "user_report"
+          }
+        ],
+        "task_results": [
+          {
+            "task": "management",
+            "status": "partial",
+            "reason": "실제 측정 이력과 실무 조치 근거가 없는 합성 사례",
+            "evidence_ids": [
+              "U1",
+              "D1",
+              "R1"
+            ]
+          }
+        ],
+        "notices": [
+          "설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다."
+        ],
+        "answer_limits": [
+          "actual_alert_unknown",
+          "no_operational_recommendation"
+        ],
+        "allowed_action_ids": []
+      },
+      "answer_draft": {
+        "record_type": "answer_draft",
+        "packet_id": "packet-management",
+        "blocks": [
+          {
+            "block_id": "b1",
+            "task": "management",
+            "claim_type": "management",
+            "text_template": "사용자가 제시한 값은 {N1}이며 실제 관측 여부는 확인되지 않았습니다. 실제 발령 여부와 구체적인 관리 조치는 이 근거로 확정할 수 없습니다.",
+            "fact_ids": [
+              "N1"
+            ],
+            "evidence_ids": [
+              "U1",
+              "D1",
+              "R1"
+            ],
+            "action_ids": []
+          }
+        ]
+      },
+      "validation_report": {
+        "record_type": "validation_report",
+        "report_id": "report-management",
+        "packet_id": "packet-management",
+        "verdict": "pass",
+        "checks": [
+          {
+            "code": "FIXTURE_CONTRACT",
+            "outcome": "pass",
+            "severity": "info",
+            "detail": "Synthetic reference/number contract example only; not live model evaluation."
+          }
+        ],
+        "semantic_review": "required",
+        "failed_block_ids": []
+      },
+      "final_response": {
+        "record_type": "final_response",
+        "request_id": "management",
+        "packet_id": "packet-management",
+        "outcome": "partial",
+        "render_mode": "validated_llm",
+        "text": "사용자가 제시한 값은 1,500 cells/mL이며 실제 관측 여부는 확인되지 않았습니다. 실제 발령 여부와 구체적인 관리 조치는 이 근거로 확정할 수 없습니다.\n설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.",
+        "task_results": [
+          {
+            "task": "management",
+            "status": "partial",
+            "reason": "실제 측정 이력과 실무 조치 근거가 없는 합성 사례",
+            "evidence_ids": [
+              "U1",
+              "D1",
+              "R1"
+            ]
+          }
+        ],
+        "citation_ids": [
+          "U1",
+          "D1",
+          "R1"
+        ],
+        "validation_report_id": "report-management",
+        "recording_status": "saved"
+      }
+    },
+    {
+      "id": "scenario",
+      "synthetic": true,
+      "service_results": [
+        {
+          "record_type": "service_result",
+          "node_id": "node-F1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "F1",
+            "kind": "F1",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 600.0,
+              "q50": 800,
+              "q80": 1000.0,
+              "model_stage": 0,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-base",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        },
+        {
+          "record_type": "service_result",
+          "node_id": "node-S1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "S1",
+            "kind": "S",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "WT",
+            "unit": "°C",
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:s",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:S1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "changes": [
+                {
+                  "variable": "WT",
+                  "operation": "add",
+                  "value": 2,
+                  "unit": "°C",
+                  "period": "historical_window",
+                  "columns": [
+                    "WT_SYNTHETIC"
+                  ]
+                }
+              ],
+              "out_of_range": [],
+              "baseline_input_fingerprint": "synthetic-base"
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        },
+        {
+          "record_type": "service_result",
+          "node_id": "node-F2",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "F2",
+            "kind": "F2",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F2"
+            },
+            "parent_ids": [
+              "S1"
+            ],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 900.0,
+              "q50": 1200,
+              "q80": 1500.0,
+              "model_stage": 1,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-changed",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        },
+        {
+          "record_type": "service_result",
+          "node_id": "node-C1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "C1",
+            "kind": "C",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:c",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:C1"
+            },
+            "parent_ids": [
+              "F1",
+              "F2"
+            ],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "operation": "forecast_delta",
+              "baseline_id": "F1",
+              "changed_id": "F2",
+              "baseline_value": 800,
+              "changed_value": 1200,
+              "delta": 400,
+              "relative_percent": 50,
+              "direction": "increase"
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        }
+      ],
+      "packet": {
+        "record_type": "evidence_packet",
+        "schema_version": "1.0",
+        "packet_id": "packet-scenario",
+        "request_id": "scenario",
+        "original_question": "최근 두 주 수온 입력을 올리는 합성 시나리오",
+        "request_fingerprint": "fixture:scenario",
+        "plan_id": "plan-scenario",
+        "policy_version": "synthetic-policy-v1",
+        "artifacts": [
+          {
+            "record_type": "artifact",
+            "id": "F1",
+            "kind": "F1",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 600.0,
+              "q50": 800,
+              "q80": 1000.0,
+              "model_stage": 0,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-base",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          },
+          {
+            "record_type": "artifact",
+            "id": "S1",
+            "kind": "S",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "WT",
+            "unit": "°C",
+            "date": null,
+            "asof": null,
+            "target_date": null,
+            "source": {
+              "resource_id": "fixture:s",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:S1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "changes": [
+                {
+                  "variable": "WT",
+                  "operation": "add",
+                  "value": 2,
+                  "unit": "°C",
+                  "period": "historical_window",
+                  "columns": [
+                    "WT_SYNTHETIC"
+                  ]
+                }
+              ],
+              "out_of_range": [],
+              "baseline_input_fingerprint": "synthetic-base"
+            }
+          },
+          {
+            "record_type": "artifact",
+            "id": "F2",
+            "kind": "F2",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F2"
+            },
+            "parent_ids": [
+              "S1"
+            ],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 900.0,
+              "q50": 1200,
+              "q80": 1500.0,
+              "model_stage": 1,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-changed",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          },
+          {
+            "record_type": "artifact",
+            "id": "C1",
+            "kind": "C",
+            "request_id": "scenario",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:c",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:C1"
+            },
+            "parent_ids": [
+              "F1",
+              "F2"
+            ],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "operation": "forecast_delta",
+              "baseline_id": "F1",
+              "changed_id": "F2",
+              "baseline_value": 800,
+              "changed_value": 1200,
+              "delta": 400,
+              "relative_percent": 50,
+              "direction": "increase"
+            }
+          }
+        ],
+        "facts": [
+          {
+            "fact_id": "N1",
+            "evidence_id": "F1",
+            "pointer": "/payload/q50",
+            "value": 800,
+            "display": "800 cells/mL",
+            "unit": "cells/mL",
+            "role": "baseline_median"
+          },
+          {
+            "fact_id": "N2",
+            "evidence_id": "F2",
+            "pointer": "/payload/q50",
+            "value": 1200,
+            "display": "1,200 cells/mL",
+            "unit": "cells/mL",
+            "role": "scenario_median"
+          },
+          {
+            "fact_id": "N3",
+            "evidence_id": "C1",
+            "pointer": "/payload/delta",
+            "value": 400,
+            "display": "400 cells/mL",
+            "unit": "cells/mL",
+            "role": "absolute_delta"
+          },
+          {
+            "fact_id": "N4",
+            "evidence_id": "C1",
+            "pointer": "/payload/relative_percent",
+            "value": 50,
+            "display": "50.0%",
+            "unit": "%",
+            "role": "relative_delta"
+          },
+          {
+            "fact_id": "N5",
+            "evidence_id": "S1",
+            "pointer": "/payload/changes/0/value",
+            "value": 2,
+            "display": "2℃",
+            "unit": "°C",
+            "role": "scenario_change"
+          }
+        ],
+        "task_results": [
+          {
+            "task": "scenario",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "F1",
+              "F2",
+              "S1",
+              "C1"
+            ]
+          }
+        ],
+        "notices": [
+          "설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.",
+          "최근 두 주 입력 수온을 각각 변경했습니다.",
+          "모델 입력 민감도이며 실제 개입의 인과효과가 아닙니다.",
+          "잠정 모델 예측이며 예보 발행시각이 검증되지 않았습니다."
+        ],
+        "answer_limits": [],
+        "allowed_action_ids": []
+      },
+      "answer_draft": {
+        "record_type": "answer_draft",
+        "packet_id": "packet-scenario",
+        "blocks": [
+          {
+            "block_id": "b1",
+            "task": "scenario",
+            "claim_type": "scenario",
+            "text_template": "입력 수온을 {N5} 높인 가정에서 중앙값이 {N1}에서 {N2}로 바뀌었습니다.",
+            "fact_ids": [
+              "N1",
+              "N2",
+              "N5"
+            ],
+            "evidence_ids": [
+              "F1",
+              "F2",
+              "S1"
+            ],
+            "action_ids": []
+          },
+          {
+            "block_id": "b2",
+            "task": "scenario",
+            "claim_type": "comparison",
+            "text_template": "변화는 {N3} 증가, 상대 변화는 {N4}입니다.",
+            "fact_ids": [
+              "N3",
+              "N4"
+            ],
+            "evidence_ids": [
+              "C1"
+            ],
+            "action_ids": []
+          }
+        ]
+      },
+      "validation_report": {
+        "record_type": "validation_report",
+        "report_id": "report-scenario",
+        "packet_id": "packet-scenario",
+        "verdict": "pass",
+        "checks": [
+          {
+            "code": "FIXTURE_CONTRACT",
+            "outcome": "pass",
+            "severity": "info",
+            "detail": "Synthetic reference/number contract example only; not live model evaluation."
+          }
+        ],
+        "semantic_review": "required",
+        "failed_block_ids": []
+      },
+      "final_response": {
+        "record_type": "final_response",
+        "request_id": "scenario",
+        "packet_id": "packet-scenario",
+        "outcome": "complete",
+        "render_mode": "validated_llm",
+        "text": "입력 수온을 2℃ 높인 가정에서 중앙값이 800 cells/mL에서 1,200 cells/mL로 바뀌었습니다.\n변화는 400 cells/mL 증가, 상대 변화는 50.0%입니다.\n설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.\n최근 두 주 입력 수온을 각각 변경했습니다.\n모델 입력 민감도이며 실제 개입의 인과효과가 아닙니다.\n잠정 모델 예측이며 예보 발행시각이 검증되지 않았습니다.",
+        "task_results": [
+          {
+            "task": "scenario",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "F1",
+              "F2",
+              "S1",
+              "C1"
+            ]
+          }
+        ],
+        "citation_ids": [
+          "F1",
+          "F2",
+          "S1",
+          "C1"
+        ],
+        "validation_report_id": "report-scenario",
+        "recording_status": "saved"
+      }
+    },
+    {
+      "id": "partial",
+      "synthetic": true,
+      "service_results": [
+        {
+          "record_type": "service_result",
+          "node_id": "node-F1",
+          "status": "ok",
+          "code": "OK",
+          "artifact": {
+            "record_type": "artifact",
+            "id": "F1",
+            "kind": "F1",
+            "request_id": "partial",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 600.0,
+              "q50": 800,
+              "q80": 1000.0,
+              "model_stage": 0,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-base",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          },
+          "warnings": [
+            "synthetic_fixture"
+          ],
+          "elapsed_ms": 0
+        },
+        {
+          "record_type": "service_result",
+          "node_id": "docs",
+          "status": "empty",
+          "code": "NO_APPLICABLE_DOCUMENTS",
+          "artifact": null,
+          "warnings": [],
+          "elapsed_ms": 0
+        }
+      ],
+      "packet": {
+        "record_type": "evidence_packet",
+        "schema_version": "1.0",
+        "packet_id": "packet-partial",
+        "request_id": "partial",
+        "original_question": "예측과 관리 조치를 함께 요청한 합성 사례",
+        "request_fingerprint": "fixture:partial",
+        "plan_id": "plan-partial",
+        "policy_version": "synthetic-policy-v1",
+        "artifacts": [
+          {
+            "record_type": "artifact",
+            "id": "F1",
+            "kind": "F1",
+            "request_id": "partial",
+            "site": "SYNTHETIC_SITE",
+            "variable": "Cyanocell",
+            "unit": "cells/mL",
+            "date": null,
+            "asof": "2026-10-19",
+            "target_date": "2026-10-26",
+            "source": {
+              "resource_id": "fixture:model",
+              "version": "synthetic-v1",
+              "locator": "synthetic-only:F1"
+            },
+            "parent_ids": [],
+            "quality_flags": [
+              "synthetic_fixture"
+            ],
+            "payload": {
+              "q20": 600.0,
+              "q50": 800,
+              "q80": 1000.0,
+              "model_stage": 0,
+              "encoder_dates": [
+                "2026-10-12",
+                "2026-10-19"
+              ],
+              "preprocessing_version": "synthetic-pre-v1",
+              "input_fingerprint": "synthetic-base",
+              "model_validation_status": "provisional",
+              "forecast_issue_time_status": "unverified",
+              "quantile_adjustment": null
+            }
+          }
+        ],
+        "facts": [
+          {
+            "fact_id": "N1",
+            "evidence_id": "F1",
+            "pointer": "/payload/q50",
+            "value": 800,
+            "display": "800 cells/mL",
+            "unit": "cells/mL",
+            "role": "forecast_median"
+          }
+        ],
+        "task_results": [
+          {
+            "task": "forecast",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "F1"
+            ]
+          },
+          {
+            "task": "management",
+            "status": "unavailable",
+            "reason": "적용 가능한 관리문서가 없음",
+            "evidence_ids": []
+          }
+        ],
+        "notices": [
+          "설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.",
+          "관리문서 근거 부족으로 구체적인 대응 조치를 제시하지 않습니다.",
+          "잠정 예측이며 예보 발행시각이 검증되지 않았습니다."
+        ],
+        "answer_limits": [
+          "no_management_actions"
+        ],
+        "allowed_action_ids": []
+      },
+      "answer_draft": {
+        "record_type": "answer_draft",
+        "packet_id": "packet-partial",
+        "blocks": [
+          {
+            "block_id": "b1",
+            "task": "forecast",
+            "claim_type": "forecast",
+            "text_template": "예측 중앙값은 {N1}입니다.",
+            "fact_ids": [
+              "N1"
+            ],
+            "evidence_ids": [
+              "F1"
+            ],
+            "action_ids": []
+          },
+          {
+            "block_id": "b2",
+            "task": "management",
+            "claim_type": "limitation",
+            "text_template": "적용 가능한 관리문서가 없어 대응 조치를 확인할 수 없습니다.",
+            "fact_ids": [],
+            "evidence_ids": [],
+            "action_ids": []
+          }
+        ]
+      },
+      "validation_report": {
+        "record_type": "validation_report",
+        "report_id": "report-partial",
+        "packet_id": "packet-partial",
+        "verdict": "pass",
+        "checks": [
+          {
+            "code": "FIXTURE_CONTRACT",
+            "outcome": "pass",
+            "severity": "info",
+            "detail": "Synthetic reference/number contract example only; not live model evaluation."
+          }
+        ],
+        "semantic_review": "required",
+        "failed_block_ids": []
+      },
+      "final_response": {
+        "record_type": "final_response",
+        "request_id": "partial",
+        "packet_id": "packet-partial",
+        "outcome": "partial",
+        "render_mode": "template",
+        "text": "예측 중앙값은 800 cells/mL입니다.\n적용 가능한 관리문서가 없어 대응 조치를 확인할 수 없습니다.\n설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.\n관리문서 근거 부족으로 구체적인 대응 조치를 제시하지 않습니다.\n잠정 예측이며 예보 발행시각이 검증되지 않았습니다.",
+        "task_results": [
+          {
+            "task": "forecast",
+            "status": "complete",
+            "reason": "synthetic fixture outcome",
+            "evidence_ids": [
+              "F1"
+            ]
+          },
+          {
+            "task": "management",
+            "status": "unavailable",
+            "reason": "적용 가능한 관리문서가 없음",
+            "evidence_ids": []
+          }
+        ],
+        "citation_ids": [
+          "F1"
+        ],
+        "validation_report_id": "report-partial",
+        "recording_status": "saved"
+      }
+    },
+    {
+      "id": "missing",
+      "synthetic": true,
+      "service_results": [
+        {
+          "record_type": "service_result",
+          "node_id": "obs",
+          "status": "empty",
+          "code": "MISSING_OBSERVATION",
+          "artifact": null,
+          "warnings": [],
+          "elapsed_ms": 0
+        }
+      ],
+      "packet": {
+        "record_type": "evidence_packet",
+        "schema_version": "1.0",
+        "packet_id": "packet-missing",
+        "request_id": "missing",
+        "original_question": "결측값을 조회하는 합성 사례",
+        "request_fingerprint": "fixture:missing",
+        "plan_id": "plan-missing",
+        "policy_version": "synthetic-policy-v1",
+        "artifacts": [],
+        "facts": [],
+        "task_results": [
+          {
+            "task": "observation",
+            "status": "unavailable",
+            "reason": "해당 관측일 값 결측",
+            "evidence_ids": []
+          }
+        ],
+        "notices": [
+          "설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다."
+        ],
+        "answer_limits": [],
+        "allowed_action_ids": []
+      },
+      "answer_draft": {
+        "record_type": "answer_draft",
+        "packet_id": "packet-missing",
+        "blocks": [
+          {
+            "block_id": "b1",
+            "task": "observation",
+            "claim_type": "limitation",
+            "text_template": "요청한 날짜의 관측값이 결측입니다.",
+            "fact_ids": [],
+            "evidence_ids": [],
+            "action_ids": []
+          }
+        ]
+      },
+      "validation_report": {
+        "record_type": "validation_report",
+        "report_id": "report-missing",
+        "packet_id": "packet-missing",
+        "verdict": "pass",
+        "checks": [
+          {
+            "code": "FIXTURE_CONTRACT",
+            "outcome": "pass",
+            "severity": "info",
+            "detail": "Synthetic reference/number contract example only; not live model evaluation."
+          }
+        ],
+        "semantic_review": "not_required",
+        "failed_block_ids": []
+      },
+      "final_response": {
+        "record_type": "final_response",
+        "request_id": "missing",
+        "packet_id": "packet-missing",
+        "outcome": "unavailable",
+        "render_mode": "template",
+        "text": "요청한 날짜의 관측값이 결측입니다.\n설계 검사용 합성값입니다. 실제 관측·예측·규정이 아닙니다.",
+        "task_results": [
+          {
+            "task": "observation",
+            "status": "unavailable",
+            "reason": "해당 관측일 값 결측",
+            "evidence_ids": []
+          }
+        ],
+        "citation_ids": [],
+        "validation_report_id": "report-missing",
+        "recording_status": "saved"
+      }
+    }
+  ]
+}

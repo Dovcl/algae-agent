@@ -1,0 +1,62 @@
+name: Validate deployment framework
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test deployment tools
+        run: python -m unittest discover -s tests -v
+      - name: Test idle shutdown with the actual API stack
+        run: |
+          python -m pip install -r vendor/ui/backend/requirements.txt
+          python -m unittest discover -s tests -p test_idle_api.py -v
+      - name: Validate shell syntax
+        run: |
+          for script in start.sh stop.sh START.command STOP.command scripts/launch.sh scripts/install-docker.sh scripts/lifecycle.sh scripts/idle-watch.sh scripts/requirements.sh; do
+            bash -n "$script"
+          done
+      - name: Validate Compose
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose -f compose.yaml -f compose.gpu.yaml config --quiet
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendor/ui/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: vendor/ui/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: algae-agent:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

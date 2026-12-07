@@ -1,0 +1,326 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "plan_version": {
+      "const": "1.0"
+    },
+    "router_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "enum": [
+        "planned",
+        "defer",
+        "unsupported",
+        "invalid",
+        "control"
+      ]
+    },
+    "requested_tasks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "observation",
+          "forecast",
+          "management",
+          "scenario",
+          "control"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "route_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability_snapshot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_snapshot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource_snapshot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "operation": {
+            "enum": [
+              "site_metadata",
+              "observation_preflight",
+              "observation_read",
+              "forecast_preflight",
+              "forecast_prepare",
+              "forecast_base",
+              "scenario_apply",
+              "forecast_scenario",
+              "scenario_compare",
+              "supplied_value",
+              "result_reference",
+              "retrieval_query",
+              "document_search",
+              "history_requirement",
+              "observation_history",
+              "rule_evaluate",
+              "packet_assemble",
+              "observation_query",
+              "forecast_query",
+              "observation_analyze",
+              "scenario_query"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "bindings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "enum": [
+                    "request",
+                    "node",
+                    "context",
+                    "policy",
+                    "capabilities",
+                    "resource"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pointer": {
+                  "type": "string",
+                  "pattern": "^(/|$)"
+                }
+              },
+              "required": [
+                "source",
+                "ref",
+                "pointer"
+              ]
+            }
+          },
+          "run_when": {
+            "enum": [
+              "dependencies_usable",
+              "after_dependencies_terminal",
+              "history_requested"
+            ]
+          },
+          "evidence_kind": {
+            "enum": [
+              "none",
+              "O",
+              "F1",
+              "F2",
+              "S",
+              "C",
+              "U_or_H",
+              "D",
+              "R",
+              "referenced",
+              "packet"
+            ]
+          },
+          "failure_policy": {
+            "enum": [
+              "stop_dependents",
+              "report"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "operation",
+          "depends_on",
+          "bindings",
+          "run_when",
+          "evidence_kind",
+          "failure_policy"
+        ]
+      }
+    },
+    "task_outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "enum": [
+              "observation",
+              "forecast",
+              "management",
+              "scenario"
+            ]
+          },
+          "node_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "completion_rule": {
+            "enum": [
+              "observation_available",
+              "forecast_valid",
+              "management_supported",
+              "scenario_pair_valid"
+            ]
+          }
+        },
+        "required": [
+          "task",
+          "node_ids",
+          "completion_rule"
+        ]
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "answer_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "enum": [
+            "template",
+            "grounded_explanation",
+            "status_only"
+          ]
+        },
+        "partial_results": {
+          "const": "report_per_task"
+        },
+        "required_disclosures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "numeric_authority": {
+          "const": "validated_artifacts_only"
+        }
+      },
+      "required": [
+        "style",
+        "partial_results",
+        "required_disclosures",
+        "numeric_authority"
+      ]
+    }
+  },
+  "required": [
+    "plan_version",
+    "router_version",
+    "plan_id",
+    "request_id",
+    "decision",
+    "requested_tasks",
+    "route_key",
+    "capability_snapshot",
+    "policy_snapshot",
+    "resource_snapshot",
+    "nodes",
+    "task_outputs",
+    "issues",
+    "answer_contract"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "C4 V2 query router execution plan (design)",
+  "description": "Plans do not execute tools. DAG, source bindings, task coverage and capability checks are additional semantic validations.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "minItems": 1
+          },
+          "task_outputs": {
+            "minItems": 1
+          },
+          "requested_tasks": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "nodes": {
+            "maxItems": 0
+          },
+          "task_outputs": {
+            "maxItems": 0
+          },
+          "answer_contract": {
+            "properties": {
+              "style": {
+                "const": "status_only"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

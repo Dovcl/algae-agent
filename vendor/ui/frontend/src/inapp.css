@@ -1,0 +1,902 @@
+/* 인앱 모드 (?view=app). Figma "03 인앱 시안 (Figure)" 기준.
+   색은 index.css 맨 위 변수(크림 + 물빛)를 그대로 쓰고, 인앱 전용 값만 .inapp 아래에 둔다.
+   InApp.tsx에서만 불러오므로 기본 화면(/)에는 실리지 않는다. 새 클래스는 모두 inapp- 접두사. */
+.inapp {
+  /* 채팅 배경: 배경 시안 1 "크림 세이지" 대각선 그라데이션만 (무늬 없음, 2026-11-21 결정) */
+  --inapp-chat-bg: linear-gradient(143deg, #fcf9f1 0%, #f4f3ec 55%, #e8f0ec 100%);
+  --inapp-bubble-shadow: 0 1px 2px rgb(20 20 19 / 8%);
+  --inapp-pill-shadow: 0 2px 8px rgb(20 20 18 / 6%);
+  --inapp-pill-bg: rgb(255 255 255 / 92%);
+  --inapp-ok-tint: #e2f1e9; /* Figma state/ok-tint (시나리오 아바타) */
+  --inapp-list-w: 376px;
+  --inapp-pad: 24px;
+  --inapp-bubble-w: 372px;
+
+  display: grid;
+  grid-template-columns: var(--inapp-list-w) minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.inapp-only-mob {
+  display: none !important;
+}
+
+/* ── 공용 버튼 ─────────────────────────────────── */
+.inapp-icon-btn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.inapp-icon-btn.is-48 {
+  width: 48px;
+  height: 48px;
+}
+.inapp-icon-btn:hover:not(:disabled) {
+  background: var(--bg-sunken);
+}
+.inapp-icon-btn:disabled {
+  opacity: 0.35;
+}
+.inapp-icon-btn img {
+  display: block;
+}
+
+/* ── 대화 기록 목록 (I01 ChatList) ───────────────── */
+.inapp-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line-default);
+  background: var(--bg-surface);
+}
+.inapp-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px 8px 20px;
+}
+.inapp-list-brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.inapp-list-brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.inapp-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px 8px;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: var(--bg-sunken);
+}
+.inapp-search img {
+  flex: none;
+}
+.inapp-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14.5px;
+  line-height: 20px;
+}
+.inapp-search input::placeholder {
+  color: var(--text-tertiary);
+}
+.inapp-search:focus-within {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 0;
+}
+.inapp-items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 4px 16px;
+  overflow-y: auto;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+.inapp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 72px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+.inapp-item:hover:not(:disabled):not(.is-selected) {
+  background: var(--bg-page);
+}
+.inapp-item.is-selected {
+  background: var(--brand-blue);
+  color: var(--text-on-brand);
+}
+.inapp-item-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.inapp-item-avatar.is-fc {
+  background: var(--brand-blue-tint);
+  color: var(--brand-blue-ink);
+}
+.inapp-item-avatar.is-mg {
+  background: var(--state-warn-tint);
+  color: var(--state-warn);
+}
+.inapp-item-avatar.is-sc {
+  background: var(--inapp-ok-tint);
+  color: var(--text-primary);
+}
+.inapp-item.is-selected .inapp-item-avatar {
+  background: var(--bg-page);
+  color: var(--brand-blue-ink);
+}
+.inapp-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.inapp-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inapp-item-title,
+.inapp-item-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inapp-item-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.inapp-item-time {
+  flex: none;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.inapp-item-preview {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.inapp-item.is-selected .inapp-item-time {
+  color: inherit;
+}
+.inapp-item.is-selected .inapp-item-preview {
+  color: inherit;
+  opacity: 0.88;
+}
+.inapp-list-empty {
+  padding: 16px 12px;
+  color: var(--text-tertiary);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.inapp-list-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line-default);
+}
+.inapp-link {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.inapp-link:hover {
+  background: var(--bg-sunken);
+}
+.inapp-mock {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--state-warn-tint);
+  color: var(--state-warn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* ── 1:1 채팅 ──────────────────────────────────── */
+.inapp-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--inapp-chat-bg);
+}
+
+/* 상단 바: 반투명 흰 알약 (I01 TopBar) */
+.inapp-top {
+  position: absolute;
+  top: 14px;
+  right: var(--inapp-pad);
+  left: var(--inapp-pad);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.inapp-pill {
+  border-radius: 32px;
+  background: var(--inapp-pill-bg);
+  box-shadow: var(--inapp-pill-shadow);
+  backdrop-filter: blur(8px);
+}
+.inapp-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+}
+.inapp-peer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 20px 8px 10px;
+}
+.inapp-peer-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.inapp-peer-name strong {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.inapp-peer-name > span {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inapp-actions {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 4px 6px;
+}
+.inapp-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: 0 8px 30px rgb(20 20 19 / 14%);
+}
+.inapp-menu button,
+.inapp-menu a {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+}
+.inapp-menu button:hover:not(:disabled),
+.inapp-menu a:hover {
+  background: var(--bg-sunken);
+}
+.inapp-menu button:disabled {
+  color: var(--text-tertiary);
+}
+.inapp-menu-note {
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--line-default);
+  color: var(--state-warn);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* 메시지: 적으면 입력창 쪽(아래)에 붙는다 */
+.inapp-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 100px var(--inapp-pad) 16px;
+  overflow-y: auto;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+  /* 위로 올라간 메시지가 반투명 상단 바 뒤로 비치지 않게 흐리게 지운다 */
+  mask-image: linear-gradient(to bottom, transparent 64px, #000 100px);
+}
+.inapp-thread {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+.inapp-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.inapp-row.is-user {
+  justify-content: flex-end;
+}
+.inapp-row + .inapp-row,
+.inapp-date + .inapp-row {
+  margin-top: 14px;
+}
+.inapp-row.is-bot + .inapp-row.is-user,
+.inapp-row.is-bot + .inapp-date + .inapp-row.is-user {
+  margin-top: 22px;
+}
+.inapp-row + .inapp-date {
+  margin-top: 22px;
+}
+.inapp-date {
+  display: flex;
+  justify-content: center;
+}
+.inapp-date span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 72%);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.inapp-date.is-note span {
+  max-width: 90%;
+  text-align: center;
+}
+
+.inapp-avatar {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+.inapp-avatar.is-32 {
+  width: 32px;
+  height: 32px;
+}
+.inapp-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 말풍선 */
+.inapp-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: var(--inapp-bubble-w);
+  padding: 9px 12px 7px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--bg-surface);
+  box-shadow: var(--inapp-bubble-shadow);
+}
+.inapp-bubble.is-wide {
+  width: var(--inapp-bubble-w);
+  gap: 10px;
+  padding-top: 10px;
+}
+.inapp-bubble.is-user {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(560px, 80%);
+  padding: 8px 10px 7px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--brand-blue-tint);
+  box-shadow: none;
+}
+.inapp-user-text,
+.inapp-line {
+  font-size: 15px;
+  line-height: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inapp-user-text {
+  min-width: 0;
+}
+.inapp-line strong {
+  font-weight: 600;
+}
+.inapp-line.is-muted {
+  color: var(--text-secondary);
+}
+.inapp-line.is-ask {
+  font-weight: 600;
+}
+.inapp-hint {
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+/* 근거 ID: 기존 .cite 칩을 문장 끝에 이어 붙이고 말풍선 글자에 맞게 줄인다 */
+.inapp-bubble .cite {
+  margin: 0 0 0 4px;
+  padding: 2px 4px;
+  border-radius: 3.5px;
+  font-size: 10.5px;
+  line-height: 14px;
+  vertical-align: 1px;
+}
+.inapp-time {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.inapp-time.is-user {
+  margin-left: 0;
+  color: var(--brand-blue-ink);
+}
+.inapp-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.inapp-status.is-warn {
+  color: var(--state-warn);
+}
+.inapp-status.is-danger {
+  color: var(--state-danger);
+}
+.inapp-status.is-ask {
+  color: var(--state-ask);
+}
+.inapp-status.is-muted {
+  color: var(--state-muted);
+}
+.inapp-notice {
+  color: var(--state-warn);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.inapp-meta {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.inapp-meta-src {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inapp-meta-src .cite {
+  margin: 0 2px 0 0;
+}
+
+/* 표 말풍선 (InApp/TableBubble): 항목 · 값+단위 · 근거 */
+.inapp-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+.inapp-table-cap {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.inapp-table {
+  overflow: hidden;
+  border: 1px solid var(--line-default);
+  border-radius: 10px;
+  background: var(--bg-page);
+}
+.inapp-table-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+}
+.inapp-table-row + .inapp-table-row {
+  border-top: 1px solid var(--line-default);
+}
+.inapp-table-item {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.inapp-table-value {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.inapp-table-value strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.inapp-table-value small {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.inapp-table-ref {
+  flex: none;
+}
+.inapp-bubble .inapp-table-ref .cite {
+  margin: 0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  vertical-align: 0;
+}
+/* 여러 날짜·문서 표는 기존 DataTable을 말풍선 안에서 가로 스크롤 */
+.inapp-bubble .data-table {
+  margin: 0;
+}
+.inapp-bubble .data-table figcaption {
+  font-size: 12.5px;
+}
+.inapp-bubble .table-scroll {
+  border-radius: 10px;
+  background: var(--bg-page);
+}
+
+/* 그래프 말풍선 (InApp/ChartBubble): 기존 ChartView를 말풍선 폭에 맞춘다 */
+.inapp-chart {
+  padding: 10px 12px;
+  border: 1px solid var(--line-default);
+  border-radius: 10px;
+  background: var(--bg-page);
+  cursor: pointer;
+}
+.inapp-chart:hover {
+  border-color: var(--line-strong);
+}
+.inapp-chart .chart-view {
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.inapp-chart .chart-view > * {
+  flex-basis: 100%;
+}
+.inapp-chart .chart-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.inapp-chart .chart-sub {
+  flex: 0 1 auto;
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  line-height: 18px;
+}
+/* 그림(가로 400)이 말풍선 폭으로 줄어든 만큼 그림 안 글자를 키워 실제 크기를 11px 안팎으로 맞춘다 */
+.inapp-chart .axis-label,
+.inapp-chart .band-label {
+  font-size: 14px;
+}
+.inapp-chart .value-label {
+  font-size: 15px;
+}
+.inapp-chart .legend {
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.inapp-chart .chart-notes {
+  display: none; /* 설명 문단은 크게 보기(시트)에서 보인다 */
+}
+
+/* 처리 중 (InApp/Typing) */
+.inapp-bubble.is-typing {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--text-tertiary);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.inapp-dots {
+  flex: none;
+  animation: inapp-pulse 1.2s ease-in-out infinite;
+}
+@keyframes inapp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.inapp-retry {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.inapp-retry:hover:not(:disabled) {
+  background: var(--bg-sunken);
+}
+
+/* ── 입력창 (InApp/Composer) ───────────────────── */
+.inapp-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px var(--inapp-pad) var(--inapp-pad);
+}
+.inapp-chips {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.inapp-chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 300px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--inapp-pill-bg);
+  box-shadow: var(--inapp-bubble-shadow);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.inapp-chip:hover {
+  background: var(--bg-surface);
+}
+.inapp-chip-type {
+  flex: none;
+  color: var(--brand-blue-ink);
+  font-weight: 600;
+}
+.inapp-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inapp-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.inapp-field {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 13px 20px;
+  border-radius: 26px;
+  background: var(--bg-surface);
+  box-shadow: var(--inapp-bubble-shadow);
+}
+.inapp-field:focus-within {
+  box-shadow:
+    0 0 0 2px var(--brand-blue-tint),
+    var(--inapp-bubble-shadow);
+}
+.inapp-field textarea {
+  width: 100%;
+  max-height: 132px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  line-height: 22px;
+  resize: none;
+}
+.inapp-field textarea::placeholder {
+  color: var(--text-tertiary);
+}
+.inapp-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+.inapp-send:disabled {
+  opacity: 0.4;
+}
+
+/* ── 상세 근거 시트: 기존 EvidencePanel을 넓은 화면에서도 오른쪽에 겹쳐 띄운다 ── */
+@media (min-width: 768px) {
+  .inapp .panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 35;
+    width: min(var(--panel-w), 90vw);
+    box-shadow: -8px 0 30px rgb(20 20 19 / 12%);
+  }
+  .inapp .sheet-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 34;
+    display: block;
+    background: rgb(20 20 19 / 20%);
+  }
+}
+
+/* ── 좁은 화면 (M01~M03, 390×844): 채팅 하나, < 로 대화 기록 ── */
+@media (max-width: 767px) {
+  .inapp {
+    --inapp-pad: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inapp-only-mob {
+    display: grid !important;
+  }
+  .inapp-only-desk {
+    display: none !important;
+  }
+  .inapp-list,
+  .inapp.is-list .inapp-chat {
+    display: none;
+  }
+  .inapp.is-list .inapp-list {
+    display: flex;
+    border-right: 0;
+  }
+  .inapp-top {
+    top: 12px;
+    gap: 8px;
+  }
+  .inapp-peer {
+    gap: 10px;
+    padding: 4px 14px 4px 6px;
+    border-radius: 26px;
+  }
+  .inapp-peer-name strong {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .inapp-peer-name > span {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .inapp-actions {
+    padding: 0;
+    border-radius: 50%;
+  }
+  .inapp-messages {
+    padding-top: 80px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, transparent 52px, #000 80px);
+  }
+  .inapp-chart .axis-label,
+  .inapp-chart .band-label {
+    font-size: 16px;
+  }
+  .inapp-chart .value-label {
+    font-size: 17px;
+  }
+  .inapp-row {
+    gap: 6px;
+  }
+  .inapp-row.is-bot + .inapp-row.is-user,
+  .inapp-row.is-bot + .inapp-date + .inapp-row.is-user,
+  .inapp-row + .inapp-date {
+    margin-top: 20px;
+  }
+  .inapp-row .inapp-avatar.is-32 {
+    width: 30px;
+    height: 30px;
+  }
+  /* 말풍선 300px (390 기준: 366 - 아바타 30 - 간격 6 - 오른쪽 여백 30) */
+  .inapp-bubble,
+  .inapp-bubble.is-wide {
+    max-width: calc(100% - 66px);
+  }
+  .inapp-bubble.is-wide {
+    width: calc(100% - 66px);
+  }
+  .inapp-bubble.is-user {
+    max-width: calc(100% - 30px);
+  }
+  .inapp-user-text {
+    max-width: 236px;
+  }
+  .inapp-dock {
+    padding-bottom: 16px;
+  }
+  .inapp-chip {
+    max-width: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inapp-dots {
+    animation: none;
+  }
+}

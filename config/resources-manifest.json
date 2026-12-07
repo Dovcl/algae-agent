@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-03T08:25:08.791081+00:00",
+  "files": [
+    {
+      "path": "DATA/GUM/BJB_gum_total.csv",
+      "size": 61442,
+      "sha256": "5103c53b44ba8e387190e04ff72c135843d6b033253c712a2d4aec3de8d2ca9e"
+    },
+    {
+      "path": "DATA/GUM/DCH_CD_gum_total.csv",
+      "size": 51855,
+      "sha256": "14ffbaabf5b10a37e9ae4198a853ee34416b6d963d5e3d66a50d7be7b01ed694"
+    },
+    {
+      "path": "DATA/GUM/DCH_HN_gum_total.csv",
+      "size": 26288,
+      "sha256": "263fccfa44af78a61877cf582bf924beaed3203a6c166cf297d2d79a2eff6647"
+    },
+    {
+      "path": "DATA/GUM/DCH_MY_gum_total.csv",
+      "size": 26266,
+      "sha256": "8912ff23387ebd1ddc1a5984d94ad2554138cfeadefe67ca58e5ded60a027677"
+    },
+    {
+      "path": "DATA/GUM/GJB_gum_total.csv",
+      "size": 62199,
+      "sha256": "b5d50806fec3ec45b967001351a02a0b91c341a525847bec73c12349319ba567"
+    },
+    {
+      "path": "DATA/GUM/SaJB_gum_total.csv",
+      "size": 61816,
+      "sha256": "a9e88ff243099b049ad0d735a6244fca7f97247befa308b01bb16dd600e426c8"
+    },
+    {
+      "path": "DATA/HAN/GCB_han_total.csv",
+      "size": 59059,
+      "sha256": "3e9c7fd247001e95d4dda4b8abf77d3162f38d4b792d61ff2583291e01324e21"
+    },
+    {
+      "path": "DATA/HAN/GDDG_han_total.csv",
+      "size": 32540,
+      "sha256": "ad3cbe4a9f431756db6d083c6d9f82f822ed8f25408140ee3a0419994ef0c808"
+    },
+    {
+      "path": "DATA/HAN/GJG_han_total.csv",
+      "size": 32584,
+      "sha256": "c2cd22ac424a4d49423db430b87f20811aefdee56d285e00eb3f248e02f56741"
+    },
+    {
+      "path": "DATA/HAN/HGDG_han_total.csv",
+      "size": 43987,
+      "sha256": "13479fbaae3d4dac6120e3738712a0006d989cbcf139d0e45eba92904fd15183"
+    },
+    {
+      "path": "DATA/HAN/HNDG_han_total.csv",
+      "size": 27067,
+      "sha256": "4a9d787bbc55a63d263a4b2976fc75c8b0fd7cbbaf76d9aa07413ccdad44485d"
+    },
+    {
+      "path": "DATA/HAN/JSCG_han_total.csv",
+      "size": 32643,
+      "sha256": "87153b5875ecabdb1b980678879adace91fadcb853272c7d7009469fe547b4c8"
+    },
+    {
+      "path": "DATA/HAN/MPDG_han_total.csv",
+      "size": 27132,
+      "sha256": "3c59cf2865116c4b56d32ad09afebe1f848664b18b3206b3b3ccb73b8259a966"
+    },
+    {
+      "path": "DATA/HAN/MSDG_han_total.csv",
+      "size": 32485,
+      "sha256": "7d4c5cf4d8afb320d92bec4c744c15815fbafc3dfcf8787faad72d750e22d4e6"
+    },
+    {
+      "path": "DATA/HAN/PDH_BYS_han_total.csv",
+      "size": 49742,
+      "sha256": "3db6f3d93982873e6f3fb953729223db3075b1c03955d53cd078efdad15228c5"
+    },
+    {
+      "path": "DATA/HAN/PDH_DA_han_total.csv",
+      "size": 43765,
+      "sha256": "a7c71d1fc002f097ceabd004674dfa5f4ed5fa99ef06280a052b836a0639442f"
+    },
+    {
+      "path": "DATA/HAN/PDH_SB_han_total.csv",
+      "size": 41013,
+      "sha256": "bfaab0485f418b6b3b516a9b606a7f82937a8e3ddb5edf3bd4f5ba720627a224"
+    },
+    {
+      "path": "DATA/HAN/SSANDG_han_total.csv",
+      "size": 27221,
+      "sha256": "596c280a24156a55deb936282f6ae6d8781fb973bb36195ec20cf8f472d98ffa"
+    },
+    {
+      "path": "DATA/HAN/SSDG_han_total.csv",
+      "size": 27091,
+      "sha256": "1e50527a9203fd100bae2abdc0cb41c156f993e996df02ed44b56a42d6c93f64"
+    },
+    {
+      "path": "DATA/HAN/YC_han_total.csv",
+      "size": 33884,
+      "sha256": "e16fd81be0c1e9abbe87d2b60bb4ae26802b0b8f26576374a929d26b95655f4d"
+    },
+    {
+      "path": "DATA/HAN/YJB_han_total.csv",
+      "size": 60895,
+      "sha256": "70813ec065693bdfacd33dffa8c41218e06d8a20d2b8be222790102d1d37116e"
+    },
+    {
+      "path": "DATA/HAN/YPB_han_total.csv",
+      "size": 61105,
+      "sha256": "9cdb1184c4993f63da4cfeb4b0aeff21d17624d1afbcea918103c8904bc3d339"
+    },
+    {
+      "path": "DATA/NAK/CGB_nak_total.csv",
+      "size": 62272,
+      "sha256": "6a025c32d213b3ff667fa8a8dbbcdaaebd786d9aa22128123646aa689b5b0c13"
+    },
+    {
+      "path": "DATA/NAK/CHB_nak_total.csv",
+      "size": 63218,
+      "sha256": "fa7a24e194e519eed40bcdc5bcc814fc018593c644e4ad4534ef9f55daac8836"
+    },
+    {
+      "path": "DATA/NAK/CS_nak_total.csv",
+      "size": 40962,
+      "sha256": "d663b1cad38f2a8000c25c9b1a07771070cdba19604babef65c50f3a973f9e80"
+    },
+    {
+      "path": "DATA/NAK/DSB_nak_total.csv",
+      "size": 63090,
+      "sha256": "92b0a8b0807cd456689bc3a15fffc1a4441a058a1563faadfc919a3b05593243"
+    },
+    {
+      "path": "DATA/NAK/GJGRB_nak_total.csv",
+      "size": 62753,
+      "sha256": "9e40d8abc5b16dfcd8b80f4951c84fdec12610ec385bb486eea6aee1cbff6365"
+    },
+    {
+      "path": "DATA/NAK/GJGR_nak_total.csv",
+      "size": 40507,
+      "sha256": "8afc4e2fabe546d9dcf4e1a389a12c4db97b446ae34fbc684e66d272575fa447"
+    },
+    {
+      "path": "DATA/NAK/GMB_nak_total.csv",
+      "size": 61925,
+      "sha256": "46a58bee0fa7a8d3253f75ff64fb55f2994945dac1f709312aed92525fc356bf"
+    },
+    {
+      "path": "DATA/NAK/HCB_nak_total.csv",
+      "size": 62988,
+      "sha256": "9acd7653f0caf6e66c67c6c7b364e23d01e54958a37fa6119b7ee1286688c74b"
+    },
+    {
+      "path": "DATA/NAK/HP_nak_total.csv",
+      "size": 39621,
+      "sha256": "00ec94268db7b78ffd8e77ed17d13cda565a193fd625dc3cc822f2d11b0c3ab7"
+    },
+    {
+      "path": "DATA/NAK/JYH_ND_nak_total.csv",
+      "size": 24193,
+      "sha256": "01e7a2c61a5942e4569c1a18cb17dbc37e0578c46edc7f4f4d01c720edac99bc"
+    },
+    {
+      "path": "DATA/NAK/JYH_PM_nak_total.csv",
+      "size": 24197,
+      "sha256": "0465f9d71c9ed9b24ed64fc0539be9337a65b6293b86892d0b21fce14b3e1ee2"
+    },
+    {
+      "path": "DATA/NAK/MGMR_nak_total.csv",
+      "size": 16315,
+      "sha256": "ba915e289779af7f55546133fffbbea1d89129b8ad8bf01ac1992afa2ba9ea21"
+    },
+    {
+      "path": "DATA/NAK/NDB_nak_total.csv",
+      "size": 61132,
+      "sha256": "3c90e66277ec63d1eb659541fe532a44e8079ff6a461198e2a1618da9cb9db62"
+    },
+    {
+      "path": "DATA/NAK/SJB_nak_total.csv",
+      "size": 60954,
+      "sha256": "ae3763678549bf382d648a8566151c41a5ec5156296fe537f15343d40dc0b769"
+    },
+    {
+      "path": "DATA/YOUNG/JSB_young_total.csv",
+      "size": 62224,
+      "sha256": "ac55b59c595b4807b778625d13edcae06bf768ce7780729da6da5a0c7dc32d15"
+    },
+    {
+      "path": "DATA/YOUNG/SCB_young_total.csv",
+      "size": 52851,
+      "sha256": "5e38b808837d5f030d47d23a22d679e5a09bff8a6966c2d05c2de091df224c71"
+    },
+    {
+      "path": "PARSED_DATA/DOC01.json",
+      "size": 1083121,
+      "sha256": "342808fb18fe0e9a929e1f3465234a59a0948cde4d2b785947cba681b1aeffa1"
+    },
+    {
+      "path": "PARSED_DATA/DOC02.json",
+      "size": 350397,
+      "sha256": "a2adbe98ad87a67b2b42da4eb39bab2650ea8d4e9af9db2a3862f9e2d258e8ca"
+    },
+    {
+      "path": "PARSED_DATA/DOC03.json",
+      "size": 176523,
+      "sha256": "e8c13bcf598c3231fcd0d061eb2a4c698b6205ac69c932b8ac3afbf271232eb0"
+    },
+    {
+      "path": "index/chunks.jsonl",
+      "size": 2502038,
+      "sha256": "2c8fc046337995dc781cbfd1392eb0c745be67f6feacf47bf2ebfdffd644b4cc"
+    },
+    {
+      "path": "index/embeddings.npy",
+      "size": 3801216,
+      "sha256": "60dd6311934b2761ebbc4176d0d340ecb5a71a481400ae11886c9407178bcb7a"
+    },
+    {
+      "path": "index/import_report.json",
+      "size": 31963,
+      "sha256": "3c65d41aab7332b9f6a3d6ea838b55e4592a6b17fe1c44063aea2ebde41b57dc"
+    },
+    {
+      "path": "index/specs/concept_sections.json",
+      "size": 3692,
+      "sha256": "9af4a6e62d388ddf785ef29dc4b936bd48549454562d6b05640b88ef8a3742d2"
+    },
+    {
+      "path": "index/specs/management_sections.json",
+      "size": 19604,
+      "sha256": "976f4c8a92859bc155a26cc080eb8605701e0344a632dc6b021baeca1553e754"
+    },
+    {
+      "path": "index/specs/management_topic_locations.json",
+      "size": 32436,
+      "sha256": "2ff922b2f48f570a325b54deebd8cce7cdd9eda0b2373b99a90aba8d302455ac"
+    },
+    {
+      "path": "index/specs/parsed_document_registry.json",
+      "size": 1929,
+      "sha256": "3225b3f28d5597e803c6e8ec923a8eb8f39480bf7d7ce617d288f59dbb5e04ca"
+    },
+    {
+      "path": "index/specs/parsed_review_overrides.json",
+      "size": 4343,
+      "sha256": "19ec6c6135e7481c21e4a69b77dc8cab44faa32c62eab2cb62b63d3f51c0a923"
+    },
+    {
+      "path": "index/specs/runtime_rule_registry.json",
+      "size": 1869,
+      "sha256": "4a3cdbd37eab0722222947c6edd9dd98d1968ae681daa087c872a820885560ec"
+    },
+    {
+      "path": "index/v2_manifest.json",
+      "size": 1612,
+      "sha256": "9f3841b969b8acca9d932f28de6475b1685b29661d509b4732ebb793b33d539e"
+    },
+    {
+      "path": "selected pickle/GUM/BJB_final/dr0.1_lr0.0005_nl8_hid16_emb8_atten4_final_lr0.000500.pt",
+      "size": 538649,
+      "sha256": "eaa9937e238105e4277f446ef2334e9fb07af340be36a162022ecf44c95bfe3d"
+    },
+    {
+      "path": "selected pickle/GUM/GJB_final/dr0.1_lr0.0001_nl2_hid64_emb8_atten4_final_lr0.000100.pt",
+      "size": 2524121,
+      "sha256": "15191668e8cc2369e9ce1c128d106737825a696d6c6862577dae7cd15a863872"
+    },
+    {
+      "path": "selected pickle/GUM/SaJB_final/dr0.1_lr0.001_nl4_hid64_emb16_atten2_final_lr0.000700.pt",
+      "size": 3085673,
+      "sha256": "fb7b5fe188bc735ca72029d55776d5ba62bcae72af5629f6be003a263eedb47b"
+    },
+    {
+      "path": "selected pickle/HAN/GDDG_final/dr0.0_lr0.001_nl2_hid8_emb16_atten4_final_lr0.000700.pt",
+      "size": 318762,
+      "sha256": "3f95b0251d5cd8d5cf97119c0a6a5bac540f351ff5ad26c6ba9f0a35133a9569"
+    },
+    {
+      "path": "selected pickle/HAN/GJG_final/dr0.4_lr0.0001_nl8_hid16_emb32_atten8_final_lr0.000100.pt",
+      "size": 632032,
+      "sha256": "5e7a3367af631279232c34de9eb0a0a3298aa7d2654ac5cc1de9466b1d7812bc"
+    },
+    {
+      "path": "selected pickle/HAN/JSCG_final/dr0.0_lr0.001_nl2_hid32_emb4_atten4_final_lr0.000490.pt",
+      "size": 826538,
+      "sha256": "74f181f5e3744d19e0aa28bae1086b6bbd80bbf4dc3d5e956c76a5e4b25b0f8f"
+    },
+    {
+      "path": "selected pickle/HAN/MSDG_final/dr0.1_lr0.001_nl4_hid64_emb16_atten8_final_lr0.001000.pt",
+      "size": 3289017,
+      "sha256": "d97683732289df926f05a294b637ae19925e6301a8ba870c58f7551204a1f927"
+    },
+    {
+      "path": "selected pickle/MODEL3_LOC_final_results.csv",
+      "size": 5204,
+      "sha256": "3013468ee2bfad722cf8a669b51a67a207986f9e1156d07f8697bca7eff5820b"
+    },
+    {
+      "path": "selected pickle/NAK/CGB_final/dr0.0_lr0.001_nl2_hid64_emb16_atten2_final_lr0.000700.pt",
+      "size": 2547049,
+      "sha256": "61005d7327e0fbd689a568cba26f6c6bd854d785cb5ad30f971a013342685df9"
+    },
+    {
+      "path": "selected pickle/NAK/CHB_final/dr0.0_lr0.001_nl8_hid8_emb32_atten8_final_lr0.001000.pt",
+      "size": 403666,
+      "sha256": "3a5ff5b3e998eaf4f22f9c02b76607de97bcd2ee69646283011f559a27e42d59"
+    },
+    {
+      "path": "selected pickle/NAK/CS_final/dr0.1_lr0.0001_nl2_hid64_emb8_atten4_final_lr0.000100.pt",
+      "size": 2524121,
+      "sha256": "46d6cb4bf4e86bdeab69005ac2c144f3fdd0ad3549ea1df92eb5844b317645b8"
+    },
+    {
+      "path": "selected pickle/NAK/DSB_final/dr0.1_lr0.001_nl8_hid32_emb32_atten8_final_lr0.000700.pt",
+      "size": 1384233,
+      "sha256": "7b3153390d06aea20dd3b8b5a75a5fa1ce001127c63c7f29123db91b5d80cd9e"
+    },
+    {
+      "path": "selected pickle/NAK/GJGRB_final/dr0.0_lr0.0001_nl8_hid32_emb4_atten2_final_lr0.000100.pt",
+      "size": 1232105,
+      "sha256": "c27473fdd2f01232d76854d726d59c4ce369389aa1f4c0626f0972f066e660f5"
+    },
+    {
+      "path": "selected pickle/NAK/GJGR_final/dr0.0_lr0.001_nl2_hid32_emb4_atten8_final_lr0.000490.pt",
+      "size": 863746,
+      "sha256": "af7218d5d36f5c7483061683dda9835a832e96fa1927b9b1d892e362f117fa6e"
+    },
+    {
+      "path": "selected pickle/NAK/GMB_final/dr0.4_lr0.001_nl2_hid8_emb32_atten4_final_lr0.001000.pt",
+      "size": 351338,
+      "sha256": "5548f09418c6a1de43f5d1d41169a1bee3cde582880e97f3aa99c1ee13f4fc18"
+    },
+    {
+      "path": "selected pickle/NAK/HCB_final/dr0.0_lr0.001_nl2_hid8_emb4_atten8_final_lr0.001000.pt",
+      "size": 300043,
+      "sha256": "06e60a441338e29151dfd910657187ab4b98232bfa565658ea4995a7b025e802"
+    },
+    {
+      "path": "selected pickle/NAK/HP_final/dr0.0_lr0.001_nl2_hid64_emb8_atten2_final_lr0.000700.pt",
+      "size": 2455934,
+      "sha256": "3f216aaf869875c7000939b90cea44f0e79c6b2b3e30b048fc218c7364e6c5ea"
+    },
+    {
+      "path": "selected pickle/NAK/MGMR_final/dr0.0_lr0.0005_nl4_hid32_emb8_atten4_final_lr0.000500.pt",
+      "size": 993689,
+      "sha256": "a9911aacbb3af3222fb0b1a67cafe8b78048cec2a2e13c752a12ac7d39577b57"
+    },
+    {
+      "path": "selected pickle/NAK/NDB_final/dr0.2_lr0.001_nl8_hid64_emb8_atten8_final_lr0.000490.pt",
+      "size": 4274962,
+      "sha256": "9c9b74c0ecf0d9c5ea660f86ab9972bce1abb83ebce263e7a51ef105a2cc250b"
+    },
+    {
+      "path": "selected pickle/NAK/SJB_final/dr0.2_lr0.001_nl2_hid64_emb32_atten8_final_lr0.000700.pt",
+      "size": 2933433,
+      "sha256": "09d9de319043bf39d953d98cebcc9acfdce1ec061128c780a33cc5e247481be5"
+    },
+    {
+      "path": "selected pickle/YOUNG/JSB_final/dr0.0_lr0.0005_nl4_hid8_emb8_atten2_final_lr0.000500.pt",
+      "size": 296122,
+      "sha256": "daa3bf07e4e42d0025abc77644de0fa703fca2002c6d9552da716a38d84b6808"
+    },
+    {
+      "path": "selected pickle/YOUNG/SCB_final/dr0.1_lr0.001_nl8_hid16_emb8_atten8_final_lr0.000700.pt",
+      "size": 550802,
+      "sha256": "ddcd28c08928e69bb2b94667b2b55c952a65e5ef159fa358c008fdc9ae116294"
+    },
+    {
+      "path": "관리문서/조류경보제 운영 메뉴얼2025.pdf",
+      "size": 2531487,
+      "sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999"
+    }
+  ],
+  "total_bytes": 44594750
+}

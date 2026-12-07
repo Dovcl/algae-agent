@@ -1,0 +1,1213 @@
+{
+  "description": "Exact parsed block groups; generated with the JSON index",
+  "topics": {
+    "roles": [
+      {
+        "doc": "DOC02.json",
+        "page": 21,
+        "part": 0,
+        "start": 0,
+        "end": 814,
+        "sha256": "801bed2d3510595980b16d0b8064f2d0697ad21fe73684221b9671dbaab084d4",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 1,
+        "start": 0,
+        "end": 289,
+        "sha256": "06c2eb0e3a127d79de807e14f82fdd22164a146a20d8e14a796b61fdd8b8f988",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 2,
+        "start": 0,
+        "end": 605,
+        "sha256": "5bdd459a1adb7d9e0773e7f9c30e5bbef6fd25aaa4c1763a33dc19e9cb828335",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 3,
+        "start": 0,
+        "end": 59,
+        "sha256": "1c39944731d809caca42d2f75670e63d3ee7960e59187d3ad375fbe72c25ca4d",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 0,
+        "start": 0,
+        "end": 491,
+        "sha256": "4c9ae6fcf50b8ee42c8f195869c82ed0a366f140b1b1d4c390c600807903c5f0",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 1,
+        "start": 0,
+        "end": 396,
+        "sha256": "174a4e5f3cb62b3dd2da91275693605439464cc818706aa43893d9e66f0bc322",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 0,
+        "start": 0,
+        "end": 461,
+        "sha256": "9710e98c07a0fed437a6315235eb4d7d43784f7dffaa33f84f3ba232ffa978b1",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "61cf6d80f7819925802c5a7e7412e3de7568b7be18593da8a1333114e6f8cc28",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 2,
+        "start": 0,
+        "end": 512,
+        "sha256": "a1a1bd302e73c97f08dc3bf7f5cca84eb58290621d441c583986daea083bf5ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 0,
+        "start": 0,
+        "end": 866,
+        "sha256": "a20e93c66de9d68d0d62f78bbdb59df685672d8c8aadd5973245dee437c2a962",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 1,
+        "start": 0,
+        "end": 62,
+        "sha256": "0630882af76773fd89d99e71557a2e87916c8f153e38ed9fbed5a3c0234a09ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 2,
+        "start": 0,
+        "end": 199,
+        "sha256": "63cf49099dcb56d5bb7988c3dec418b1a8417947bf7344f5459df1e3a8141eb6",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 3,
+        "start": 0,
+        "end": 370,
+        "sha256": "a88df6178b4c795e1747429fe0df2a0e8fd408aba2dd1d8f015d29a709db8c72",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 4,
+        "start": 0,
+        "end": 59,
+        "sha256": "7ac9f5089b8ca89acccb9ac661061c663f81547ba769e6f920cb4df2283f6313",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 0,
+        "start": 0,
+        "end": 256,
+        "sha256": "4b9b8be46ea13c2ffa761ba3cf4af123e9bbbcb9b0e469ef85878477f5e48b2e",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 1,
+        "start": 0,
+        "end": 365,
+        "sha256": "ae5a9140daf4e843569130330ad78cd598d8f35ffbfd595676e18b196dc18f1d",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 2,
+        "start": 0,
+        "end": 59,
+        "sha256": "3fb7d39c00e793d342167d352917e654c94461df61b3b0a8deab8af09da50496",
+        "segment": "recreation",
+        "stage": "경계"
+      }
+    ],
+    "flow": [
+      {
+        "doc": "DOC02.json",
+        "page": 21,
+        "part": 0,
+        "start": 0,
+        "end": 814,
+        "sha256": "801bed2d3510595980b16d0b8064f2d0697ad21fe73684221b9671dbaab084d4",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 1,
+        "start": 0,
+        "end": 289,
+        "sha256": "06c2eb0e3a127d79de807e14f82fdd22164a146a20d8e14a796b61fdd8b8f988",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 2,
+        "start": 0,
+        "end": 605,
+        "sha256": "5bdd459a1adb7d9e0773e7f9c30e5bbef6fd25aaa4c1763a33dc19e9cb828335",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 0,
+        "start": 0,
+        "end": 491,
+        "sha256": "4c9ae6fcf50b8ee42c8f195869c82ed0a366f140b1b1d4c390c600807903c5f0",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 0,
+        "start": 0,
+        "end": 461,
+        "sha256": "9710e98c07a0fed437a6315235eb4d7d43784f7dffaa33f84f3ba232ffa978b1",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 2,
+        "start": 0,
+        "end": 512,
+        "sha256": "a1a1bd302e73c97f08dc3bf7f5cca84eb58290621d441c583986daea083bf5ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 0,
+        "start": 0,
+        "end": 866,
+        "sha256": "a20e93c66de9d68d0d62f78bbdb59df685672d8c8aadd5973245dee437c2a962",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      }
+    ],
+    "criteria": [
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 0,
+        "start": 0,
+        "end": 144,
+        "sha256": "0dd54defa2fa1e38273cef07122b53b5d66f9380fa328ad20d7e90b4b71519ba",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 1,
+        "start": 0,
+        "end": 163,
+        "sha256": "ac50ed74a6221572eae079d7702a116fd42d8e00684573ad8d1a543d5ef7e043",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 2,
+        "start": 0,
+        "end": 539,
+        "sha256": "36ab2ff85f455500824a82005f85528906e3093c1acf635988556631e4ab6810",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 3,
+        "start": 0,
+        "end": 233,
+        "sha256": "eb4fdde2c9959f6b5a8624683e258c56bddaf157298448fe1bb0c349daeee8de",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 35,
+        "part": 0,
+        "start": 0,
+        "end": 210,
+        "sha256": "daa7cf008a6a2e0df639f09b3f20710569952a3b93c68ae0e5b3fc55a8b5c485",
+        "segment": "all",
+        "stage": "all"
+      }
+    ],
+    "release": [
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 0,
+        "start": 0,
+        "end": 144,
+        "sha256": "0dd54defa2fa1e38273cef07122b53b5d66f9380fa328ad20d7e90b4b71519ba",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 1,
+        "start": 0,
+        "end": 163,
+        "sha256": "ac50ed74a6221572eae079d7702a116fd42d8e00684573ad8d1a543d5ef7e043",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 2,
+        "start": 0,
+        "end": 539,
+        "sha256": "36ab2ff85f455500824a82005f85528906e3093c1acf635988556631e4ab6810",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 3,
+        "start": 0,
+        "end": 233,
+        "sha256": "eb4fdde2c9959f6b5a8624683e258c56bddaf157298448fe1bb0c349daeee8de",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 35,
+        "part": 0,
+        "start": 0,
+        "end": 210,
+        "sha256": "daa7cf008a6a2e0df639f09b3f20710569952a3b93c68ae0e5b3fc55a8b5c485",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 2,
+        "start": 0,
+        "end": 193,
+        "sha256": "22206405369b80917de692527ac1a4e5a873a57ce16d52a590929883421bd6b1",
+        "segment": "water_intake",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 0,
+        "start": 0,
+        "end": 218,
+        "sha256": "646cb71525fbd314cac0a14b5beda7db90e7abace4af136c15565c050d948ffd",
+        "segment": "water_intake",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "869381f197d61f2e8cfe11b31fdd7b4bbe4416ac9ba9c67808c1db116ca8f6d8",
+        "segment": "water_intake",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 3,
+        "start": 0,
+        "end": 175,
+        "sha256": "f9b1d9f0ba66f9aad63064a566e18b3f576ef18ab9f5f44a5148348ff998509c",
+        "segment": "recreation",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 42,
+        "part": 0,
+        "start": 0,
+        "end": 219,
+        "sha256": "b6a7bed8f44c00b9b99944207d0cfa383b0e9dc33dbd494a1d6bef284e494a8f",
+        "segment": "recreation",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 42,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "0967f8a0a96b22c3ac7bf8fcf392a8fe0e0d555c8fcbc19f544443d9cf7f1406",
+        "segment": "recreation",
+        "stage": "all"
+      }
+    ],
+    "toxin": [
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 0,
+        "start": 0,
+        "end": 144,
+        "sha256": "0dd54defa2fa1e38273cef07122b53b5d66f9380fa328ad20d7e90b4b71519ba",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 1,
+        "start": 0,
+        "end": 163,
+        "sha256": "ac50ed74a6221572eae079d7702a116fd42d8e00684573ad8d1a543d5ef7e043",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 2,
+        "start": 0,
+        "end": 539,
+        "sha256": "36ab2ff85f455500824a82005f85528906e3093c1acf635988556631e4ab6810",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 34,
+        "part": 3,
+        "start": 0,
+        "end": 233,
+        "sha256": "eb4fdde2c9959f6b5a8624683e258c56bddaf157298448fe1bb0c349daeee8de",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 35,
+        "part": 0,
+        "start": 0,
+        "end": 210,
+        "sha256": "daa7cf008a6a2e0df639f09b3f20710569952a3b93c68ae0e5b3fc55a8b5c485",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 1,
+        "start": 0,
+        "end": 289,
+        "sha256": "06c2eb0e3a127d79de807e14f82fdd22164a146a20d8e14a796b61fdd8b8f988",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 2,
+        "start": 0,
+        "end": 605,
+        "sha256": "5bdd459a1adb7d9e0773e7f9c30e5bbef6fd25aaa4c1763a33dc19e9cb828335",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 3,
+        "start": 0,
+        "end": 59,
+        "sha256": "1c39944731d809caca42d2f75670e63d3ee7960e59187d3ad375fbe72c25ca4d",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 0,
+        "start": 0,
+        "end": 491,
+        "sha256": "4c9ae6fcf50b8ee42c8f195869c82ed0a366f140b1b1d4c390c600807903c5f0",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 1,
+        "start": 0,
+        "end": 396,
+        "sha256": "174a4e5f3cb62b3dd2da91275693605439464cc818706aa43893d9e66f0bc322",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 0,
+        "start": 0,
+        "end": 461,
+        "sha256": "9710e98c07a0fed437a6315235eb4d7d43784f7dffaa33f84f3ba232ffa978b1",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "61cf6d80f7819925802c5a7e7412e3de7568b7be18593da8a1333114e6f8cc28",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 2,
+        "start": 0,
+        "end": 512,
+        "sha256": "a1a1bd302e73c97f08dc3bf7f5cca84eb58290621d441c583986daea083bf5ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 0,
+        "start": 0,
+        "end": 866,
+        "sha256": "a20e93c66de9d68d0d62f78bbdb59df685672d8c8aadd5973245dee437c2a962",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 1,
+        "start": 0,
+        "end": 62,
+        "sha256": "0630882af76773fd89d99e71557a2e87916c8f153e38ed9fbed5a3c0234a09ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 2,
+        "start": 0,
+        "end": 199,
+        "sha256": "63cf49099dcb56d5bb7988c3dec418b1a8417947bf7344f5459df1e3a8141eb6",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 3,
+        "start": 0,
+        "end": 370,
+        "sha256": "a88df6178b4c795e1747429fe0df2a0e8fd408aba2dd1d8f015d29a709db8c72",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 4,
+        "start": 0,
+        "end": 59,
+        "sha256": "7ac9f5089b8ca89acccb9ac661061c663f81547ba769e6f920cb4df2283f6313",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 0,
+        "start": 0,
+        "end": 256,
+        "sha256": "4b9b8be46ea13c2ffa761ba3cf4af123e9bbbcb9b0e469ef85878477f5e48b2e",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 1,
+        "start": 0,
+        "end": 365,
+        "sha256": "ae5a9140daf4e843569130330ad78cd598d8f35ffbfd595676e18b196dc18f1d",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 2,
+        "start": 0,
+        "end": 59,
+        "sha256": "3fb7d39c00e793d342167d352917e654c94461df61b3b0a8deab8af09da50496",
+        "segment": "recreation",
+        "stage": "경계"
+      }
+    ],
+    "actions": [
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 1,
+        "start": 0,
+        "end": 289,
+        "sha256": "06c2eb0e3a127d79de807e14f82fdd22164a146a20d8e14a796b61fdd8b8f988",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 2,
+        "start": 0,
+        "end": 605,
+        "sha256": "5bdd459a1adb7d9e0773e7f9c30e5bbef6fd25aaa4c1763a33dc19e9cb828335",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 3,
+        "start": 0,
+        "end": 59,
+        "sha256": "1c39944731d809caca42d2f75670e63d3ee7960e59187d3ad375fbe72c25ca4d",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 0,
+        "start": 0,
+        "end": 491,
+        "sha256": "4c9ae6fcf50b8ee42c8f195869c82ed0a366f140b1b1d4c390c600807903c5f0",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 1,
+        "start": 0,
+        "end": 396,
+        "sha256": "174a4e5f3cb62b3dd2da91275693605439464cc818706aa43893d9e66f0bc322",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 0,
+        "start": 0,
+        "end": 461,
+        "sha256": "9710e98c07a0fed437a6315235eb4d7d43784f7dffaa33f84f3ba232ffa978b1",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "61cf6d80f7819925802c5a7e7412e3de7568b7be18593da8a1333114e6f8cc28",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 2,
+        "start": 0,
+        "end": 512,
+        "sha256": "a1a1bd302e73c97f08dc3bf7f5cca84eb58290621d441c583986daea083bf5ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 0,
+        "start": 0,
+        "end": 866,
+        "sha256": "a20e93c66de9d68d0d62f78bbdb59df685672d8c8aadd5973245dee437c2a962",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 1,
+        "start": 0,
+        "end": 62,
+        "sha256": "0630882af76773fd89d99e71557a2e87916c8f153e38ed9fbed5a3c0234a09ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 2,
+        "start": 0,
+        "end": 199,
+        "sha256": "63cf49099dcb56d5bb7988c3dec418b1a8417947bf7344f5459df1e3a8141eb6",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 3,
+        "start": 0,
+        "end": 370,
+        "sha256": "a88df6178b4c795e1747429fe0df2a0e8fd408aba2dd1d8f015d29a709db8c72",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 4,
+        "start": 0,
+        "end": 59,
+        "sha256": "7ac9f5089b8ca89acccb9ac661061c663f81547ba769e6f920cb4df2283f6313",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 0,
+        "start": 0,
+        "end": 256,
+        "sha256": "4b9b8be46ea13c2ffa761ba3cf4af123e9bbbcb9b0e469ef85878477f5e48b2e",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 1,
+        "start": 0,
+        "end": 365,
+        "sha256": "ae5a9140daf4e843569130330ad78cd598d8f35ffbfd595676e18b196dc18f1d",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 2,
+        "start": 0,
+        "end": 59,
+        "sha256": "3fb7d39c00e793d342167d352917e654c94461df61b3b0a8deab8af09da50496",
+        "segment": "recreation",
+        "stage": "경계"
+      }
+    ],
+    "frequency": [
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 1,
+        "start": 0,
+        "end": 289,
+        "sha256": "06c2eb0e3a127d79de807e14f82fdd22164a146a20d8e14a796b61fdd8b8f988",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 2,
+        "start": 0,
+        "end": 605,
+        "sha256": "5bdd459a1adb7d9e0773e7f9c30e5bbef6fd25aaa4c1763a33dc19e9cb828335",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 3,
+        "start": 0,
+        "end": 59,
+        "sha256": "1c39944731d809caca42d2f75670e63d3ee7960e59187d3ad375fbe72c25ca4d",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 0,
+        "start": 0,
+        "end": 491,
+        "sha256": "4c9ae6fcf50b8ee42c8f195869c82ed0a366f140b1b1d4c390c600807903c5f0",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 1,
+        "start": 0,
+        "end": 396,
+        "sha256": "174a4e5f3cb62b3dd2da91275693605439464cc818706aa43893d9e66f0bc322",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 0,
+        "start": 0,
+        "end": 461,
+        "sha256": "9710e98c07a0fed437a6315235eb4d7d43784f7dffaa33f84f3ba232ffa978b1",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "61cf6d80f7819925802c5a7e7412e3de7568b7be18593da8a1333114e6f8cc28",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 2,
+        "start": 0,
+        "end": 512,
+        "sha256": "a1a1bd302e73c97f08dc3bf7f5cca84eb58290621d441c583986daea083bf5ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 0,
+        "start": 0,
+        "end": 866,
+        "sha256": "a20e93c66de9d68d0d62f78bbdb59df685672d8c8aadd5973245dee437c2a962",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 1,
+        "start": 0,
+        "end": 62,
+        "sha256": "0630882af76773fd89d99e71557a2e87916c8f153e38ed9fbed5a3c0234a09ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 2,
+        "start": 0,
+        "end": 199,
+        "sha256": "63cf49099dcb56d5bb7988c3dec418b1a8417947bf7344f5459df1e3a8141eb6",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 3,
+        "start": 0,
+        "end": 370,
+        "sha256": "a88df6178b4c795e1747429fe0df2a0e8fd408aba2dd1d8f015d29a709db8c72",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 4,
+        "start": 0,
+        "end": 59,
+        "sha256": "7ac9f5089b8ca89acccb9ac661061c663f81547ba769e6f920cb4df2283f6313",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 0,
+        "start": 0,
+        "end": 256,
+        "sha256": "4b9b8be46ea13c2ffa761ba3cf4af123e9bbbcb9b0e469ef85878477f5e48b2e",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 1,
+        "start": 0,
+        "end": 365,
+        "sha256": "ae5a9140daf4e843569130330ad78cd598d8f35ffbfd595676e18b196dc18f1d",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 2,
+        "start": 0,
+        "end": 59,
+        "sha256": "3fb7d39c00e793d342167d352917e654c94461df61b3b0a8deab8af09da50496",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 44,
+        "part": 0,
+        "start": 0,
+        "end": 260,
+        "sha256": "af28a70fe4c4e1de825036072187caed3997026048049741adbd9e8d567c30bb",
+        "segment": "all",
+        "stage": "all"
+      }
+    ],
+    "stage_compare": [
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 1,
+        "start": 0,
+        "end": 289,
+        "sha256": "06c2eb0e3a127d79de807e14f82fdd22164a146a20d8e14a796b61fdd8b8f988",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 2,
+        "start": 0,
+        "end": 605,
+        "sha256": "5bdd459a1adb7d9e0773e7f9c30e5bbef6fd25aaa4c1763a33dc19e9cb828335",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 36,
+        "part": 3,
+        "start": 0,
+        "end": 59,
+        "sha256": "1c39944731d809caca42d2f75670e63d3ee7960e59187d3ad375fbe72c25ca4d",
+        "segment": "water_intake",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 0,
+        "start": 0,
+        "end": 491,
+        "sha256": "4c9ae6fcf50b8ee42c8f195869c82ed0a366f140b1b1d4c390c600807903c5f0",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 37,
+        "part": 1,
+        "start": 0,
+        "end": 396,
+        "sha256": "174a4e5f3cb62b3dd2da91275693605439464cc818706aa43893d9e66f0bc322",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 0,
+        "start": 0,
+        "end": 461,
+        "sha256": "9710e98c07a0fed437a6315235eb4d7d43784f7dffaa33f84f3ba232ffa978b1",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 1,
+        "start": 0,
+        "end": 59,
+        "sha256": "61cf6d80f7819925802c5a7e7412e3de7568b7be18593da8a1333114e6f8cc28",
+        "segment": "water_intake",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 38,
+        "part": 2,
+        "start": 0,
+        "end": 512,
+        "sha256": "a1a1bd302e73c97f08dc3bf7f5cca84eb58290621d441c583986daea083bf5ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 0,
+        "start": 0,
+        "end": 866,
+        "sha256": "a20e93c66de9d68d0d62f78bbdb59df685672d8c8aadd5973245dee437c2a962",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 39,
+        "part": 1,
+        "start": 0,
+        "end": 62,
+        "sha256": "0630882af76773fd89d99e71557a2e87916c8f153e38ed9fbed5a3c0234a09ac",
+        "segment": "water_intake",
+        "stage": "조류대발생"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 2,
+        "start": 0,
+        "end": 199,
+        "sha256": "63cf49099dcb56d5bb7988c3dec418b1a8417947bf7344f5459df1e3a8141eb6",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 3,
+        "start": 0,
+        "end": 370,
+        "sha256": "a88df6178b4c795e1747429fe0df2a0e8fd408aba2dd1d8f015d29a709db8c72",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 40,
+        "part": 4,
+        "start": 0,
+        "end": 59,
+        "sha256": "7ac9f5089b8ca89acccb9ac661061c663f81547ba769e6f920cb4df2283f6313",
+        "segment": "recreation",
+        "stage": "관심"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 0,
+        "start": 0,
+        "end": 256,
+        "sha256": "4b9b8be46ea13c2ffa761ba3cf4af123e9bbbcb9b0e469ef85878477f5e48b2e",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 1,
+        "start": 0,
+        "end": 365,
+        "sha256": "ae5a9140daf4e843569130330ad78cd598d8f35ffbfd595676e18b196dc18f1d",
+        "segment": "recreation",
+        "stage": "경계"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 41,
+        "part": 2,
+        "start": 0,
+        "end": 59,
+        "sha256": "3fb7d39c00e793d342167d352917e654c94461df61b3b0a8deab8af09da50496",
+        "segment": "recreation",
+        "stage": "경계"
+      }
+    ],
+    "sampling": [
+      {
+        "doc": "DOC02.json",
+        "page": 42,
+        "part": 2,
+        "start": 0,
+        "end": 348,
+        "sha256": "4ac844fb1b19130cc4e488256daae96c98fff8433ca7214c6c84eca2ee66c876",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 43,
+        "part": 0,
+        "start": 0,
+        "end": 447,
+        "sha256": "2928a0818ddae9d451298c51f6221c381d7caa0b3a7c1e40d56f80f0b4cdfcb9",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 43,
+        "part": 1,
+        "start": 0,
+        "end": 102,
+        "sha256": "1bb88c2aadd5ef1a7798f0ca93d64dd2cd02c481ae0f53929983ef4ec9c5fc34",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 45,
+        "part": 0,
+        "start": 0,
+        "end": 727,
+        "sha256": "893e5cc32cf6f33f4400737d53ee116bd9760ad4ccac9ce97f3ed7981d6405c2",
+        "segment": "all",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 47,
+        "part": 0,
+        "start": 0,
+        "end": 287,
+        "sha256": "a016633b197a4311855c12d40766d962d15db87bddb08a9883fd0ceed87bc3da",
+        "segment": "water_intake",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 48,
+        "part": 0,
+        "start": 0,
+        "end": 184,
+        "sha256": "2f8e7acc162bf98e7b29c400ae88722b7ccc238297d51d2fab26e6138f9ab9f5",
+        "segment": "water_intake",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 49,
+        "part": 0,
+        "start": 0,
+        "end": 370,
+        "sha256": "9412c0184797105ba19163bf276795bcaecb36a93e6341885418adced017d69d",
+        "segment": "water_intake",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 49,
+        "part": 1,
+        "start": 0,
+        "end": 121,
+        "sha256": "fafd14ae4147e06da252cf10847ecd94c5d6ffec905f0a6427ac99b58775ce1f",
+        "segment": "recreation",
+        "stage": "all"
+      },
+      {
+        "doc": "DOC02.json",
+        "page": 50,
+        "part": 0,
+        "start": 0,
+        "end": 110,
+        "sha256": "ddd47244b6b764acda704b3286f5a12680b3f9efafc2b47b627ca2ba4e32a9bf",
+        "segment": "observation",
+        "stage": "all"
+      }
+    ]
+  }
+}

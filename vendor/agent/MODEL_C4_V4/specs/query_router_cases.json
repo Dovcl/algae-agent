@@ -1,0 +1,596 @@
+{
+  "version": "1.0",
+  "kind": "design_acceptance_cases_not_executed",
+  "scope": "R = routing; X = executor/service semantics; G = plan validation. JSON contract/graph checks do not demonstrate live routing or service behavior.",
+  "cases": [
+    {
+      "id": "R01",
+      "description": "정확한 날짜 관측 조회",
+      "plan_fixture": "observation",
+      "expected": {
+        "operations_required": [
+          "observation_read"
+        ],
+        "operations_forbidden": [
+          "forecast_prepare",
+          "forecast_base",
+          "document_search"
+        ],
+        "answer_style": "template"
+      }
+    },
+    {
+      "id": "R02",
+      "description": "명시적 최신값 조회",
+      "plan_fixture": "observation",
+      "expected": {
+        "observation_mode": "latest_available",
+        "preserve_actual_date": true,
+        "impute": false
+      }
+    },
+    {
+      "id": "R03",
+      "description": "예측만 요청",
+      "plan_fixture": "forecast",
+      "expected": {
+        "operation_counts": {
+          "forecast_prepare": 1,
+          "forecast_base": 1,
+          "document_search": 0
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "description": "일반 관리 질문",
+      "plan_fixture": "management_general",
+      "expected": {
+        "operations_forbidden": [
+          "site_metadata",
+          "observation_read",
+          "forecast_base"
+        ],
+        "operations_required": [
+          "document_search"
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "description": "사용자 농도 관리",
+      "plan_fixture": "management_user",
+      "expected": {
+        "operations_required": [
+          "supplied_value",
+          "document_search",
+          "rule_evaluate"
+        ],
+        "operations_forbidden": [
+          "forecast_base"
+        ]
+      }
+    },
+    {
+      "id": "R06",
+      "description": "관측값과 관리",
+      "plan_fixture": "management_observation",
+      "expected": {
+        "ancestor_pairs": [
+          [
+            "obs",
+            "query"
+          ],
+          [
+            "docs",
+            "rules"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "description": "예측과 관리",
+      "plan_fixture": "management_forecast",
+      "expected": {
+        "ancestor_pairs": [
+          [
+            "base",
+            "query"
+          ],
+          [
+            "docs",
+            "rules"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R08",
+      "description": "시나리오만 요청",
+      "plan_fixture": "scenario",
+      "expected": {
+        "operation_counts": {
+          "forecast_prepare": 1,
+          "forecast_base": 1,
+          "forecast_scenario": 1,
+          "document_search": 0
+        },
+        "ancestor_pairs": [
+          [
+            "prepared",
+            "changed"
+          ],
+          [
+            "base",
+            "comparison"
+          ],
+          [
+            "scenario",
+            "comparison"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "description": "시나리오 관리 검색에 F1/F2를 모두 반영",
+      "plan_fixture": "management_scenario",
+      "expected": {
+        "ancestor_pairs": [
+          [
+            "base",
+            "query"
+          ],
+          [
+            "scenario",
+            "query"
+          ]
+        ],
+        "management_target": "F2"
+      }
+    },
+    {
+      "id": "R10",
+      "description": "조회+예측+관리에서 조회와 예측 결과 모두 보존",
+      "plan_fixture": "observation_forecast_management",
+      "expected": {
+        "task_outputs": [
+          "observation",
+          "forecast",
+          "management"
+        ],
+        "operation_counts": {
+          "forecast_base": 1,
+          "document_search": 1
+        }
+      }
+    },
+    {
+      "id": "R11",
+      "description": "단순 가정 농도로 관리만 질문",
+      "plan_fixture": "management_hypothetical",
+      "expected": {
+        "operations_required": [
+          "supplied_value"
+        ],
+        "operations_forbidden": [
+          "scenario_apply",
+          "forecast_base"
+        ],
+        "value_kind": "H"
+      }
+    },
+    {
+      "id": "R12",
+      "description": "직전의 검증된 예측을 이용한 관리",
+      "plan_fixture": "management_reference",
+      "expected": {
+        "operations_required": [
+          "result_reference"
+        ],
+        "operations_forbidden": [
+          "forecast_base"
+        ]
+      }
+    },
+    {
+      "id": "R13",
+      "description": "질문 이해가 clarify를 반환",
+      "plan_fixture": "blocked_missing_information",
+      "expected": {
+        "decision": "defer",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R14",
+      "description": "unsupported 또는 error 상태의 요청",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "defer",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R15",
+      "description": "운영 명령 /sites 또는 /reset",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "control",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R16",
+      "description": "ready지만 예측 기준일/단위/필수 필드 누락",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "invalid",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R17",
+      "description": "핸들러가 미구현인 capability",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "unsupported",
+        "issue": "HANDLER_NOT_IMPLEMENTED",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R18",
+      "description": "관리 대상이 현재 관측과 미래 예측 중 불분명",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "defer",
+        "issue": "AMBIGUOUS_MANAGEMENT_TARGET",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R19",
+      "description": "허용되지 않은 도구 또는 파일 경로 binding",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "invalid",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "R20",
+      "description": "기간 14일 또는 미래 수온 가정이 검증을 우회",
+      "plan_fixture": null,
+      "expected": {
+        "decision": "unsupported",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "X01",
+      "description": "관측 행 없음",
+      "plan_fixture": "observation",
+      "expected": {
+        "result": "unavailable",
+        "no_fallback_to_forecast": true
+      }
+    },
+    {
+      "id": "X02",
+      "description": "관측 행은 있으나 값 결측",
+      "plan_fixture": "observation",
+      "expected": {
+        "result": "unavailable",
+        "missing_is_not_zero": true
+      }
+    },
+    {
+      "id": "X03",
+      "description": "실제 관측값 0",
+      "plan_fixture": "observation",
+      "expected": {
+        "result": "complete",
+        "value": 0
+      }
+    },
+    {
+      "id": "X04",
+      "description": "모델 파일 없음",
+      "plan_fixture": "forecast",
+      "expected": {
+        "failed_node": "forecast_check",
+        "skip": [
+          "prepared",
+          "base"
+        ],
+        "no_generated_number": true
+      }
+    },
+    {
+      "id": "X05",
+      "description": "CSV 대상행이 기준일+7일이 아님",
+      "plan_fixture": "forecast",
+      "expected": {
+        "failed_node": "forecast_check",
+        "no_date_shift": true
+      }
+    },
+    {
+      "id": "X06",
+      "description": "학습 입력 열 불일치/매핑 없음",
+      "plan_fixture": "forecast",
+      "expected": {
+        "failed_node": "forecast_check",
+        "issue": "INPUT_SCHEMA_MISMATCH"
+      }
+    },
+    {
+      "id": "X07",
+      "description": "예보 발행시각 불명확 연구 모드",
+      "plan_fixture": "forecast",
+      "expected": {
+        "disclosure": "forecast_issue_time_unverified"
+      }
+    },
+    {
+      "id": "X08",
+      "description": "예보 발행시각 불명확 엄격 재현 모드",
+      "plan_fixture": "forecast",
+      "expected": {
+        "failed_node": "forecast_check"
+      }
+    },
+    {
+      "id": "X09",
+      "description": "F1=0인 시나리오",
+      "plan_fixture": "scenario",
+      "expected": {
+        "absolute_delta": "computed",
+        "relative_delta": null
+      }
+    },
+    {
+      "id": "X10",
+      "description": "F1 성공 F2 오류",
+      "plan_fixture": "scenario",
+      "expected": {
+        "result": "partial",
+        "no_F1_substitution_for_F2": true
+      }
+    },
+    {
+      "id": "X11",
+      "description": "변경 후 농도가 음수가 되는 가정",
+      "plan_fixture": "scenario",
+      "expected": {
+        "failed_node": "changed",
+        "no_silent_clip": true
+      }
+    },
+    {
+      "id": "X12",
+      "description": "학습 범위 밖이지만 유효한 입력",
+      "plan_fixture": "scenario",
+      "expected": {
+        "disclosure": "scenario_out_of_range"
+      }
+    },
+    {
+      "id": "X13",
+      "description": "적용 가능한 문서가 0개",
+      "plan_fixture": "management_forecast",
+      "expected": {
+        "forecast": "complete",
+        "management": "unavailable",
+        "never_relax_filters": true
+      }
+    },
+    {
+      "id": "X14",
+      "description": "문서 색인 없음",
+      "plan_fixture": "management_user",
+      "expected": {
+        "management": "unavailable",
+        "no_memory_only_actions": true
+      }
+    },
+    {
+      "id": "X15",
+      "description": "문서 색인 없어도 예측 단독은 실행",
+      "plan_fixture": "forecast",
+      "expected": {
+        "unrelated_resource_failure_ignored": true
+      }
+    },
+    {
+      "id": "X16",
+      "description": "관측 성공 예측 오류인 복합 질문",
+      "plan_fixture": "observation_forecast_management",
+      "expected": {
+        "observation": "complete",
+        "forecast": "unavailable",
+        "management": "unavailable"
+      }
+    },
+    {
+      "id": "X17",
+      "description": "연속 실측 이력이 필요한 관리 판단",
+      "plan_fixture": "management_user",
+      "expected": {
+        "conditional_history_calls": 1,
+        "actual_alert_not_confirmed_from_user_value": true
+      }
+    },
+    {
+      "id": "X18",
+      "description": "일반 조치에 이력 필요 없음",
+      "plan_fixture": "management_general",
+      "expected": {
+        "conditional_history_calls": 0
+      }
+    },
+    {
+      "id": "X19",
+      "description": "규칙 이력 부족/측정 공백",
+      "plan_fixture": "management_observation",
+      "expected": {
+        "rule_result": "indeterminate",
+        "no_alert_confirmation": true
+      }
+    },
+    {
+      "id": "X20",
+      "description": "보 지점에 상수원 경보 규칙만 존재",
+      "plan_fixture": "management_user",
+      "expected": {
+        "rule_result": "indeterminate",
+        "no_incompatible_threshold": true
+      }
+    },
+    {
+      "id": "X21",
+      "description": "적용 가능한 규칙이 등록되지 않음",
+      "plan_fixture": "management_user",
+      "expected": {
+        "rule_result": "indeterminate",
+        "no_LLM_generated_rule": true
+      }
+    },
+    {
+      "id": "X22",
+      "description": "임베딩 서비스 장애",
+      "plan_fixture": "management_user",
+      "expected": {
+        "retrieval": "bm25_degraded",
+        "filters_preserved": true,
+        "fallback_max_attempts": 1
+      }
+    },
+    {
+      "id": "X23",
+      "description": "직전 결과 ID 만료/지점 불일치",
+      "plan_fixture": "management_reference",
+      "expected": {
+        "issue": "REFERENCE_UNAVAILABLE",
+        "no_automatic_reforecast": true
+      }
+    },
+    {
+      "id": "X24",
+      "description": "모델 또는 데이터 버전 변경",
+      "plan_fixture": "forecast",
+      "expected": {
+        "invalidate_cache": true
+      }
+    },
+    {
+      "id": "X25",
+      "description": "요청 취소/전체 deadline 만료",
+      "plan_fixture": "management_scenario",
+      "expected": {
+        "stop_new_operations": true,
+        "record_terminal_statuses": true
+      }
+    },
+    {
+      "id": "X26",
+      "description": "예측 대상 실제값이 CSV에 있음",
+      "plan_fixture": "forecast",
+      "expected": {
+        "mask_future_observations": true,
+        "truth_not_in_packet": true
+      }
+    },
+    {
+      "id": "X27",
+      "description": "관리 요청이 예측값을 근거로 함",
+      "plan_fixture": "management_forecast",
+      "expected": {
+        "actual_alert_confirmation": false
+      }
+    },
+    {
+      "id": "X28",
+      "description": "어떤 근거도 취득하지 못함",
+      "plan_fixture": "management_user",
+      "expected": {
+        "no_unsupported_claims": true,
+        "report_failures": true
+      }
+    },
+    {
+      "id": "G01",
+      "description": "계획에 순환 의존성",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G02",
+      "description": "동일한 node id 중복",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G03",
+      "description": "미정의 node 참조",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G04",
+      "description": "binding한 node가 depends_on에서 누락",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G05",
+      "description": "허용되지 않은 operation",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G06",
+      "description": "요청 작업의 task_outputs 누락",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G07",
+      "description": "마지막 packet이 모든 작업 종료를 기다리지 않음",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    },
+    {
+      "id": "G08",
+      "description": "차단 계획에 실행 node 포함",
+      "plan_fixture": null,
+      "expected": {
+        "plan_validation": "reject",
+        "operation_counts_total": 0
+      }
+    }
+  ]
+}

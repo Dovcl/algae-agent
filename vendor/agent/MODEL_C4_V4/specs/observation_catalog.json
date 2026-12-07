@@ -1,0 +1,1740 @@
+{
+  "version": 1,
+  "sites": {
+    "BJB": {
+      "name": "백제보",
+      "aliases": [
+        "백제보"
+      ],
+      "path": "DATA/GUM/BJB_gum_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_BJB",
+        "Chla_BJB",
+        "Cyanocell_BJB",
+        "TN_BJB",
+        "TP_BJB",
+        "WL_UP_GJB",
+        "WL_BJB",
+        "Discharge_UP_GJB",
+        "Discharge_BJB",
+        "Prec_BJB",
+        "Temp_BJB",
+        "Forecast_Temp_BJB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_BJB",
+        "WT": "WT_BJB",
+        "Chla": "Chla_BJB",
+        "TP": "TP_BJB",
+        "TN": "TN_BJB",
+        "Temp": "Temp_BJB",
+        "Prec": "Prec_BJB",
+        "Discharge": "Discharge_BJB",
+        "WL": "WL_BJB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "DCH_CD": {
+      "name": "금강 DCH_CD",
+      "aliases": [],
+      "path": "DATA/GUM/DCH_CD_gum_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_DCH_CD",
+        "WT_DCH_CD",
+        "Chla_DCH_CD",
+        "TN_DCH_CD",
+        "TP_DCH_CD",
+        "WL_UP_DCH_CD",
+        "WL_DCH_CD",
+        "Discharge_UP_DCH_CD",
+        "Discharge_DCH_CD",
+        "Prec_DCH_CD",
+        "Temp_DCH_CD",
+        "Forecast_Temp_DCH_CD"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_DCH_CD",
+        "WT": "WT_DCH_CD",
+        "Chla": "Chla_DCH_CD",
+        "TP": "TP_DCH_CD",
+        "TN": "TN_DCH_CD",
+        "Temp": "Temp_DCH_CD",
+        "Prec": "Prec_DCH_CD",
+        "Discharge": "Discharge_DCH_CD",
+        "WL": "WL_DCH_CD"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "DCH_HN": {
+      "name": "금강 DCH_HN",
+      "aliases": [],
+      "path": "DATA/GUM/DCH_HN_gum_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_DCH_HN",
+        "Chla_DCH_HN",
+        "Cyanocell_DCH_HN",
+        "TN_DCH_HN",
+        "TP_DCH_HN",
+        "WL_UP_DCH_HN",
+        "WL_DCH_HN",
+        "Discharge_UP_DCH_HN",
+        "Discharge_DCH_HN",
+        "Prec_DCH_HN",
+        "Temp_DCH_HN",
+        "Forecast_Temp_DCH_HN"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_DCH_HN",
+        "WT": "WT_DCH_HN",
+        "Chla": "Chla_DCH_HN",
+        "TP": "TP_DCH_HN",
+        "TN": "TN_DCH_HN",
+        "Temp": "Temp_DCH_HN",
+        "Prec": "Prec_DCH_HN",
+        "Discharge": "Discharge_DCH_HN",
+        "WL": "WL_DCH_HN"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "DCH_MY": {
+      "name": "금강 DCH_MY",
+      "aliases": [],
+      "path": "DATA/GUM/DCH_MY_gum_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_DCH_MY",
+        "Chla_DCH_MY",
+        "Cyanocell_DCH_MY",
+        "TN_DCH_MY",
+        "TP_DCH_MY",
+        "WL_UP_DCH_MY",
+        "WL_DCH_MY",
+        "Discharge_UP_DCH_MY",
+        "Discharge_DCH_MY",
+        "Prec_DCH_MY",
+        "Temp_DCH_MY",
+        "Forecast_Temp_DCH_MY"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_DCH_MY",
+        "WT": "WT_DCH_MY",
+        "Chla": "Chla_DCH_MY",
+        "TP": "TP_DCH_MY",
+        "TN": "TN_DCH_MY",
+        "Temp": "Temp_DCH_MY",
+        "Prec": "Prec_DCH_MY",
+        "Discharge": "Discharge_DCH_MY",
+        "WL": "WL_DCH_MY"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GJB": {
+      "name": "공주보",
+      "aliases": [
+        "공주보"
+      ],
+      "path": "DATA/GUM/GJB_gum_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_GJB",
+        "Chla_GJB",
+        "Cyanocell_GJB",
+        "TN_GJB",
+        "TP_GJB",
+        "WL_UP_SaJB",
+        "WL_GJB",
+        "Discharge_UP_SaJB",
+        "Discharge_GJB",
+        "Prec_GJB",
+        "Temp_GJB",
+        "Forecast_Temp_GJB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GJB",
+        "WT": "WT_GJB",
+        "Chla": "Chla_GJB",
+        "TP": "TP_GJB",
+        "TN": "TN_GJB",
+        "Temp": "Temp_GJB",
+        "Prec": "Prec_GJB",
+        "Discharge": "Discharge_GJB",
+        "WL": "WL_GJB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "SaJB": {
+      "name": "세종보",
+      "aliases": [
+        "세종보"
+      ],
+      "path": "DATA/GUM/SaJB_gum_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_SaJB",
+        "Chla_SaJB",
+        "Cyanocell_SaJB",
+        "TN_SaJB",
+        "TP_SaJB",
+        "WL_UP_DCD",
+        "WL_SaJB",
+        "Discharge_UP_DCD",
+        "Discharge_SaJB",
+        "Prec_SaJB",
+        "Temp_SaJB",
+        "Forecast_Temp_SaJB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_SaJB",
+        "WT": "WT_SaJB",
+        "Chla": "Chla_SaJB",
+        "TP": "TP_SaJB",
+        "TN": "TN_SaJB",
+        "Temp": "Temp_SaJB",
+        "Prec": "Prec_SaJB",
+        "Discharge": "Discharge_SaJB",
+        "WL": "WL_SaJB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GCB": {
+      "name": "한강 GCB",
+      "aliases": [],
+      "path": "DATA/HAN/GCB_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_GCB",
+        "Chla_GCB",
+        "Cyanocell_GCB",
+        "TN_GCB",
+        "TP_GCB",
+        "WL_UP_CJD",
+        "WL_GCB",
+        "Discharge_UP_CJD",
+        "Discharge_GCB",
+        "Prec_GCB",
+        "Temp_GCB",
+        "Forecast_Temp_GCB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GCB",
+        "WT": "WT_GCB",
+        "Chla": "Chla_GCB",
+        "TP": "TP_GCB",
+        "TN": "TN_GCB",
+        "Temp": "Temp_GCB",
+        "Prec": "Prec_GCB",
+        "Discharge": "Discharge_GCB",
+        "WL": "WL_GCB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GDDG": {
+      "name": "한강 강동대교",
+      "aliases": [
+        "강동대교"
+      ],
+      "path": "DATA/HAN/GDDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_GDDG",
+        "WT_GDDG",
+        "Chla_GDDG",
+        "TN_GDDG",
+        "TP_GDDG",
+        "WL_UP_PDD",
+        "WL_GDDG",
+        "Discharge_UP_PDD",
+        "Discharge_GDDG",
+        "Prec_GDDG",
+        "Temp_GDDG",
+        "Forecast_Temp_GDDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GDDG",
+        "WT": "WT_GDDG",
+        "Chla": "Chla_GDDG",
+        "TP": "TP_GDDG",
+        "TN": "TN_GDDG",
+        "Temp": "Temp_GDDG",
+        "Prec": "Prec_GDDG",
+        "Discharge": "Discharge_GDDG",
+        "WL": "WL_GDDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GJG": {
+      "name": "한강 광진교",
+      "aliases": [
+        "광진교"
+      ],
+      "path": "DATA/HAN/GJG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_GJG",
+        "Chla_GJG",
+        "Cyanocell_GJG",
+        "TN_GJG",
+        "TP_GJG",
+        "WL_UP_PDD",
+        "WL_GJG",
+        "Discharge_UP_PDD",
+        "Discharge_GJG",
+        "Prec_GJG",
+        "Temp_GJG",
+        "Forecast_Temp_GJG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GJG",
+        "WT": "WT_GJG",
+        "Chla": "Chla_GJG",
+        "TP": "TP_GJG",
+        "TN": "TN_GJG",
+        "Temp": "Temp_GJG",
+        "Prec": "Prec_GJG",
+        "Discharge": "Discharge_GJG",
+        "WL": "WL_GJG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "HGDG": {
+      "name": "한강 HGDG",
+      "aliases": [],
+      "path": "DATA/HAN/HGDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_HGDG",
+        "Chla_HGDG",
+        "Cyanocell_HGDG",
+        "TN_HGDG",
+        "TP_HGDG",
+        "WL_UP_HGDG",
+        "WL_HGDG",
+        "Discharge_UP_HGDG",
+        "Discharge_HGDG",
+        "Prec_HGDG",
+        "Temp_HGDG",
+        "Forecast_Temp_HGDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_HGDG",
+        "WT": "WT_HGDG",
+        "Chla": "Chla_HGDG",
+        "TP": "TP_HGDG",
+        "TN": "TN_HGDG",
+        "Temp": "Temp_HGDG",
+        "Prec": "Prec_HGDG",
+        "Discharge": "Discharge_HGDG",
+        "WL": "WL_HGDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "HNDG": {
+      "name": "한강 HNDG",
+      "aliases": [],
+      "path": "DATA/HAN/HNDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_HNDG",
+        "WT_HNDG",
+        "Chla_HNDG",
+        "TN_HNDG",
+        "TP_HNDG",
+        "WL_UP_HNDG",
+        "WL_HNDG",
+        "Discharge_UP_HNDG",
+        "Discharge_HNDG",
+        "Prec_HNDG",
+        "Temp_HNDG",
+        "Forecast_Temp_HNDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_HNDG",
+        "WT": "WT_HNDG",
+        "Chla": "Chla_HNDG",
+        "TP": "TP_HNDG",
+        "TN": "TN_HNDG",
+        "Temp": "Temp_HNDG",
+        "Prec": "Prec_HNDG",
+        "Discharge": "Discharge_HNDG",
+        "WL": "WL_HNDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "JSCG": {
+      "name": "한강 잠실철교",
+      "aliases": [
+        "잠실철교"
+      ],
+      "path": "DATA/HAN/JSCG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_JSCG",
+        "WT_JSCG",
+        "Chla_JSCG",
+        "TN_JSCG",
+        "TP_JSCG",
+        "WL_UP_PDD",
+        "WL_JSCG",
+        "Discharge_UP_PDD",
+        "Discharge_JSCG",
+        "Prec_JSCG\\",
+        "Temp_JSCG",
+        "Forecast_Temp_JSCG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_JSCG",
+        "WT": "WT_JSCG",
+        "Chla": "Chla_JSCG",
+        "TP": "TP_JSCG",
+        "TN": "TN_JSCG",
+        "Temp": "Temp_JSCG",
+        "Discharge": "Discharge_JSCG",
+        "WL": "WL_JSCG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "MPDG": {
+      "name": "한강 MPDG",
+      "aliases": [],
+      "path": "DATA/HAN/MPDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_MPDG",
+        "WT_MPDG",
+        "Chla_MPDG",
+        "TN_MPDG",
+        "TP_MPDG",
+        "WL_UP_MPDG",
+        "WL_MPDG",
+        "Discharge_UP_MPDG",
+        "Discharge_MPDG",
+        "Prec_MPDG",
+        "Temp_MPDG",
+        "Forecast_Temp_MPDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_MPDG",
+        "WT": "WT_MPDG",
+        "Chla": "Chla_MPDG",
+        "TP": "TP_MPDG",
+        "TN": "TN_MPDG",
+        "Temp": "Temp_MPDG",
+        "Prec": "Prec_MPDG",
+        "Discharge": "Discharge_MPDG",
+        "WL": "WL_MPDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "MSDG": {
+      "name": "한강 미사대교",
+      "aliases": [
+        "미사대교"
+      ],
+      "path": "DATA/HAN/MSDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_MSDG",
+        "WT_MSDG",
+        "Chla_MSDG",
+        "TN_MSDG",
+        "TP_MSDG",
+        "WL_UP_PDD",
+        "WL_MSDG",
+        "Discharge_UP_PDD",
+        "Discharge_MSDG",
+        "Prec_MSDG",
+        "Temp_MSDG",
+        "Forecast_Temp_MSDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_MSDG",
+        "WT": "WT_MSDG",
+        "Chla": "Chla_MSDG",
+        "TP": "TP_MSDG",
+        "TN": "TN_MSDG",
+        "Temp": "Temp_MSDG",
+        "Prec": "Prec_MSDG",
+        "Discharge": "Discharge_MSDG",
+        "WL": "WL_MSDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "PDH_BYS": {
+      "name": "한강 PDH_BYS",
+      "aliases": [],
+      "path": "DATA/HAN/PDH_BYS_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_PDH_BYS",
+        "WT_PDH_BYS",
+        "Chla_PDH_BYS",
+        "TN_PDH_BYS",
+        "TP_PDH_BYS",
+        "WL_UP_PDH_BYS",
+        "WL_PDH_BYS",
+        "Discharge_UP_PDH_BYS",
+        "Discharge_PDH_BYS",
+        "Prec_PDH_BYS",
+        "Temp_PDH_BYS",
+        "Forecast_Temp_PDH_BYS"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_PDH_BYS",
+        "WT": "WT_PDH_BYS",
+        "Chla": "Chla_PDH_BYS",
+        "TP": "TP_PDH_BYS",
+        "TN": "TN_PDH_BYS",
+        "Temp": "Temp_PDH_BYS",
+        "Prec": "Prec_PDH_BYS",
+        "Discharge": "Discharge_PDH_BYS",
+        "WL": "WL_PDH_BYS"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "PDH_DA": {
+      "name": "한강 PDH_DA",
+      "aliases": [],
+      "path": "DATA/HAN/PDH_DA_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_PDH_DA",
+        "WT_PDH_DA",
+        "Chla_PDH_DA",
+        "TN_PDH_DA",
+        "TP_PDH_DA",
+        "WL_UP_PDH_DA",
+        "WL_PDH_DA",
+        "Discharge_UP_PDH_DA",
+        "Discharge_PDH_DA",
+        "Prec_PDH_DA",
+        "Temp_PDH_DA",
+        "Forecast_Temp_PDH_DA"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_PDH_DA",
+        "WT": "WT_PDH_DA",
+        "Chla": "Chla_PDH_DA",
+        "TP": "TP_PDH_DA",
+        "TN": "TN_PDH_DA",
+        "Temp": "Temp_PDH_DA",
+        "Prec": "Prec_PDH_DA",
+        "Discharge": "Discharge_PDH_DA",
+        "WL": "WL_PDH_DA"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "PDH_SB": {
+      "name": "한강 PDH_SB",
+      "aliases": [],
+      "path": "DATA/HAN/PDH_SB_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_PDH_SB",
+        "WT_PDH_SB",
+        "Chla_PDH_SB",
+        "TN_PDH_SB",
+        "TP_PDH_SB",
+        "Discharge_UP_PDH_SB",
+        "Discharge_PDH_SB",
+        "WL_UP_PDH_SB",
+        "WL_PDH_SB",
+        "Prec_PDH_SB",
+        "Temp_PDH_SB",
+        "Forecast_Temp_PDH_SB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_PDH_SB",
+        "WT": "WT_PDH_SB",
+        "Chla": "Chla_PDH_SB",
+        "TP": "TP_PDH_SB",
+        "TN": "TN_PDH_SB",
+        "Temp": "Temp_PDH_SB",
+        "Prec": "Prec_PDH_SB",
+        "Discharge": "Discharge_PDH_SB",
+        "WL": "WL_PDH_SB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "SSANDG": {
+      "name": "한강 SSANDG",
+      "aliases": [],
+      "path": "DATA/HAN/SSANDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_SSANDG",
+        "WT_SSANDG",
+        "Chla_SSANDG",
+        "TN_SSANDG",
+        "TP_MSDG",
+        "WL_UP_SSANDG",
+        "WL_SSANDG",
+        "Discharge_UP_SSANDG",
+        "Discharge_SSANDG",
+        "Prec_SSANDG",
+        "Temp_SSANDG",
+        "Forecast_Temp_SSANDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_SSANDG",
+        "WT": "WT_SSANDG",
+        "Chla": "Chla_SSANDG",
+        "TN": "TN_SSANDG",
+        "Temp": "Temp_SSANDG",
+        "Prec": "Prec_SSANDG",
+        "Discharge": "Discharge_SSANDG",
+        "WL": "WL_SSANDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "SSDG": {
+      "name": "한강 SSDG",
+      "aliases": [],
+      "path": "DATA/HAN/SSDG_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "Cyanocell_SSDG",
+        "WT_SSDG",
+        "Chla_SSDG",
+        "TN_SSDG",
+        "TP_SSDG",
+        "WL_UP_SSDG",
+        "WL_SSDG",
+        "Discharge_UP_SSDG",
+        "Discharge_SSDG",
+        "Prec_SSDG",
+        "Temp_SSDG",
+        "Forecast_Temp_SSDG"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_SSDG",
+        "WT": "WT_SSDG",
+        "Chla": "Chla_SSDG",
+        "TP": "TP_SSDG",
+        "TN": "TN_SSDG",
+        "Temp": "Temp_SSDG",
+        "Prec": "Prec_SSDG",
+        "Discharge": "Discharge_SSDG",
+        "WL": "WL_SSDG"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "YC": {
+      "name": "한강 YC",
+      "aliases": [],
+      "path": "DATA/HAN/YC_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_YC",
+        "Chla_YC",
+        "Cyanocell_YC",
+        "TN_YC",
+        "TP_YC",
+        "WL_UP_CJD",
+        "WL_GCB",
+        "Discharge_UP_CJD",
+        "Discharge_YC",
+        "Prec_YC",
+        "Temp_YC",
+        "Forecast_Temp_YC"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_YC",
+        "WT": "WT_YC",
+        "Chla": "Chla_YC",
+        "TP": "TP_YC",
+        "TN": "TN_YC",
+        "Temp": "Temp_YC",
+        "Prec": "Prec_YC",
+        "Discharge": "Discharge_YC"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "YJB": {
+      "name": "한강 YJB",
+      "aliases": [],
+      "path": "DATA/HAN/YJB_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_YJB",
+        "Chla_YJB",
+        "Cyanocell_YJB",
+        "TN_YJB",
+        "TP_YJB",
+        "WL_UP_GCB",
+        "WL_YJB",
+        "Discharge_UP_GCB",
+        "Discharge_YJB",
+        "Prec_YJB",
+        "Temp_YJB",
+        "Forecast_Temp_YJB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_YJB",
+        "WT": "WT_YJB",
+        "Chla": "Chla_YJB",
+        "TP": "TP_YJB",
+        "TN": "TN_YJB",
+        "Temp": "Temp_YJB",
+        "Prec": "Prec_YJB",
+        "Discharge": "Discharge_YJB",
+        "WL": "WL_YJB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "YPB": {
+      "name": "한강 YPB",
+      "aliases": [],
+      "path": "DATA/HAN/YPB_han_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_YPB",
+        "Chla_YPB",
+        "Cyanocell_YPB",
+        "TN_YPB",
+        "TP_YPB",
+        "WL_UP_YJB",
+        "WL_YPB",
+        "Discharge_UP_YJB",
+        "Discharge_YPB",
+        "Prec_YPB",
+        "Temp_YPB",
+        "Forecast_Temp_YPB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_YPB",
+        "WT": "WT_YPB",
+        "Chla": "Chla_YPB",
+        "TP": "TP_YPB",
+        "TN": "TN_YPB",
+        "Temp": "Temp_YPB",
+        "Prec": "Prec_YPB",
+        "Discharge": "Discharge_YPB",
+        "WL": "WL_YPB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "CGB": {
+      "name": "칠곡보",
+      "aliases": [
+        "칠곡보"
+      ],
+      "path": "DATA/NAK/CGB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_CGB",
+        "Chla_CGB",
+        "Cyanocell_CGB",
+        "TN_CGB",
+        "TP_CGB",
+        "WL_UP_GMB",
+        "WL_CGB",
+        "Discharge_UP_GMB",
+        "Discharge_CGB",
+        "Prec_CGB",
+        "Temp_CGB",
+        "Forecast_Temp_CGB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_CGB",
+        "WT": "WT_CGB",
+        "Chla": "Chla_CGB",
+        "TP": "TP_CGB",
+        "TN": "TN_CGB",
+        "Temp": "Temp_CGB",
+        "Prec": "Prec_CGB",
+        "Discharge": "Discharge_CGB",
+        "WL": "WL_CGB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "CHB": {
+      "name": "창녕함안보",
+      "aliases": [
+        "창녕함안보",
+        "함안보"
+      ],
+      "path": "DATA/NAK/CHB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_CHB",
+        "Chla_CHB",
+        "Cyanocell_CHB",
+        "TN_CHB",
+        "TP_CHB",
+        "WL_UP_HCB",
+        "WL_CHB",
+        "Discharge_UP_HCB",
+        "Discharge_CHB",
+        "Prec_CHB",
+        "Temp_CHB",
+        "Forecast_Temp_CHB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_CHB",
+        "WT": "WT_CHB",
+        "Chla": "Chla_CHB",
+        "TP": "TP_CHB",
+        "TN": "TN_CHB",
+        "Temp": "Temp_CHB",
+        "Prec": "Prec_CHB",
+        "Discharge": "Discharge_CHB",
+        "WL": "WL_CHB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "CS": {
+      "name": "낙동강 칠서",
+      "aliases": [
+        "칠서"
+      ],
+      "path": "DATA/NAK/CS_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_CS",
+        "Chla_CS",
+        "Cyanocell_CS",
+        "TN_CS",
+        "TP_CS",
+        "WL_UP_HCB",
+        "WL_CHB",
+        "Discharge_UP_HCB",
+        "Discharge_CHB",
+        "Prec_CS",
+        "Temp_CS",
+        "Forecast_Temp_CS"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_CS",
+        "WT": "WT_CS",
+        "Chla": "Chla_CS",
+        "TP": "TP_CS",
+        "TN": "TN_CS",
+        "Temp": "Temp_CS",
+        "Prec": "Prec_CS"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "DSB": {
+      "name": "달성보",
+      "aliases": [
+        "달성보"
+      ],
+      "path": "DATA/NAK/DSB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_DSB",
+        "Chla_DSB",
+        "Cyanocell_DSB",
+        "TN_DSB",
+        "TP_DSB",
+        "WL_UP_GJGRB",
+        "WL_DSB",
+        "Discharge_UP_GJGRB",
+        "Discharge_DSB",
+        "Prec_DSB",
+        "Temp_DSB",
+        "Forecast_Temp_DSB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_DSB",
+        "WT": "WT_DSB",
+        "Chla": "Chla_DSB",
+        "TP": "TP_DSB",
+        "TN": "TN_DSB",
+        "Temp": "Temp_DSB",
+        "Prec": "Prec_DSB",
+        "Discharge": "Discharge_DSB",
+        "WL": "WL_DSB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GJGRB": {
+      "name": "강정고령보",
+      "aliases": [
+        "강정고령보"
+      ],
+      "path": "DATA/NAK/GJGRB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_GJGRB",
+        "Chla_GJGRB",
+        "Cyanocell_GJGRB",
+        "TN_GJGRB",
+        "TP_GJGRB",
+        "WL_UP_CGB",
+        "WL_GJGRB",
+        "Discharge_UP_CGB",
+        "Discharge_GJGRB",
+        "Prec_GJGRB",
+        "Temp_GJGRB",
+        "Forecast_Temp_GJGRB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GJGRB",
+        "WT": "WT_GJGRB",
+        "Chla": "Chla_GJGRB",
+        "TP": "TP_GJGRB",
+        "TN": "TN_GJGRB",
+        "Temp": "Temp_GJGRB",
+        "Prec": "Prec_GJGRB",
+        "Discharge": "Discharge_GJGRB",
+        "WL": "WL_GJGRB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GJGR": {
+      "name": "낙동강 강정·고령",
+      "aliases": [
+        "강정·고령",
+        "강정고령"
+      ],
+      "path": "DATA/NAK/GJGR_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_GJGR",
+        "Chla_GJGR",
+        "Cyanocell_GJGR",
+        "TN_GJGR",
+        "TP_GJGR",
+        "WL_UP_CGB",
+        "WL_GJGRB",
+        "Discharge_UP_CGB",
+        "Discharge_GJGRB",
+        "Prec_GJGRB",
+        "Temp_GJGRB",
+        "Forecast_Temp_GJGRB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GJGR",
+        "WT": "WT_GJGR",
+        "Chla": "Chla_GJGR",
+        "TP": "TP_GJGR",
+        "TN": "TN_GJGR"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "GMB": {
+      "name": "구미보",
+      "aliases": [
+        "구미보"
+      ],
+      "path": "DATA/NAK/GMB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_GMB",
+        "Chla_GMB",
+        "Cyanocell_GMB",
+        "TN_GMB",
+        "TP_GMB",
+        "WL_UP_NDB",
+        "WL_GMB",
+        "Discharge_UP_NDB",
+        "Discharge_GMB",
+        "Prec_GMB",
+        "Temp_GMB",
+        "Forecast_Temp_GMB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_GMB",
+        "WT": "WT_GMB",
+        "Chla": "Chla_GMB",
+        "TP": "TP_GMB",
+        "TN": "TN_GMB",
+        "Temp": "Temp_GMB",
+        "Prec": "Prec_GMB",
+        "Discharge": "Discharge_GMB",
+        "WL": "WL_GMB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "HCB": {
+      "name": "합천창녕보",
+      "aliases": [
+        "합천창녕보"
+      ],
+      "path": "DATA/NAK/HCB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_HCB",
+        "Chla_HCB",
+        "Cyanocell_HCB",
+        "TN_HCB",
+        "TP_HCB",
+        "WL_UP_DSB",
+        "WL_HCB",
+        "Discharge_UP_DSB",
+        "Discharge_HCB",
+        "Prec_HCB",
+        "Temp_HCB",
+        "Forecast_Temp_HCB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_HCB",
+        "WT": "WT_HCB",
+        "Chla": "Chla_HCB",
+        "TP": "TP_HCB",
+        "TN": "TN_HCB",
+        "Temp": "Temp_HCB",
+        "Prec": "Prec_HCB",
+        "Discharge": "Discharge_HCB",
+        "WL": "WL_HCB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "HP": {
+      "name": "낙동강 해평",
+      "aliases": [
+        "해평"
+      ],
+      "path": "DATA/NAK/HP_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_HP",
+        "Chla_HP",
+        "Cyanocell_HP",
+        "TN_HP",
+        "TP_HP",
+        "WL_UP_GMB",
+        "WL_CGB",
+        "Discharge_UP_GMB",
+        "Discharge_CGB",
+        "Prec_HP",
+        "Temp_HP",
+        "Forecast_Temp_HP"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_HP",
+        "WT": "WT_HP",
+        "Chla": "Chla_HP",
+        "TP": "TP_HP",
+        "TN": "TN_HP",
+        "Temp": "Temp_HP",
+        "Prec": "Prec_HP"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "JYH_ND": {
+      "name": "낙동강 JYH_ND",
+      "aliases": [],
+      "path": "DATA/NAK/JYH_ND_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_JYH_ND",
+        "Chla_JYH_ND",
+        "Cyanocell_JYH_ND",
+        "TN_JYH_ND",
+        "TP_JYH_ND",
+        "WL_UP_JYH_ND",
+        "WL_JYH_ND",
+        "Discharge_UP_JYH_ND",
+        "Discharge_JYH_ND",
+        "Prec_JYH_ND",
+        "Temp_JYH_ND",
+        "Forecast_Temp_JYH_ND"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_JYH_ND",
+        "WT": "WT_JYH_ND",
+        "Chla": "Chla_JYH_ND",
+        "TP": "TP_JYH_ND",
+        "TN": "TN_JYH_ND",
+        "Temp": "Temp_JYH_ND",
+        "Prec": "Prec_JYH_ND",
+        "Discharge": "Discharge_JYH_ND",
+        "WL": "WL_JYH_ND"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "JYH_PM": {
+      "name": "낙동강 JYH_PM",
+      "aliases": [],
+      "path": "DATA/NAK/JYH_PM_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_JYH_PM",
+        "Chla_JYH_PM",
+        "Cyanocell_JYH_PM",
+        "TN_JYH_PM",
+        "TP_JYH_PM",
+        "WL_UP_JYH_PM",
+        "WL_JYH_PM",
+        "Discharge_UP_JYH_PM",
+        "Discharge_JYH_PM",
+        "Prec_JYH_PM",
+        "Temp_JYH_PM",
+        "Forecast_Temp_JYH_PM"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_JYH_PM",
+        "WT": "WT_JYH_PM",
+        "Chla": "Chla_JYH_PM",
+        "TP": "TP_JYH_PM",
+        "TN": "TN_JYH_PM",
+        "Temp": "Temp_JYH_PM",
+        "Prec": "Prec_JYH_PM",
+        "Discharge": "Discharge_JYH_PM",
+        "WL": "WL_JYH_PM"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "MGMR": {
+      "name": "낙동강 물금·매리",
+      "aliases": [
+        "물금·매리",
+        "물금매리",
+        "물금",
+        "매리"
+      ],
+      "path": "DATA/NAK/MGMR_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_MGMR",
+        "Chla_MGMR",
+        "Cyanocell_MGMR",
+        "TN_MGMR",
+        "TP_MGMR",
+        "WL_UP_CHB",
+        "WL_MGMR",
+        "Discharge_UP_CHB",
+        "Discharge_MGMR",
+        "Prec_MGMR",
+        "Temp_MGMR",
+        "Forecast_Temp_MGMR"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_MGMR",
+        "WT": "WT_MGMR",
+        "Chla": "Chla_MGMR",
+        "TP": "TP_MGMR",
+        "TN": "TN_MGMR",
+        "Temp": "Temp_MGMR",
+        "Prec": "Prec_MGMR",
+        "Discharge": "Discharge_MGMR",
+        "WL": "WL_MGMR"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "NDB": {
+      "name": "낙단보",
+      "aliases": [
+        "낙단보"
+      ],
+      "path": "DATA/NAK/NDB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_NDB",
+        "Chla_NDB",
+        "Cyanocell_NDB",
+        "TN_NDB",
+        "TP_NDB",
+        "WL_UP_SJB",
+        "WL_NDB",
+        "Discharge_UP_SJB",
+        "Discharge_NDB",
+        "Prec_NDB",
+        "Temp_NDB",
+        "Forecast_Temp_NDB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_NDB",
+        "WT": "WT_NDB",
+        "Chla": "Chla_NDB",
+        "TP": "TP_NDB",
+        "TN": "TN_NDB",
+        "Temp": "Temp_NDB",
+        "Prec": "Prec_NDB",
+        "Discharge": "Discharge_NDB",
+        "WL": "WL_NDB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "SJB": {
+      "name": "상주보",
+      "aliases": [
+        "상주보"
+      ],
+      "path": "DATA/NAK/SJB_nak_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_SJB",
+        "Chla_SJB",
+        "Cyanocell_SJB",
+        "TN_SJB",
+        "TP_SJB",
+        "WL_UP_ADD",
+        "WL_SJB",
+        "Discharge_UP_ADD",
+        "Discharge_SJB",
+        "Prec_SJB",
+        "Temp_SJB",
+        "Forecast_Temp_SJB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_SJB",
+        "WT": "WT_SJB",
+        "Chla": "Chla_SJB",
+        "TP": "TP_SJB",
+        "TN": "TN_SJB",
+        "Temp": "Temp_SJB",
+        "Prec": "Prec_SJB",
+        "Discharge": "Discharge_SJB",
+        "WL": "WL_SJB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "JSB": {
+      "name": "죽산보",
+      "aliases": [
+        "죽산보"
+      ],
+      "path": "DATA/YOUNG/JSB_young_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_JSB",
+        "Chla_JSB",
+        "Cyanocell_JSB",
+        "TN_JSB",
+        "TP_JSB",
+        "WL_UP_SCB",
+        "WL_JSB",
+        "Discharge_UP_SCB",
+        "Discharge_JSB",
+        "Prec_JSB",
+        "Temp_JSB",
+        "Forecast_Temp_JSB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_JSB",
+        "WT": "WT_JSB",
+        "Chla": "Chla_JSB",
+        "TP": "TP_JSB",
+        "TN": "TN_JSB",
+        "Temp": "Temp_JSB",
+        "Prec": "Prec_JSB",
+        "Discharge": "Discharge_JSB",
+        "WL": "WL_JSB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    },
+    "SCB": {
+      "name": "승촌보",
+      "aliases": [
+        "승촌보"
+      ],
+      "path": "DATA/YOUNG/SCB_young_total.csv",
+      "encoding": "cp949",
+      "header": [
+        "Date",
+        "WT_SCB",
+        "Chla_SCB",
+        "Cyanocell_SCB",
+        "TN_SCB",
+        "TP_SCB",
+        "WL_UP",
+        "WL_SCB",
+        "Dischargep_UP_SCB",
+        "Discharge_SCB",
+        "Prec_SCB",
+        "Temp_SCB",
+        "Forecast_Temp_SCB"
+      ],
+      "columns": {
+        "Cyanocell": "Cyanocell_SCB",
+        "WT": "WT_SCB",
+        "Chla": "Chla_SCB",
+        "TP": "TP_SCB",
+        "TN": "TN_SCB",
+        "Temp": "Temp_SCB",
+        "Prec": "Prec_SCB",
+        "Discharge": "Discharge_SCB",
+        "WL": "WL_SCB"
+      },
+      "units": {
+        "Cyanocell": "cells/mL",
+        "WT": "°C",
+        "Chla": "mg/m³",
+        "TP": "mg/L",
+        "TN": "mg/L",
+        "Temp": "°C",
+        "Prec": "mm",
+        "Discharge": "m³/s",
+        "WL": "m"
+      },
+      "mapping_basis": "exact column suffix and filename code; human-readable aliases inherited from existing catalog",
+      "unit_basis": "project variable specification; source CSV has no per-row unit metadata"
+    }
+  }
+}

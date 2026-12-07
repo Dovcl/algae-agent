@@ -1,0 +1,66 @@
+name: algae-agent
+services:
+  app:
+    image: algae-agent-app:1.0.0
+    build:
+      context: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8100}:8100"
+    environment:
+      ENGINE: c4
+      C4_MODEL_DIR: /opt/agent/MODEL_C4_V4
+      C4_PYTHON: /opt/agent-venv/bin/python
+      FRONTEND_DIST: /opt/ui/frontend/dist
+      ALGAE_RESOURCE_ROOT: /opt/resources
+      ALGAE_DEPLOY_CONFIG: /opt/deploy-config
+      AGENT_LOG_DIR: /var/log/algae-agent
+      OLLAMA_URL: http://ollama:11434
+      LLM_MODEL: exaone3.5:7.8b
+      EMBED_MODEL: bge-m3
+      WORKERS: "4"
+      IDLE_SHUTDOWN_MINUTES: ${IDLE_SHUTDOWN_MINUTES:-30}
+    volumes:
+      - ./resources:/opt/resources
+      - ./config:/opt/deploy-config:ro
+      - agent-logs:/var/log/algae-agent
+    depends_on:
+      # Started, not healthy: Ollama's first health check runs 10 s after start,
+      # while serve.py waits for Ollama itself (bootstrap.wait_for_ollama).
+      ollama:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "/opt/app-venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/api/deployment/ready', timeout=15)"]
+      interval: 30s
+      timeout: 20s
+      start_period: 90s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.7}
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+      OLLAMA_NUM_PARALLEL: "1"
+      SSL_CERT_DIR: /etc/ssl/certs:/run/algae-ca/generated:/run/algae-ca/custom
+      # A new CA set recreates Ollama so Go reloads its cached root store.
+      ALGAE_CA_BUNDLE_SHA256: ${ALGAE_CA_BUNDLE_SHA256:-none}
+    volumes:
+      - ollama-models:/root/.ollama
+      - ./certificates:/run/algae-ca:ro
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 30
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+volumes:
+  ollama-models:
+  agent-logs:

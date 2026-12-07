@@ -1,0 +1,14 @@
+# Agent environment only: packages the C4 V4 engine imports, plus scipy
+# (required by scikit-learn and pykalman) pinned to the verified version.
+# The web API stack (fastapi, uvicorn, pydantic) belongs to the separate app
+# environment in vendor/ui/backend/requirements.txt; the agent never imports it.
+# Deployment uses Python 3.12. Install torch's CPU wheel from the official
+# PyTorch CPU index first; torch==2.5.1 also accepts the 2.5.1+cpu build.
+torch==2.5.1
+numpy==2.2.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.9.0
+pykalman==0.11.2
+jsonschema==4.26.0
+openpyxl==3.1.5

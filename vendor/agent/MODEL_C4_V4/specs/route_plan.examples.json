@@ -1,0 +1,4415 @@
+[
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-observation",
+    "request_id": "request-observation",
+    "decision": "planned",
+    "requested_tasks": [
+      "observation"
+    ],
+    "route_key": "observation",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "obs_check",
+        "operation": "observation_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "obs",
+        "operation": "observation_read",
+        "depends_on": [
+          "obs_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "obs_check": {
+            "source": "node",
+            "ref": "obs_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "obs_check",
+          "obs"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "obs_check": {
+            "source": "node",
+            "ref": "obs_check",
+            "pointer": ""
+          },
+          "obs": {
+            "source": "node",
+            "ref": "obs",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "observation",
+        "node_ids": [
+          "obs"
+        ],
+        "completion_rule": "observation_available"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "template",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-forecast",
+    "request_id": "request-forecast",
+    "decision": "planned",
+    "requested_tasks": [
+      "forecast"
+    ],
+    "route_key": "forecast",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "forecast_check",
+        "operation": "forecast_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "prepared",
+        "operation": "forecast_prepare",
+        "depends_on": [
+          "forecast_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "base",
+        "operation": "forecast_base",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F1",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "forecast_check",
+          "prepared",
+          "base"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "forecast",
+        "node_ids": [
+          "base"
+        ],
+        "completion_rule": "forecast_valid"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks",
+        "forecast_uncertainty",
+        "model_validation_status"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_general",
+    "request_id": "request-management_general",
+    "decision": "planned",
+    "requested_tasks": [
+      "management"
+    ],
+    "route_key": "management_general",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_general",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_general",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "query",
+          "docs"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_general",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "management",
+        "node_ids": [
+          "docs"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_user",
+    "request_id": "request-management_user",
+    "decision": "planned",
+    "requested_tasks": [
+      "management"
+    ],
+    "route_key": "management_user",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "user_value",
+        "operation": "supplied_value",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "U_or_H",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "user_value"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "user_value"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "user_value",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "user_value",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_user",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks",
+        "user_value_not_verified_observation",
+        "conditional_management"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_observation",
+    "request_id": "request-management_observation",
+    "decision": "planned",
+    "requested_tasks": [
+      "observation",
+      "management"
+    ],
+    "route_key": "management_observation",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "obs_check",
+        "operation": "observation_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "obs",
+        "operation": "observation_read",
+        "depends_on": [
+          "obs_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "obs_check": {
+            "source": "node",
+            "ref": "obs_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "obs"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "obs": {
+            "source": "node",
+            "ref": "obs",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "obs"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "obs": {
+            "source": "node",
+            "ref": "obs",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "obs",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "obs": {
+            "source": "node",
+            "ref": "obs",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "obs_check",
+          "obs",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_observation",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "obs_check": {
+            "source": "node",
+            "ref": "obs_check",
+            "pointer": ""
+          },
+          "obs": {
+            "source": "node",
+            "ref": "obs",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "observation",
+        "node_ids": [
+          "obs"
+        ],
+        "completion_rule": "observation_available"
+      },
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_forecast",
+    "request_id": "request-management_forecast",
+    "decision": "planned",
+    "requested_tasks": [
+      "forecast",
+      "management"
+    ],
+    "route_key": "management_forecast",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "forecast_check",
+        "operation": "forecast_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "prepared",
+        "operation": "forecast_prepare",
+        "depends_on": [
+          "forecast_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "base",
+        "operation": "forecast_base",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F1",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "base"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "base"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "base",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "forecast_check",
+          "prepared",
+          "base",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_forecast",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "forecast",
+        "node_ids": [
+          "base"
+        ],
+        "completion_rule": "forecast_valid"
+      },
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks",
+        "forecast_not_actual_alert",
+        "model_validation_status"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-scenario",
+    "request_id": "request-scenario",
+    "decision": "planned",
+    "requested_tasks": [
+      "scenario"
+    ],
+    "route_key": "scenario",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "forecast_check",
+        "operation": "forecast_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "prepared",
+        "operation": "forecast_prepare",
+        "depends_on": [
+          "forecast_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "base",
+        "operation": "forecast_base",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F1",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "changed",
+        "operation": "scenario_apply",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "S",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "scenario",
+        "operation": "forecast_scenario",
+        "depends_on": [
+          "changed"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "changed": {
+            "source": "node",
+            "ref": "changed",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F2",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "comparison",
+        "operation": "scenario_compare",
+        "depends_on": [
+          "base",
+          "scenario"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "C",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "forecast_check",
+          "prepared",
+          "base",
+          "changed",
+          "scenario",
+          "comparison"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "changed": {
+            "source": "node",
+            "ref": "changed",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          },
+          "comparison": {
+            "source": "node",
+            "ref": "comparison",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "scenario",
+        "node_ids": [
+          "base",
+          "scenario",
+          "comparison"
+        ],
+        "completion_rule": "scenario_pair_valid"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks",
+        "model_sensitivity_not_causation",
+        "scenario_scope",
+        "model_validation_status"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_scenario",
+    "request_id": "request-management_scenario",
+    "decision": "planned",
+    "requested_tasks": [
+      "scenario",
+      "management"
+    ],
+    "route_key": "management_scenario",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "forecast_check",
+        "operation": "forecast_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "prepared",
+        "operation": "forecast_prepare",
+        "depends_on": [
+          "forecast_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "base",
+        "operation": "forecast_base",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F1",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "changed",
+        "operation": "scenario_apply",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "S",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "scenario",
+        "operation": "forecast_scenario",
+        "depends_on": [
+          "changed"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "changed": {
+            "source": "node",
+            "ref": "changed",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F2",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "comparison",
+        "operation": "scenario_compare",
+        "depends_on": [
+          "base",
+          "scenario"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "C",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "scenario",
+          "base"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "scenario"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "scenario",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "forecast_check",
+          "prepared",
+          "base",
+          "changed",
+          "scenario",
+          "comparison",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_scenario",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "changed": {
+            "source": "node",
+            "ref": "changed",
+            "pointer": ""
+          },
+          "scenario": {
+            "source": "node",
+            "ref": "scenario",
+            "pointer": ""
+          },
+          "comparison": {
+            "source": "node",
+            "ref": "comparison",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "scenario",
+        "node_ids": [
+          "base",
+          "scenario",
+          "comparison"
+        ],
+        "completion_rule": "scenario_pair_valid"
+      },
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks",
+        "model_sensitivity_not_causation",
+        "scenario_not_actual_alert",
+        "model_validation_status"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_reference",
+    "request_id": "request-management_reference",
+    "decision": "planned",
+    "requested_tasks": [
+      "management"
+    ],
+    "route_key": "management_reference",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "prior",
+        "operation": "result_reference",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "artifact_store": {
+            "source": "context",
+            "ref": "fixture:validated-session-results",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "referenced",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "prior"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "prior": {
+            "source": "node",
+            "ref": "prior",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "prior"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "prior": {
+            "source": "node",
+            "ref": "prior",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "prior",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "prior": {
+            "source": "node",
+            "ref": "prior",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "prior",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_reference",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "prior": {
+            "source": "node",
+            "ref": "prior",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-observation_forecast_management",
+    "request_id": "request-observation_forecast_management",
+    "decision": "planned",
+    "requested_tasks": [
+      "observation",
+      "forecast",
+      "management"
+    ],
+    "route_key": "observation_forecast_management",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "obs_check",
+        "operation": "observation_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "obs",
+        "operation": "observation_read",
+        "depends_on": [
+          "obs_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "obs_check": {
+            "source": "node",
+            "ref": "obs_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "forecast_check",
+        "operation": "forecast_preflight",
+        "depends_on": [
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "prepared",
+        "operation": "forecast_prepare",
+        "depends_on": [
+          "forecast_check"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "base",
+        "operation": "forecast_base",
+        "depends_on": [
+          "prepared"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "F1",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "base"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "base"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "base",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "obs_check",
+          "obs",
+          "forecast_check",
+          "prepared",
+          "base",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-observation_forecast_management",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "obs_check": {
+            "source": "node",
+            "ref": "obs_check",
+            "pointer": ""
+          },
+          "obs": {
+            "source": "node",
+            "ref": "obs",
+            "pointer": ""
+          },
+          "forecast_check": {
+            "source": "node",
+            "ref": "forecast_check",
+            "pointer": ""
+          },
+          "prepared": {
+            "source": "node",
+            "ref": "prepared",
+            "pointer": ""
+          },
+          "base": {
+            "source": "node",
+            "ref": "base",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "observation",
+        "node_ids": [
+          "obs"
+        ],
+        "completion_rule": "observation_available"
+      },
+      {
+        "task": "forecast",
+        "node_ids": [
+          "base"
+        ],
+        "completion_rule": "forecast_valid"
+      },
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-management_hypothetical",
+    "request_id": "request-management_hypothetical",
+    "decision": "planned",
+    "requested_tasks": [
+      "management"
+    ],
+    "route_key": "management_hypothetical",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [
+      {
+        "id": "site",
+        "operation": "site_metadata",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "user_value",
+        "operation": "supplied_value",
+        "depends_on": [],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "U_or_H",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "query",
+        "operation": "retrieval_query",
+        "depends_on": [
+          "site",
+          "user_value"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "none",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "docs",
+        "operation": "document_search",
+        "depends_on": [
+          "query"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          }
+        },
+        "run_when": "dependencies_usable",
+        "evidence_kind": "D",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "history_need",
+        "operation": "history_requirement",
+        "depends_on": [
+          "docs",
+          "site",
+          "user_value"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "none",
+        "failure_policy": "report"
+      },
+      {
+        "id": "history",
+        "operation": "observation_history",
+        "depends_on": [
+          "history_need",
+          "site"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          }
+        },
+        "run_when": "history_requested",
+        "evidence_kind": "O",
+        "failure_policy": "stop_dependents"
+      },
+      {
+        "id": "rules",
+        "operation": "rule_evaluate",
+        "depends_on": [
+          "site",
+          "user_value",
+          "docs",
+          "history_need",
+          "history"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "R",
+        "failure_policy": "report"
+      },
+      {
+        "id": "packet",
+        "operation": "packet_assemble",
+        "depends_on": [
+          "site",
+          "user_value",
+          "query",
+          "docs",
+          "history_need",
+          "history",
+          "rules"
+        ],
+        "bindings": {
+          "request": {
+            "source": "request",
+            "ref": "request-management_hypothetical",
+            "pointer": ""
+          },
+          "policy": {
+            "source": "policy",
+            "ref": "fixture:research-v1",
+            "pointer": ""
+          },
+          "resources": {
+            "source": "resource",
+            "ref": "fixture:resources-v1",
+            "pointer": ""
+          },
+          "capabilities": {
+            "source": "capabilities",
+            "ref": "fixture:all-designed-handlers-available",
+            "pointer": ""
+          },
+          "site": {
+            "source": "node",
+            "ref": "site",
+            "pointer": ""
+          },
+          "user_value": {
+            "source": "node",
+            "ref": "user_value",
+            "pointer": ""
+          },
+          "query": {
+            "source": "node",
+            "ref": "query",
+            "pointer": ""
+          },
+          "docs": {
+            "source": "node",
+            "ref": "docs",
+            "pointer": ""
+          },
+          "history_need": {
+            "source": "node",
+            "ref": "history_need",
+            "pointer": ""
+          },
+          "history": {
+            "source": "node",
+            "ref": "history",
+            "pointer": ""
+          },
+          "rules": {
+            "source": "node",
+            "ref": "rules",
+            "pointer": ""
+          }
+        },
+        "run_when": "after_dependencies_terminal",
+        "evidence_kind": "packet",
+        "failure_policy": "report"
+      }
+    ],
+    "task_outputs": [
+      {
+        "task": "management",
+        "node_ids": [
+          "docs",
+          "rules"
+        ],
+        "completion_rule": "management_supported"
+      }
+    ],
+    "issues": [],
+    "answer_contract": {
+      "style": "grounded_explanation",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks",
+        "hypothetical_concentration_not_observation",
+        "conditional_management"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  },
+  {
+    "plan_version": "1.0",
+    "router_version": "design-v1",
+    "plan_id": "example-blocked_missing_information",
+    "request_id": "request-blocked_missing_information",
+    "decision": "defer",
+    "requested_tasks": [
+      "forecast"
+    ],
+    "route_key": "blocked_missing_information",
+    "capability_snapshot": "fixture:all-designed-handlers-available",
+    "policy_snapshot": "fixture:research-v1",
+    "resource_snapshot": "fixture:resources-v1",
+    "nodes": [],
+    "task_outputs": [],
+    "issues": [
+      {
+        "code": "REQUEST_NOT_READY",
+        "message": "기준일 확인이 필요한 요청을 질문 이해 계층으로 반환합니다."
+      }
+    ],
+    "answer_contract": {
+      "style": "status_only",
+      "partial_results": "report_per_task",
+      "required_disclosures": [
+        "source_kind",
+        "actual_dates",
+        "missing_or_failed_tasks"
+      ],
+      "numeric_authority": "validated_artifacts_only"
+    }
+  }
+]

@@ -1,0 +1,30 @@
+name: Build optional Windows executables
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile launchers with Windows .NET Framework
+        shell: pwsh
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:exe /out:START.exe scripts/WindowsLauncher.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item START.exe STOP.exe
+          python scripts/package_release.py --source-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: algae-agent-windows
+          path: |
+            START.exe
+            STOP.exe
+            dist/algae-agent-source.zip
+            dist/algae-agent-source.zip.sha256

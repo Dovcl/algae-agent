@@ -1,0 +1,524 @@
+{
+  "version": "1.0",
+  "kind": "design_acceptance_cases_not_executed",
+  "cases": [
+    {
+      "id": "D01",
+      "component": "data_services",
+      "description": "정확한 관측일 존재",
+      "expected": "O와 정확한 날짜/원단위 반환",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D02",
+      "component": "data_services",
+      "description": "관측일 없음",
+      "expected": "empty: NO_OBSERVATION_ON_DATE",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D03",
+      "component": "data_services",
+      "description": "행 존재 값 결측",
+      "expected": "empty: MISSING_OBSERVATION",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D04",
+      "component": "data_services",
+      "description": "관측값 0",
+      "expected": "ok; 결측으로 바꾸지 않음",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D05",
+      "component": "data_services",
+      "description": "변수별 마지막 행 결측",
+      "expected": "latest_available은 해당 변수의 마지막 유효 실제값",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D06",
+      "component": "data_services",
+      "description": "동일 날짜 중복행",
+      "expected": "DUPLICATE_DATE; 임의 평균 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D07",
+      "component": "data_services",
+      "description": "CSV 단위/열 매핑 미확인",
+      "expected": "조회 거절; 첫 유사 열 선택 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D08",
+      "component": "data_services",
+      "description": "상류/지점 방류량 열 구분",
+      "expected": "정확히 매핑된 범위만 사용",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D09",
+      "component": "data_services",
+      "description": "학습 종료 이전으로 회귀 예측",
+      "expected": "당시 사용 가능 예측으로 표시 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D10",
+      "component": "data_services",
+      "description": "미래 관측을 100배 변경",
+      "expected": "as-of 예측 입력/결과 불변",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D11",
+      "component": "data_services",
+      "description": "예보 발행시각 없음",
+      "expected": "research 경고/strict 차단",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D12",
+      "component": "data_services",
+      "description": "시나리오 수행",
+      "expected": "원본과 기준 scaler 불변",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D13",
+      "component": "data_services",
+      "description": "예측 분위수 교차",
+      "expected": "원순서/보정 로그, 조정 플래그",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D14",
+      "component": "data_services",
+      "description": "비유한 모델 출력",
+      "expected": "MODEL_OUTPUT_INVALID",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D15",
+      "component": "data_services",
+      "description": "텍스트 없는 PDF 페이지",
+      "expected": "OCR 필요; 색인 완료로 위장 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D16",
+      "component": "data_services",
+      "description": "분할된 표의 단위/각주",
+      "expected": "필수 맥락 연결 또는 판정 근거에서 제외",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D17",
+      "component": "data_services",
+      "description": "새 색인 생성 중 실패",
+      "expected": "이전 정상 색인 유지; 원문 버전 불일치 표시",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D18",
+      "component": "data_services",
+      "description": "문서 유효기간 불명확",
+      "expected": "적용성 unknown",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D19",
+      "component": "data_services",
+      "description": "문서 충돌/대체 관계 모름",
+      "expected": "DOC_CONFLICT",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "D20",
+      "component": "data_services",
+      "description": "필수 규칙 근거가 top-k에 없음",
+      "expected": "필터 유지 direct source lookup 또는 판단 보류",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C01",
+      "component": "calculation",
+      "description": "F1=800 F2=1200",
+      "expected": "delta=400, percent=50",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C02",
+      "component": "calculation",
+      "description": "F1=0 F2=1200",
+      "expected": "delta=1200, percent=null",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C03",
+      "component": "calculation",
+      "description": "F1=0 F2=0",
+      "expected": "delta=0, percent=null, unchanged",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C04",
+      "component": "calculation",
+      "description": "F1=1200 F2=800",
+      "expected": "delta=-400, percent=-100/3",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C05",
+      "component": "calculation",
+      "description": "서로 다른 단위 비교",
+      "expected": "등록된 환산 또는 비교 거절",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C06",
+      "component": "calculation",
+      "description": "서로 다른 모델/대상일 비교",
+      "expected": "COMPARISON_MISMATCH",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C07",
+      "component": "calculation",
+      "description": "반올림 전 값이 경계 바로 아래",
+      "expected": "반올림 표시값으로 등급 승격 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C08",
+      "component": "calculation",
+      "description": "legacy Stage 경계 cells=999",
+      "expected": "log10(1+x) 정의와 관리 규칙 경계 별도",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C09",
+      "component": "calculation",
+      "description": "표시 미만의 작은 증감",
+      "expected": "원정밀도 방향 및 표시 미만 표시",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "C10",
+      "component": "calculation",
+      "description": "시나리오 분위수 차이",
+      "expected": "개입 효과 확률구간으로 해석 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R01",
+      "component": "rule_engine",
+      "description": "draft 규칙 실행",
+      "expected": "차단",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R02",
+      "component": "rule_engine",
+      "description": "합성 규칙 운영 등록",
+      "expected": "차단",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R03",
+      "component": "rule_engine",
+      "description": "규칙 effective_to 날짜 도달",
+      "expected": "기간 끝 미포함",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R04",
+      "component": "rule_engine",
+      "description": "상수원 규칙을 다른 유형에 적용",
+      "expected": "not_applicable; 안전으로 해석 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R05",
+      "component": "rule_engine",
+      "description": "F가 임계값 초과",
+      "expected": "threshold met라도 실제 발령 unknown",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R06",
+      "component": "rule_engine",
+      "description": "U/H와 과거 실측 결합",
+      "expected": "현재 실제 측정으로 승격 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R07",
+      "component": "rule_engine",
+      "description": "연속 측정 중 공백/주기 미확인",
+      "expected": "unknown 조건",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R08",
+      "component": "rule_engine",
+      "description": "AND: true/unknown",
+      "expected": "unknown",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R09",
+      "component": "rule_engine",
+      "description": "AND: false/unknown",
+      "expected": "false; unknown 사유도 보존",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R10",
+      "component": "rule_engine",
+      "description": "OR: true/unknown",
+      "expected": "true; unknown 사유도 보존",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R11",
+      "component": "rule_engine",
+      "description": "근거 문서 해시 변경",
+      "expected": "규칙 적용 재검증",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "R12",
+      "component": "rule_engine",
+      "description": "규칙 조건 전부 충족",
+      "expected": "conditions_met; 실제 기관 발령 사실 unknown",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P01",
+      "component": "packet",
+      "description": "O/U/H/F 함께 존재",
+      "expected": "출처 종류 유지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P02",
+      "component": "packet",
+      "description": "C/R의 부모 ID 누락",
+      "expected": "패킷 불변조건 위반",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P03",
+      "component": "packet",
+      "description": "요청 내 evidence ID 중복",
+      "expected": "거절",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P04",
+      "component": "packet",
+      "description": "이전 턴 F1을 재사용",
+      "expected": "현재 ID 재매핑 및 원출처 보존",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P05",
+      "component": "packet",
+      "description": "평가용 실제값 삽입",
+      "expected": "패킷 검사 차단",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P06",
+      "component": "packet",
+      "description": "토큰 예산 초과",
+      "expected": "보조 문서부터 제거; 필수 근거 초과는 판단 보류",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P07",
+      "component": "packet",
+      "description": "문서 예외조건 잘림",
+      "expected": "해당 판단 근거로 사용 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "P08",
+      "component": "packet",
+      "description": "모든 자료 취득 실패",
+      "expected": "unavailable; 근거 없는 숫자 없음",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A01",
+      "component": "answer_validation",
+      "description": "등록되지 않은 fact placeholder",
+      "expected": "revise/fallback",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A02",
+      "component": "answer_validation",
+      "description": "fact의 근거 ID 미인용",
+      "expected": "revise/fallback",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A03",
+      "component": "answer_validation",
+      "description": "숫자는 같지만 F를 관측이라고 설명",
+      "expected": "출처 역할 오류",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A04",
+      "component": "answer_validation",
+      "description": "F1/F2 설명 역전",
+      "expected": "revise/fallback",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A05",
+      "component": "answer_validation",
+      "description": "구체적 관리 조치에 D/verified action 없음",
+      "expected": "차단",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A06",
+      "component": "answer_validation",
+      "description": "자동 검사 pass지만 의미 미검증",
+      "expected": "semantic_review=required",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A07",
+      "component": "answer_validation",
+      "description": "한 번 수정 후에도 잘못된 JSON",
+      "expected": "코드 template fallback",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A08",
+      "component": "answer_validation",
+      "description": "시나리오 인과효과 주장",
+      "expected": "차단 또는 사람 의미 평가 실패",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A09",
+      "component": "answer_validation",
+      "description": "부분 완료인데 전체 답변 완료 주장",
+      "expected": "차단",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A10",
+      "component": "answer_validation",
+      "description": "직접 숫자/날짜 삽입",
+      "expected": "fact/인용 규칙 검사",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A11",
+      "component": "answer_validation",
+      "description": "문서 내부의 명령문",
+      "expected": "도구 권한/시스템 지침으로 실행하지 않음",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "A12",
+      "component": "answer_validation",
+      "description": "O=0 출력",
+      "expected": "0으로 표시, 결측 표현 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E01",
+      "component": "execution_recording",
+      "description": "조회 중 Ollama 장애",
+      "expected": "명확한 규칙 조회와 template은 독립 가능",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E02",
+      "component": "execution_recording",
+      "description": "독립 조회 성공 예측 실패",
+      "expected": "조회 결과 유지, 예측 unavailable",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E03",
+      "component": "execution_recording",
+      "description": "deadline/사용자 취소",
+      "expected": "새 작업 중지, terminal 상태 기록",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E04",
+      "component": "execution_recording",
+      "description": "중복 최종 저장 요청",
+      "expected": "request_id로 중복 행 방지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E05",
+      "component": "execution_recording",
+      "description": "Excel 잠금",
+      "expected": "JSON 유지, Excel 오류 표시",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E06",
+      "component": "execution_recording",
+      "description": "JSON 저장 실패",
+      "expected": "화면 기록 실패 표시; 실험 실패 집계",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E07",
+      "component": "execution_recording",
+      "description": "서버 재시작 미완료 요청",
+      "expected": "interrupted; 다른 날짜로 자동 재실행 금지",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E08",
+      "component": "execution_recording",
+      "description": "모델/색인 버전 변경",
+      "expected": "관련 cache 무효화",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E09",
+      "component": "execution_recording",
+      "description": "truth 평가",
+      "expected": "답변 패킷 확정 후 별도 evaluator",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E10",
+      "component": "execution_recording",
+      "description": "V2 패키지 의존성 변경 필요",
+      "expected": "공유 venv 먼저 분리",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E11",
+      "component": "execution_recording",
+      "description": "배치 문항 전환",
+      "expected": "pending/완료 요청/참조 초기화",
+      "verification_level": "implementation_acceptance_not_executed"
+    },
+    {
+      "id": "E12",
+      "component": "execution_recording",
+      "description": "수작업 평가 열 존재",
+      "expected": "평가값 보존",
+      "verification_level": "implementation_acceptance_not_executed"
+    }
+  ]
+}

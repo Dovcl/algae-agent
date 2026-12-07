@@ -1,0 +1,85 @@
+# 변경 기록
+
+## 2026-12-08 — v1.0.0 비공개 GitHub Release 준비
+
+- 배포 저장소를 비공개 `Dovcl/algae-agent`로 정하고 `config/assets.json`은 비워 두었다. 비공개 Release 파일은 인증이 필요해 실행기의 자동 자료 다운로드가 동작하지 않으므로, 사용자는 Release의 `algae-agent-portable.zip`을 받는다.
+- `README.md`: Release에서 portable ZIP을 받는 방법, "Source code" 압축에는 실행 자료가 없다는 점, 소스로 받은 경우 자료 ZIP을 `resources/`에 푸는 방법을 추가했다.
+- `docs/GitHub_배포.md`: 비공개 운영 결정과 `assets.json` 절차의 적용 조건을 적었다.
+
+## 2026-12-08 — START 시간 단축·Docker 오류 출력 보존
+
+- `scripts/launch.ps1`: Docker 명령 실패 시 진단용으로 남기는 출력을 일반 출력 150줄과 오류 출력 50줄로 나누어 보관한다. PowerShell이 두 출력을 동시에 읽으면서 마지막 오류 줄이 남은 일반 출력보다 먼저 합쳐지면, 기존 200줄 버퍼에서 그 오류가 밀려나 실패 원인 분류가 근거를 잃을 수 있었다. `tests/test_windows_requirements.ps1`에 오류를 먼저 쓰는 경우를 추가해 이 경합을 매번 재현한다(이전 코드 5/5 실패, 수정 후 15/15 통과).
+- `requirements-agent.txt`: 에이전트가 import하지 않는 fastapi·uvicorn·pydantic을 에이전트 환경에서 제외했다. 웹 API 패키지는 앱 환경(`vendor/ui/backend/requirements.txt`)에만 설치한다. 나머지 고정 버전은 그대로이며, 2026-12-04에 V4 시험 411/411을 통과한 에이전트 환경과 같은 구성이다.
+- `runtime/serve.py`: 전체 에이전트 로딩 검사(`validate_agent.py`)의 입력(자료 manifest, 엔진 코드·명세, 검사 스크립트, 에이전트 패키지·Python)의 지문이 마지막 통과 때와 같으면 결과를 재사용한다. 자료 해시 검사는 매번 수행한다. 실측: 첫 시작 3.38초, 이후 0.01초, 지문 계산 8ms. 통과 기록은 `agent-logs` 볼륨의 `.deployment-validation.json`이며 준비 API에 `agent_validation`으로 표시한다.
+- `compose.yaml`, `runtime/serve.py`, `runtime/bootstrap.py`: 앱이 Ollama의 첫 상태 확인(시작 10초 후)을 기다리지 않고 Ollama 시작 후 바로 시작하며, `serve.py`가 Ollama 응답을 직접 기다린다(`wait_for_ollama`, 모델 준비와 공용).
+- `scripts/launch.sh`, `scripts/launch.ps1`, `runtime/bootstrap.py`: 컨테이너 자원 측정과 자료 준비를 한 번의 `compose run`(`prepare-assets --measure-resources`)으로 합쳤다. 측정 실패는 컨테이너 안에서 경고하고 자료 준비를 계속한다. 더 이상 쓰지 않는 `Show-ResourceMeasurementUnavailable`을 제거했다. 준비 완료 확인 간격은 3초에서 1초로 줄였다.
+- `tests/`: 검증 재사용(입력별 재검사, 캐시 무시, 실패 미기록, 손상 기록, 기록 불가), Ollama 대기, 측정·자료 준비 병합 시험을 추가하고 실행기 순서 시험을 갱신했다.
+- `docs/구조와_제한.md`, `docs/검증결과.md`: 시작 순서와 검증 재사용, 검증 범위를 갱신했다.
+
+## 2026-12-08 — Windows 바탕화면 바로가기 아이콘
+
+- `assets/algae-agent.svg`, `assets/algae-agent.ico`: UI favicon과 같은 물결 디자인(색 `#141413`·`#faf9f5`·`#cfc6ba`)으로 바로가기 아이콘을 추가했다. ICO에는 16~256px 10개 크기가 들어 있으며, 20px 이하는 물결이 뭉개지지 않도록 선을 굵게 그렸다. `scripts/build_icon.py`(개발용, Pillow 필요)로 같은 파일을 다시 만들 수 있다.
+- `scripts/windows-shortcut.ps1`, `scripts/launch.ps1`: Windows START가 WSL 확인 전에 바탕화면에 `조류 관리 Agent` 바로가기(대상 `START.bat`, 이 아이콘)를 만들거나 갱신한다. 재부팅 후에도 바로가기로 다시 시작할 수 있다. 사용자가 지운 바로가기는 다시 만들지 않으며, 실패해도 경고만 표시하고 시작을 계속한다. 한국어 이름 때문에 UTF-8 BOM으로 저장했다.
+- `.env.example`: `DESKTOP_SHORTCUT=1`을 추가했다. `0`이면 바로가기를 만들지 않고, `0`/`1` 외의 값은 시작 전에 거부한다. 기존 `.env`에 값이 없으면 `1`을 적용한다.
+- `scripts/package_release.py`, `.gitattributes`: 소스·전체 ZIP에 `assets/`를 포함하고 `*.ico`, `*.png`를 바이너리로 지정했다.
+- `tests/test_windows_shortcut.ps1`, `tests/test_desktop_icon.py`, `tests/test_windows_wsl.ps1`, `.github/workflows/windows-wsl-tests.yml`: 바로가기 생성·갱신·삭제 존중·비활성화·실패 처리, ICO 구조, 패키지 포함, 한국어 PowerShell 파일의 BOM, START에서만 WSL 전에 실행되는 순서를 시험한다.
+- `README.md`, `docs/사용자_매뉴얼.md`, `docs/구조와_제한.md`, `docs/검증결과.md`: 바로가기 동작과 설정을 추가했다.
+- macOS·Linux 실행기와 `START.exe` 아이콘은 바꾸지 않았다. 검증 범위는 [검증 결과](docs/검증결과.md)에 기록한다.
+
+## 2026-12-04 — 현재 PC 사양·시작 실패 안내
+
+- 시작 실행기에 호스트 RAM 전체·사용 가능량, CPU, 배포 위치의 디스크 공간과 Docker/WSL 자원을 구분한 안내를 추가했다. RAM 32GB·CPU 6코어·SSD 여유 50GB, 선택적인 NVIDIA VRAM 16GB를 계획용 권장값으로 표시한다. 권장값 미만이라는 이유만으로 설치를 차단하지 않는다.
+- 이미지 빌드 후 자료·모델 준비 전에 컨테이너가 실제로 보는 메모리 제한·가용 상태와 파일시스템 여유 공간을 읽기 전용으로 확인하도록 구성했다.
+- 명시적인 OOM·메모리 할당 실패·공간 부족·GPU·가상화 오류를 근거로 원인과 조치를 안내한다. TLS/네트워크 및 inotify 한도 오류를 구분하고, 제한 시간 초과나 종료 코드 137만으로 RAM 부족을 확정하지 않는다. 현재 실패 명령의 증거를 우선하고 과거·실행 중 컨테이너의 OOM 잔존 상태는 제외한다.
+- Windows의 자원 관련 시작 실패에는 한국어 알림 창을 제공하고 콘솔 안내로 대체할 수 있도록 했다. `ALGAE_NO_DIALOG=1`로 팝업을 비활성화한다. `.runtime/`의 requirements 보고서에는 자원·판정 이유·조치를 저장하며 전체 환경 변수·원본 로그·비밀정보를 포함하지 않는다.
+- `README.md`, `docs/사용자_매뉴얼.md`, `docs/구조와_제한.md`, `docs/검증결과.md`: 사양 표시 의미, 실패 안내 해석, 종료 후 소스 ZIP을 덮어쓰고 다시 시작하는 적용 절차를 갱신했다.
+- 검증: 컨테이너 자원 수집 19/19, Bash 안내 26/26, 전체 Python 시험 137/137, Linux PowerShell 모의 시험 66/66을 통과했다. 설치·시작 안내의 검증이며 모델 사전 추론이나 실행 중 모든 질문 오류의 감시는 포함하지 않는다. 실제 Windows 알림 창·Windows PowerShell 5.1·macOS·Docker 전체 실행은 미검증이며 [검증 결과](docs/검증결과.md)에 구분해 기록한다.
+
+## 2026-12-04 — 30분 유휴 자동 종료
+
+- `.env.example`, `compose.yaml`, 시작 실행기와 런타임: `IDLE_SHUTDOWN_MINUTES`를 추가했다. 기본 30분, `0`은 비활성화, 허용 범위는 0~10080분이다. 기존 `.env`에 값이 없을 때도 30분을 적용한다.
+- 실제 UI/API 요청과 대기·실행 중인 작업을 추적하고, 상태·준비 상태·작업 결과 반복 조회는 유휴 시간을 갱신하지 않도록 구성했다. 작업이 남아 있으면 종료를 보류하고 마지막 작업 완료부터 새 대기 시간을 적용한다.
+- Windows·macOS·Linux 시작 실행기에서 분리된 호스트 감시기를 실행하여 약 15초 주기로 확인한다. 시작 창을 닫아도 감시를 유지하고, 앱의 종료 선점과 실행 제어 잠금으로 새 요청·시작·종료의 충돌을 조정한다.
+- 자동 종료는 이 배포의 앱·Ollama 컨테이너 ID만 중지한다. PC 전원·Docker Desktop·자료·모델은 유지하며 앱 컨테이너에 Docker 소켓을 연결하지 않는다. 유휴 감시 기록은 `.runtime/`에 보존한다.
+- `README.md`, `docs/사용자_매뉴얼.md`, `docs/구조와_제한.md`, `docs/검증결과.md`: 종료 기준, 재시작과 세션 소멸, 설정 변경, 종료 후 소스 ZIP을 덮어쓰고 다시 시작해야 감시가 활성화되는 갱신 절차를 추가했다.
+- 검증은 [검증 결과](docs/검증결과.md)에 기록한다. 실제 Docker·Windows에서 끝까지 실행한 것으로 표시하지 않는다.
+
+## 2026-12-04 — PyTorch TLS 오류 원인 확인·CA 준비
+
+- 사용자가 추가 제공한 빌드 로그에서 API 패키지 설치 성공 후 PyTorch CPU 인덱스 연결의 `CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain`을 확인했다. 이후 `No matching distribution`은 인덱스 연결 실패에 따른 결과였다. 앞선 진단 단계에서 보류했던 직접 실패 원인을 인증서 검증 실패로 확인했다.
+- Windows 시작 런처에 `WINDOWS_CA_MODE=auto`를 추가했다. PyTorch 다운로드 호스트에 정상 TLS 검증을 거쳐 연결하고, Windows가 이미 신뢰하며 사용 금지되지 않은 CA만 `certificates/generated/`에 공개 인증서로 내보낸다. 개인키는 추출하지 않는다.
+- 수동 모드는 이전 자동 인증서를 정리하고 네트워크 관리자가 제공한 `certificates/custom/*.crt`를 사용한다. 자동 모드에서 Windows 자체 TLS 검증이 실패하면 중단하고 승인된 CA 설정을 안내한다.
+- `Dockerfile`, `compose.yaml`: 앱 이미지의 기본 OS CA에 추가 CA를 합치고 pip가 이 저장소를 사용하도록 설정한다. Ollama는 공개 CA 폴더를 읽기 전용으로 연결하고 기존 OS 루트와 함께 사용한다. TLS 검증은 유지한다.
+- Git·패키징 제외 규칙과 한국어 문서를 갱신하여 로컬 인증서를 소스/전체 ZIP에서 제외하고, 환경별 CA가 포함된 이미지의 공용 배포를 피하도록 안내했다.
+- 검증 범위는 [검증 결과](docs/검증결과.md)에 기록한다. 사용자 Windows에서 CA 추출부터 실제 Docker 설치까지 성공한 것으로 표시하지 않는다.
+
+## 2026-12-04 — Docker 빌드 오류 진단 개선
+
+- `Dockerfile`: API 패키지, CPU PyTorch, 에이전트 패키지의 pip 설치를 각각의 `RUN` 단계로 나누었다. 두 Python 환경에 `pip check`를 추가하고 pip 연결 대기 시간 120초·재시도 5회를 설정했다. 패키지 고정 버전은 변경하지 않았다.
+- `scripts/launch.ps1`, `scripts/launch.sh`: Compose 빌드에 `--progress plain`을 사용하고 표준 출력·오류를 날짜별 `.runtime/build-YYYYMMDD-HHMMSS.log`에 저장한다. 기존 로그를 보존하고 Docker의 실패 종료 코드를 유지한다.
+- `README.md`, `docs/사용자_매뉴얼.md`, `docs/검증결과.md`: 업데이트 ZIP 적용 시 `.env` 보존, 전체 빌드 로그 경로, 첫 오류와 앞뒤 출력의 전달 방법을 추가했다.
+- 검증: Linux amd64의 새 Python 3.12.16 가상환경 두 개에서 기존 API 패키지·공식 CPU PyTorch 2.5.1·기존 에이전트 패키지 설치와 `pip check`가 성공했다. 기존 서버 패키지를 상속하지 않은 pip 26.3 환경이다. 새 에이전트 환경의 관측·TFT·RAG 자료 로딩과 V4 단위 시험 411/411, 배포 도구 시험 35/35, Linux PowerShell 모의 시험 24/24, CPU/NVIDIA Compose 구성 검사를 통과했다. 세부 결과와 보존 로그는 [검증 결과](docs/검증결과.md)에 기록한다.
+- 이 단계에서는 첫 pip 오류 내용이 없어 원인을 확정하지 못했다. 이후 추가 로그에서 인증서 검증 실패를 확인했으며, 후속 CA 준비 항목에 기록했다. 별도 환경의 설치 성공만으로 사용자 PC의 오류 해결을 표시하지 않는다.
+
+## 2026-12-04 — Windows WSL 자동 설치·업데이트
+
+- `scripts/launch.ps1`, `scripts/windows-wsl.ps1`: Windows 시작 런처에 Docker 실행 전 WSL 설치 상태와 최소 버전 확인을 추가했다. WSL이 없으면 `wsl --install --no-distribution`으로 설치하고, 오래된 버전은 업데이트한다.
+- `scripts/install-wsl.ps1`: 설치 단계에서 필요한 관리자 권한은 UAC로 요청한다. 사용자가 관리자 PowerShell을 직접 열어 설치 명령을 입력할 필요가 없도록 했다.
+- 재부팅이 필요한 경우 안내와 종료 코드 `3010`을 반환하고, 같은 부팅 세션에서 반복 설치를 막는다. 재시작 후 시작 파일을 다시 실행하여 이어서 준비한다. 강제 재부팅이나 기존 WSL 배포판 삭제·변환은 수행하지 않는다.
+- `scripts/WindowsLauncher.cs`: 재부팅 필요 상태를 일반 실행 실패와 구분하여 표시하도록 수정했다.
+- `tests/test_windows_wsl.ps1`, `.github/workflows/windows-wsl-tests.yml`: WSL 설치·업데이트·UAC·재부팅 및 실제 런처 분기를 모의 시험하고 Windows PowerShell 5.1/7 CI를 추가했다.
+- `README.md`, `docs/사용자_매뉴얼.md`, `docs/GitHub_배포.md`, `docs/구조와_제한.md`, `docs/검증결과.md`: 자동 준비 과정, UAC·재부팅 단계, 배포 시 포함할 파일과 실제 검증 범위를 갱신했다.
+- 검증: Linux의 PowerShell 7.4.13에서 WSL 모의 시험 23/23, 기존 배포 도구 시험 33/33을 통과했다. 결과는 [검증 결과](docs/검증결과.md)에 기록한다. Linux 작업 환경에서 실제 Windows WSL 설치·재부팅을 검증한 것으로 표시하지 않는다.
+
+## 2026-12-03 — 최초 배포 프레임워크
+
+- `vendor/`, `resources/`, `SOURCE_MANIFEST.json`, `scripts/export_sources.py`: 현재 UI와 C4 V4 소스 및 등록 실행 자료를 독립 스냅샷으로 내보내고 원본·배포 파일 해시를 기록했다. 기존 UI의 V2 연결과 구분하여 배포본은 V4를 선택했다. 원본 개발 폴더는 수정하지 않았다.
+- `Dockerfile`, `compose.yaml`, `compose.gpu.yaml`, `requirements-agent.txt`: UI 빌드와 API/에이전트 Python 환경을 분리하고 Ollama와 함께 시작하도록 구성했다. 로컬 8100 포트를 기본으로 사용하며 NVIDIA GPU 0을 선택적으로 연결한다.
+- `START.bat`, `STOP.bat`, `START.command`, `STOP.command`, `start.sh`, `stop.sh`, `scripts/launch.*`, `scripts/install-docker.sh`: Windows·macOS·Linux의 환경 준비, 시작·종료·상태·로그·진단 실행기를 추가했다.
+- `runtime/`, `config/`: 자료 다운로드 및 해시 확인, 지정 모델 digest 확인, 실제 관측·RAG·TFT 자료 검증, 에이전트 worker 준비 상태 확인을 추가했다. 모델이나 자료의 검증 실패를 자동으로 무시하지 않는다.
+- `scripts/package_release.py`, Git 제외 규칙, `NOTICE.md`: 코드·자료·전체 ZIP과 SHA-256을 생성하고 개인 환경 파일·로그·기존 가상환경을 배포에서 제외하도록 구성했다.
+- `.github/workflows/`, `scripts/WindowsLauncher.cs`: 프레임워크·프론트엔드·Docker 이미지 CI와 선택적인 Windows `.exe` 빌드 워크플로를 추가했다. 원격 저장소 생성·공개 배포는 수행하지 않았다.
+- `README.md`, `docs/`: 한국어 시작 안내, 사용자 매뉴얼, GitHub 배포 절차, 구조·제한·검증 결과 문서를 추가했다.
+- 검증: 배포 도구 시험 33/33, 복사한 V4 단위 시험 411/411, UI 프로덕션 빌드, CPU/NVIDIA Compose 구성 검사, 실제 배포 자료 로딩과 ASGI UI/API/worker 통합 검사를 통과했다. 최초 V4 시험에서 발생한 과거 fixture 경로 오류는 복사본의 시험 자료 구성으로 수정했고 최초 실패 로그도 보존했다. 기존 Python/Ollama를 사용했으며 실제 Docker 전체 구동이나 새 LLM 질문 추론을 검증한 결과는 아니다.
+
+검증의 종류와 실제 실행 여부는 [검증 결과](docs/검증결과.md)에 기록한다. Docker 전체 구동, Windows/macOS 실기 실행, 모든 실제 LLM 질문의 정확도 검증을 문서·문법 검사와 동일하게 취급하지 않는다.

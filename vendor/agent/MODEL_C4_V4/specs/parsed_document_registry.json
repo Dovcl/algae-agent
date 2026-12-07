@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "documents": {
+    "DOC01.json": {
+      "document_id": "DOC01",
+      "title": "2024년 조류(녹조) 발생과 대응 연차보고서",
+      "published": "2025-12-31",
+      "published_month": "2025-12",
+      "publication_precision": "month",
+      "publication_basis": "JSON 표지의 발행월; 월내 정확한 발행일 미확인으로 월말부터 검색 허용",
+      "covers_year": 2024,
+      "original_pdf": null,
+      "expected_source_sha256": "1d1f3f222ee58c2ebe05a55a68bbb0970fac01bfcfa0d7648ab94f0ee2bfa9ec",
+      "blocked_pages": [
+        7
+      ],
+      "title_basis": "DOC01 p.303 판권부; DOC02/DOC03 표지·본문"
+    },
+    "DOC02.json": {
+      "document_id": "DOC02",
+      "title": "조류경보제 운영 매뉴얼 2025",
+      "published": "2025-08-31",
+      "published_month": "2025-08",
+      "publication_precision": "month",
+      "publication_basis": "JSON 표지의 발행월; 월내 정확한 발행일 미확인으로 월말부터 검색 허용",
+      "covers_year": null,
+      "original_pdf": "조류경보제 운영 메뉴얼2025.pdf",
+      "expected_source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "blocked_pages": [],
+      "title_basis": "DOC01 p.303 판권부; DOC02/DOC03 표지·본문"
+    },
+    "DOC03.json": {
+      "document_id": "DOC03",
+      "title": "정수장 조류 대응 가이드라인 2017",
+      "published": "2017-05-31",
+      "published_month": "2017-05",
+      "publication_precision": "month",
+      "publication_basis": "JSON 표지의 발행월; 월내 정확한 발행일 미확인으로 월말부터 검색 허용",
+      "covers_year": null,
+      "original_pdf": null,
+      "expected_source_sha256": "c5cb5484414906054d52e845894287a520fe982150428dde220901dda96fc74a",
+      "blocked_pages": [],
+      "title_basis": "DOC01 p.303 판권부; DOC02/DOC03 표지·본문"
+    }
+  }
+}

@@ -1,0 +1,323 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "intent": {
+      "enum": [
+        "observation",
+        "forecast",
+        "management",
+        "scenario",
+        "control",
+        "unknown"
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "observation",
+          "forecast",
+          "management",
+          "scenario",
+          "control"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "site_mentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source_ref"
+        ]
+      }
+    },
+    "time_mentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "observation_date",
+              "asof",
+              "target_date",
+              "horizon",
+              "policy_asof",
+              "scenario_period",
+              "unknown"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text",
+          "source_ref"
+        ]
+      }
+    },
+    "target_variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "candidate": {
+          "enum": [
+            "Cyanocell",
+            "WT",
+            "Chla",
+            "TP",
+            "TN",
+            "Temp",
+            "Forecast_Temp",
+            "Prec",
+            "Discharge",
+            "WL",
+            null
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "candidate",
+        "text",
+        "source_ref"
+      ]
+    },
+    "supplied_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "variable": {
+            "enum": [
+              "Cyanocell",
+              "WT",
+              "Chla",
+              "TP",
+              "TN",
+              "Temp",
+              "Forecast_Temp",
+              "Prec",
+              "Discharge",
+              "WL",
+              null
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "user_report",
+              "hypothetical",
+              "unknown"
+            ]
+          },
+          "raw_text": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "value",
+          "unit",
+          "kind",
+          "raw_text",
+          "source_ref"
+        ]
+      }
+    },
+    "scenario_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "variable": {
+            "enum": [
+              "Cyanocell",
+              "WT",
+              "Chla",
+              "TP",
+              "TN",
+              "Temp",
+              "Forecast_Temp",
+              "Prec",
+              "Discharge",
+              "WL",
+              null
+            ]
+          },
+          "operation": {
+            "enum": [
+              "set",
+              "add",
+              "mul",
+              null
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period": {
+            "enum": [
+              "historical_window",
+              "target_week",
+              "specific_date",
+              "unknown"
+            ]
+          },
+          "date_expression": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "column_scope": {
+            "enum": [
+              "site",
+              "upstream",
+              "all_matching",
+              "unknown"
+            ]
+          },
+          "raw_text": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "operation",
+          "value",
+          "unit",
+          "period",
+          "date_expression",
+          "column_scope",
+          "raw_text",
+          "source_ref"
+        ]
+      }
+    },
+    "management_scope": {
+      "enum": [
+        "general",
+        "site_specific",
+        null
+      ]
+    },
+    "decision_support": {
+      "type": "boolean"
+    },
+    "followup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "slot_answer",
+            "replace_site",
+            "shift_asof",
+            "request_actions",
+            "explicit_reference",
+            "ambiguous"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_ref"
+      ]
+    },
+    "ambiguities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "intent",
+    "tasks",
+    "site_mentions",
+    "time_mentions",
+    "target_variable",
+    "supplied_values",
+    "scenario_changes",
+    "management_scope",
+    "decision_support",
+    "followup",
+    "ambiguities"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "C4 V2 EXAONE extraction candidate (untrusted)",
+  "description": "All candidates require deterministic grounding and validation. Does not authorize execution."
+}

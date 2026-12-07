@@ -1,0 +1,1438 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "original_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent": {
+      "enum": [
+        "observation",
+        "forecast",
+        "management",
+        "scenario",
+        "control",
+        "unknown",
+        "out_of_scope"
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "observation",
+          "forecast",
+          "management",
+          "scenario",
+          "control"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "clarify",
+        "unsupported",
+        "error"
+      ]
+    },
+    "site": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_variable": {
+      "enum": [
+        "Cyanocell",
+        "WT",
+        "Chla",
+        "TP",
+        "TN",
+        "Temp",
+        "Forecast_Temp",
+        "Prec",
+        "Discharge",
+        "WL",
+        null
+      ]
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "observation_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "asof": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "horizon_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "requested_target_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "lookup_mode": {
+          "enum": [
+            "exact_date",
+            "latest_available",
+            null
+          ]
+        },
+        "policy_asof": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      },
+      "required": [
+        "observation_date",
+        "asof",
+        "horizon_days",
+        "requested_target_date",
+        "lookup_mode",
+        "policy_asof"
+      ]
+    },
+    "management": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "general",
+            "site_specific",
+            null
+          ]
+        },
+        "concentration_source": {
+          "enum": [
+            "user",
+            "observation",
+            "forecast",
+            "scenario",
+            "none"
+          ]
+        },
+        "decision_support": {
+          "type": "boolean"
+        },
+        "requested_stage": {
+          "enum": [
+            "normal",
+            "관심",
+            "경계",
+            "조류대발생",
+            null
+          ]
+        },
+        "segment": {
+          "enum": [
+            "water_intake",
+            "recreation",
+            null
+          ]
+        },
+        "topic": {
+          "enum": [
+            "actions",
+            "criteria",
+            "general"
+          ]
+        },
+        "comparison_sites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "reported_consecutive_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "current_stage": {
+          "enum": [
+            "관심",
+            "경계",
+            "조류대발생"
+          ]
+        },
+        "site_contexts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "site": {
+                "type": "string"
+              },
+              "supplied_values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "variable": {
+                      "enum": [
+                        "Cyanocell",
+                        "WT",
+                        "Chla",
+                        "TP",
+                        "TN",
+                        "Temp",
+                        "Forecast_Temp",
+                        "Prec",
+                        "Discharge",
+                        "WL",
+                        null
+                      ]
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date"
+                    },
+                    "source": {
+                      "enum": [
+                        "user",
+                        "scenario"
+                      ]
+                    },
+                    "raw_text": {
+                      "type": "string"
+                    },
+                    "input_value": {
+                      "type": "number"
+                    },
+                    "input_unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "variable",
+                    "value",
+                    "unit",
+                    "date",
+                    "source",
+                    "raw_text"
+                  ]
+                }
+              },
+              "reported_consecutive_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 100
+              },
+              "current_stage": {
+                "enum": [
+                  "관심",
+                  "경계",
+                  "조류대발생",
+                  null
+                ]
+              },
+              "binding": {
+                "enum": [
+                  "unspecified",
+                  "site_specific",
+                  "shared_explicit",
+                  "respective",
+                  "first_site_only"
+                ]
+              }
+            },
+            "required": [
+              "site",
+              "supplied_values",
+              "reported_consecutive_count",
+              "current_stage",
+              "binding"
+            ]
+          }
+        }
+      },
+      "required": [
+        "scope",
+        "concentration_source",
+        "decision_support"
+      ]
+    },
+    "supplied_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "variable": {
+            "enum": [
+              "Cyanocell",
+              "WT",
+              "Chla",
+              "TP",
+              "TN",
+              "Temp",
+              "Forecast_Temp",
+              "Prec",
+              "Discharge",
+              "WL",
+              null
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "source": {
+            "enum": [
+              "user",
+              "scenario"
+            ]
+          },
+          "raw_text": {
+            "type": "string"
+          },
+          "input_value": {
+            "type": "number"
+          },
+          "input_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "variable",
+          "value",
+          "unit",
+          "date",
+          "source",
+          "raw_text"
+        ]
+      }
+    },
+    "scenario_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "variable": {
+            "enum": [
+              "Cyanocell",
+              "WT",
+              "Chla",
+              "TP",
+              "TN",
+              "Temp",
+              "Forecast_Temp",
+              "Prec",
+              "Discharge",
+              "WL",
+              null
+            ]
+          },
+          "operation": {
+            "enum": [
+              "set",
+              "add",
+              "mul",
+              null
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period": {
+            "enum": [
+              "historical_window",
+              "target_week",
+              "specific_date",
+              "unknown"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "column_scope": {
+            "enum": [
+              "site",
+              "upstream",
+              "all_matching",
+              "unknown"
+            ]
+          },
+          "raw_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "operation",
+          "value",
+          "unit",
+          "period",
+          "date",
+          "column_scope",
+          "raw_text"
+        ]
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "source": {
+            "enum": [
+              "user_text",
+              "prior_user_turn",
+              "configured_default",
+              "validated_result"
+            ]
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transformation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "source",
+          "source_ref",
+          "quote",
+          "transformation"
+        ]
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "blocking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "fields",
+          "message",
+          "blocking"
+        ]
+      }
+    },
+    "clarification_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3
+    },
+    "observation_query": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sites": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true,
+              "maxItems": 50
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Cyanocell",
+                  "WT",
+                  "Chla",
+                  "TN",
+                  "TP",
+                  "Temp",
+                  "Prec",
+                  "WL",
+                  "Discharge"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "mode": {
+              "enum": [
+                "exact",
+                "latest",
+                "range",
+                "next_available",
+                "previous_available",
+                "last_n"
+              ]
+            },
+            "dates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              },
+              "uniqueItems": true
+            },
+            "start": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "end": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "aggregate": {
+              "enum": [
+                "rows",
+                "mean",
+                "min",
+                "max",
+                "sum",
+                "count"
+              ]
+            },
+            "group_by": {
+              "enum": [
+                "none",
+                "month",
+                "year"
+              ]
+            },
+            "site_candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "variable_candidates": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "Cyanocell",
+                  "WT",
+                  "Chla",
+                  "TN",
+                  "TP",
+                  "Temp",
+                  "Prec",
+                  "WL",
+                  "Discharge"
+                ]
+              }
+            },
+            "pending_action": {
+              "enum": [
+                "add",
+                "replace"
+              ]
+            },
+            "analysis": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "change",
+                      "trend",
+                      "extrema",
+                      "site_difference",
+                      "rank",
+                      "cadence",
+                      "freshness",
+                      "quality",
+                      "summary",
+                      "co_trend",
+                      "seasonal"
+                    ]
+                  },
+                  "uniqueItems": true
+                },
+                "reference_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "last_n": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "top_k": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "rank_by": {
+                  "enum": [
+                    "value",
+                    "change"
+                  ]
+                },
+                "rank_order": {
+                  "enum": [
+                    "desc",
+                    "asc"
+                  ]
+                },
+                "plan_source": {
+                  "enum": [
+                    "rules",
+                    "exaone",
+                    "rules_after_semantic_failure"
+                  ]
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "operation": {
+                        "enum": [
+                          "change",
+                          "trend",
+                          "extrema",
+                          "site_difference",
+                          "rank",
+                          "cadence",
+                          "freshness",
+                          "quality",
+                          "summary",
+                          "co_trend",
+                          "seasonal"
+                        ]
+                      },
+                      "quote": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "quote"
+                    ]
+                  }
+                },
+                "assumptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "narrative": {
+                  "type": "boolean"
+                },
+                "comparison_periods": {
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "start": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "end": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "operations",
+                "reference_date",
+                "last_n",
+                "top_k",
+                "rank_by",
+                "rank_order",
+                "plan_source",
+                "requirements",
+                "assumptions",
+                "narrative"
+              ]
+            },
+            "value_filter": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "variable": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "logic": {
+                  "enum": [
+                    "all",
+                    "any"
+                  ]
+                },
+                "tests": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "operator": {
+                        "enum": [
+                          "ge",
+                          "gt",
+                          "le",
+                          "lt"
+                        ]
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "quote": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "operator",
+                      "value",
+                      "quote"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "variable",
+                "unit",
+                "logic",
+                "tests"
+              ]
+            }
+          },
+          "required": [
+            "sites",
+            "variables",
+            "mode",
+            "dates",
+            "start",
+            "end",
+            "aggregate",
+            "group_by",
+            "site_candidates",
+            "variable_candidates"
+          ]
+        }
+      ]
+    },
+    "forecast_query": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "asof_dates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              },
+              "uniqueItems": true
+            },
+            "target_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "horizon_days": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "history_policy": {
+              "enum": [
+                "independent",
+                "training_replay"
+              ]
+            },
+            "site_candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "pending_time_shift": {
+              "enum": [
+                7,
+                -7
+              ]
+            },
+            "pending_month_day": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "role": {
+                  "enum": [
+                    "asof",
+                    "target"
+                  ]
+                }
+              },
+              "required": [
+                "month",
+                "day",
+                "role"
+              ],
+              "additionalProperties": false
+            },
+            "compare_observation": {
+              "type": "boolean"
+            },
+            "context_sites": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "context_variables": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "WT",
+                  "TN",
+                  "TP",
+                  "Chla",
+                  "Temp",
+                  "Prec",
+                  "Discharge",
+                  "WL"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "analysis": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "rank_median",
+                  "rank_change",
+                  "compare_sites",
+                  "uncertainty"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "scope_note": {
+              "type": "string"
+            },
+            "screen": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "enum": [
+                    "increase",
+                    "decrease"
+                  ]
+                },
+                "observed_max": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "observed_min": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "delta_min": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "observed_max_inclusive": {
+                  "type": "boolean"
+                },
+                "observed_min_inclusive": {
+                  "type": "boolean"
+                },
+                "delta_min_inclusive": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "direction"
+              ],
+              "additionalProperties": false
+            },
+            "result_operations": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "threshold",
+                  "ratio_observation",
+                  "observed_comparison",
+                  "compare_dates"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "thresholds": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "enum": [
+                      "ge",
+                      "gt",
+                      "le",
+                      "lt"
+                    ]
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "cells/mL"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operator",
+                  "value",
+                  "unit",
+                  "quote"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "sites",
+            "asof_dates",
+            "target_date",
+            "horizon_days",
+            "history_policy",
+            "site_candidates"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "scenario_context": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "history_policy": {
+              "enum": [
+                "independent",
+                "training_replay"
+              ]
+            },
+            "pending_time_shift": {
+              "enum": [
+                7,
+                -7
+              ]
+            },
+            "pending_month_day": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "role": {
+                  "enum": [
+                    "asof",
+                    "target"
+                  ]
+                }
+              },
+              "required": [
+                "month",
+                "day",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "history_policy"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "service_scope": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "category": {
+              "enum": [
+                "business",
+                "concept",
+                "out_of_scope",
+                "mixed",
+                "unclear"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "category",
+            "evidence",
+            "method"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "work_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "evidence_quote": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operations",
+        "evidence_quote"
+      ]
+    },
+    "scenario_query": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "cases": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^S[1-9][0-9]*$"
+                  },
+                  "changes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "variable": {
+                          "enum": [
+                            "Cyanocell",
+                            "WT",
+                            "Chla",
+                            "TP",
+                            "TN",
+                            "Temp",
+                            "Forecast_Temp",
+                            "Prec",
+                            "Discharge",
+                            "WL",
+                            null
+                          ]
+                        },
+                        "operation": {
+                          "enum": [
+                            "set",
+                            "add",
+                            "mul",
+                            null
+                          ]
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "unit": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period": {
+                          "enum": [
+                            "historical_window",
+                            "target_week",
+                            "specific_date",
+                            "unknown"
+                          ]
+                        },
+                        "date": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date"
+                        },
+                        "column_scope": {
+                          "enum": [
+                            "site",
+                            "upstream",
+                            "all_matching",
+                            "unknown"
+                          ]
+                        },
+                        "raw_text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "variable",
+                        "operation",
+                        "value",
+                        "unit",
+                        "period",
+                        "date",
+                        "column_scope",
+                        "raw_text"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "changes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "comparison": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "operations": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "case_argmin",
+                      "case_argmax",
+                      "delta_difference",
+                      "prediction_difference"
+                    ]
+                  }
+                },
+                "evidence_quote": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operations",
+                "evidence_quote"
+              ]
+            }
+          },
+          "required": [
+            "sites",
+            "cases"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "original_text",
+    "intent",
+    "tasks",
+    "status",
+    "site",
+    "target_variable",
+    "time",
+    "management",
+    "supplied_values",
+    "scenario_changes",
+    "provenance",
+    "notices",
+    "issues",
+    "clarification_questions"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "C4 V2 normalized request (design contract)",
+  "description": "Produced by Python after validation, not a trusted LLM output. Semantic constraints and provenance checks remain mandatory.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "intent": {
+            "not": {
+              "const": "unknown"
+            }
+          },
+          "tasks": {
+            "minItems": 1
+          },
+          "clarification_questions": {
+            "maxItems": 0
+          },
+          "issues": {
+            "items": {
+              "properties": {
+                "blocking": {
+                  "const": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "clarify"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "clarification_questions": {
+            "minItems": 1
+          },
+          "issues": {
+            "contains": {
+              "properties": {
+                "blocking": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "unsupported",
+              "error"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "issues": {
+            "minItems": 1
+          },
+          "clarification_questions": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

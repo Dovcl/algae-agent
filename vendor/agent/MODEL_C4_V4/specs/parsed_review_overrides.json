@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "reviews": {
+    "DOC02-p032-b03": {
+      "block_sha256": "8f87484cdd63dbee99fb12f33c8102d4789c6c9f3110a8de4d8a6c7dedc3a47f",
+      "decision": "accept",
+      "reviewer": "Codex source review (not human sign-off)",
+      "basis": "동일 SHA256 원본 PDF의 pdftotext -layout 표를 읽고 구간·단계·기관·행별 조건을 대조. 병합 칸의 반복값과 중점 기호 차이를 포함해 확인.",
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "pdf_page": 32
+    },
+    "DOC02-p034-b08": {
+      "block_sha256": "2a333feabd921aeacc02ee8f0f7aa1304e86ae5887e06fcac70a955f661b1b7f",
+      "decision": "accept",
+      "reviewer": "Codex source review (not human sign-off)",
+      "basis": "동일 SHA256 원본 PDF의 pdftotext -layout 표를 읽고 구간·단계·기관·행별 조건을 대조. 병합 칸의 반복값과 중점 기호 차이를 포함해 확인.",
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "pdf_page": 34
+    },
+    "DOC02-p038-b02": {
+      "block_sha256": "ddcd199583d6840b93e75a9dbd2059534ab7ad7de09fb973d66717ceb18eea5a",
+      "decision": "accept",
+      "reviewer": "Codex source review (not human sign-off)",
+      "basis": "동일 SHA256 원본 PDF의 pdftotext -layout 표를 읽고 구간·단계·기관·행별 조건을 대조. 병합 칸의 반복값과 중점 기호 차이를 포함해 확인.",
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "pdf_page": 38
+    },
+    "DOC02-p040-b03": {
+      "block_sha256": "0b830edf86555253584058c84b483cfd5bde9b0819afea09627d088841074f1b",
+      "decision": "accept",
+      "reviewer": "Codex source review (not human sign-off)",
+      "basis": "동일 SHA256 원본 PDF의 pdftotext -layout 표를 읽고 구간·단계·기관·행별 조건을 대조. 병합 칸의 반복값과 중점 기호 차이를 포함해 확인.",
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "pdf_page": 40
+    },
+    "DOC02-p041-b06": {
+      "block_sha256": "1555dbba529200aa52f3f8c900f28e6a13fe35596128d3ee4a96d91a7cdafe60",
+      "decision": "accept",
+      "reviewer": "Codex source review (not human sign-off)",
+      "basis": "동일 SHA256 원본 PDF의 pdftotext -layout 표를 읽고 구간·단계·기관·행별 조건을 대조. 병합 칸의 반복값과 중점 기호 차이를 포함해 확인.",
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "pdf_page": 41
+    },
+    "DOC02-p042-b03": {
+      "block_sha256": "dbdf0b977787f1a68c1f1f1725474a7cc25ca1e815aae9ca7f1b17d2f844c281",
+      "decision": "accept",
+      "reviewer": "Codex source review (not human sign-off)",
+      "basis": "동일 SHA256 원본 PDF의 pdftotext -layout 표를 읽고 구간·단계·기관·행별 조건을 대조. 병합 칸의 반복값과 중점 기호 차이를 포함해 확인.",
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "pdf_page": 42
+    }
+  },
+  "continuations": [
+    {
+      "blocks": [
+        "DOC02-p021-b09",
+        "DOC02-p022-b02"
+      ],
+      "block_sha256": [
+        "64df2ee14725115304b46a65fa9de209d6d2c22a94396c1af41b9ba79def6e7c",
+        "1219083de01896003d98d0a4f4f481ff31d4cd9e352215dcd22d7d03e404ed0f"
+      ],
+      "source_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+      "joiner": "",
+      "basis": "동일 원본 PDF p.21-22 대조: 하 + 천수문 문장이 다음 페이지로 이어짐. 원본 블록은 보존하고 검색 텍스트에서 연결."
+    },
+    {
+      "blocks": [
+        "DOC03-p010-b11",
+        "DOC03-p011-b01"
+      ],
+      "block_sha256": [
+        "0daf0f8c8ad019b4e07385d963aec120a26bf0811760d15bace63486793b7821",
+        "de9d84b7063bdd44320263a744a27b752192eab81fbc6a4c847b3ba05f4c10c7"
+      ],
+      "source_sha256": "c5cb5484414906054d52e845894287a520fe982150428dde220901dda96fc74a",
+      "joiner": "",
+      "requires_pdf": false,
+      "basis": "제공 JSON의 연속 페이지·동일 절·ok 블록에서 중 + 단할 경우 예외 조건 연결. 원본 PDF 대조 아님; 양쪽 블록 및 원본 미확인 표시 유지."
+    }
+  ]
+}
