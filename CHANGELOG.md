@@ -1,5 +1,21 @@
 # 변경 기록
 
+## 2026-12-11 — 바탕화면 아이콘 투명 배경·첫 실행 보안 경고 안내
+
+- `assets/ALGENT.ico`, `scripts/build_icon.py`: Windows 바탕화면 바로가기 아이콘의 흰 배경과 바닥 그림자를 투명하게 바꾸고, 여백을 그림 기준 2%로 줄였다. 테두리와 이어진 밝은·회색 픽셀만 흰색에서 분리(color to alpha)하므로 어두운 바탕화면에서도 가장자리에 흰 테두리가 남지 않고, 물결 안쪽의 흰 하이라이트는 그대로 둔다. macOS `ALGENT.icns`와 웹 아이콘은 바꾸지 않았다(재생성 후 바이트 동일 확인).
+- `tests/test_desktop_icon.py`: 32px 아이콘의 네 모서리가 투명한지 확인하는 시험을 추가했다.
+- `docs/사용자_매뉴얼.md`, `README.md`: 서명하지 않은 `ALGENT.exe`·`STOP.exe`·`ALGENT.app`을 처음 실행할 때 나오는 Windows SmartScreen("Windows의 PC 보호")과 macOS Gatekeeper 경고의 허용 방법(macOS 15 이상·14 이하 구분), ZIP 차단 해제 방법을 추가했다.
+
+## 2026-12-09 — ALGENT 이름과 아이콘 적용
+
+웹 UI와 배포 프로그램에 ALGENT 이름과 제공된 아이콘을 적용했다. Windows `ALGENT.exe`와 바탕화면 바로가기, macOS `ALGENT.app`에서 같은 아이콘을 사용한다. 웹 화면 색상을 아이콘에 맞춰 조정했으며 전체 배포 파일은 `dist/ALGENT-portable.zip`에 생성된다.
+
+## 2026-12-08 — GitHub Actions 첫 실행 결과·Windows PowerShell 5.1 시험 수정
+
+- 첫 GitHub Actions 실행(v1.0.0, 커밋 `66922e1`): "Validate deployment framework"의 validate·frontend·image가 모두 통과했다. image 작업에서 Docker 이미지가 처음으로 실제 빌드되었다(push 없이 빌드만).
+- "Validate Windows setup and certificates"는 Windows PowerShell 5.1 단계에서 실패했다. Windows PowerShell 5.1은 외부 프로그램에 넘기는 빈 문자열 인자를 버리므로, 실행기 순서 시험이 자식 PowerShell에 넘기던 `-CaMode ''` 등이 빠지면서 뒤의 매개변수가 밀려 자식 스크립트가 시작되지 않았다. 2026-12-04 판에도 있던 시험 코드의 문제이며, 실제 실행기는 빈 인자를 넘기지 않는다.
+- `tests/test_windows_wsl.ps1`: 선택 인자(`-CaMode`, `-IdleMinutes`, `-Shortcut`)는 값이 있을 때만 넘긴다. PowerShell 7.4의 Legacy 인자 전달(5.1 방식)과 Standard 모두에서 24/24 통과.
+
 ## 2026-12-08 — v1.0.0 비공개 GitHub Release 준비
 
 - 배포 저장소를 비공개 `Dovcl/algae-agent`로 정하고 `config/assets.json`은 비워 두었다. 비공개 Release 파일은 인증이 필요해 실행기의 자동 자료 다운로드가 동작하지 않으므로, 사용자는 Release의 `algae-agent-portable.zip`을 받는다.

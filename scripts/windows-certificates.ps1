@@ -98,7 +98,7 @@ function Export-WindowsTrustedCertificates {
     if ($Mode -eq 'auto') {
         $selected = @()
         foreach ($target in $targets) {
-            Write-Host "[Algae Agent] Checking Windows HTTPS trust: $target"
+            Write-Host "[ALGENT] Checking Windows HTTPS trust: $target"
             $selected += ,([byte[]](Get-WindowsValidatedRoot -Uri $target))
         }
         # Read after handshakes so Windows automatic root updates are visible.

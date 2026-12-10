@@ -106,7 +106,7 @@ function Show-WindowsRequirements([string]$Root, [string]$Accelerator, [string]$
         Warnings = @(); CurrentBuildLogPath = $null; Failure = $null
         ReportPath = Join-Path $Root ('.runtime/requirements-report-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.json')
     }
-    Write-Host "`n[Algae Agent 시작 전 사양 안내]" -ForegroundColor Cyan
+    Write-Host "`n[ALGENT 시작 전 사양 안내]" -ForegroundColor Cyan
     Write-Host '실행 환경: Docker Desktop이 지원하는 64비트 Windows, BIOS/UEFI 가상화, WSL 2(패키지 2.1.5 이상), Docker의 Linux 컨테이너 모드.'
     Write-Host '첫 설치에는 인터넷이 필요합니다. 모델 약 6GB와 컨테이너 이미지를 내려받으며 실제 용량은 구성에 따라 달라집니다.'
     Write-Host 'WSL/Docker 자동 설치 중 Windows 관리자 확인(UAC)이나 재부팅이 필요할 수 있습니다.'
@@ -239,7 +239,7 @@ function Show-RequirementsFailureDialog([string]$Reason, [string]$Action, [strin
     try {
         Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
         [void][Windows.Forms.MessageBox]::Show(($Reason + "`n`n" + $Action + "`n`n진단 보고서: " + $ReportPath),
-            'Algae Agent 실행 환경 확인', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Warning)
+            'ALGENT 실행 환경 확인', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Warning)
     } catch { }
 }
 

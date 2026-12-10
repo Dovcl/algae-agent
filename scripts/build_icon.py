@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild assets/algae-agent.ico from the UI favicon's wave mark.
-
-Development tool only (requires Pillow); end users never run it. The geometry
-and colours follow assets/algae-agent.svg, a copy of the UI favicon (viewBox
-28x28). Sizes up to 20 px use thicker strokes so the two waves stay apart.
-Entries below 256 px are 32-bit BMP and the 256 px entry is PNG, the layout
-Windows Explorer and shortcut icons read on every supported version.
-"""
+"""Build Windows and macOS launcher icons from the supplied ALGENT artwork (requires Pillow and NumPy)."""
 from __future__ import annotations
 
 import argparse
@@ -17,50 +10,35 @@ import struct
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKGROUND = (0x14, 0x14, 0x13, 255)
-WAVE_TOP = (0xFA, 0xF9, 0xF5, 255)
-WAVE_BOTTOM = (0xCF, 0xC6, 0xBA, 255)
 SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
-SUPERSAMPLE = 8
 
 
-def cubic(p0, p1, p2, p3, steps=400):
-    for i in range(steps + 1):
-        t = i / steps
-        u = 1 - t
-        yield (u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
-               u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1])
+def transparent_artwork(artwork: Image.Image) -> Image.Image:
+    """Desktop icon: turn the white background and the soft ground shadow transparent.
 
+    Light or grey pixels connected to the border are unmixed from white (color to alpha),
+    so anti-aliased edges stay clean on dark wallpapers. The white highlight inside the
+    wave is enclosed by the artwork and stays opaque. The result is cropped to the
+    artwork with a 2% margin on each side.
+    """
+    import numpy as np
 
-def wave(y: float):
-    # SVG path "M6.5 y c2.5-2 5-2 7.5 0 s5 2 7.5 0" in absolute coordinates.
-    yield from cubic((6.5, y), (9, y - 2), (11.5, y - 2), (14, y))
-    yield from cubic((14, y), (16.5, y + 2), (19, y + 2), (21.5, y))
-
-
-def render(size: int) -> Image.Image:
-    if size <= 20:
-        stroke, margin = 3.0, 0.0
-    elif size <= 40:
-        stroke, margin = 2.6, 0.5
-    else:
-        stroke, margin = 2.0, 1.0
-    canvas = size * SUPERSAMPLE
-    image = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    span = 28 - 2 * margin
-    scale = canvas / 28
-
-    def point(x, y):
-        return ((margin + x * span / 28) * scale, (margin + y * span / 28) * scale)
-
-    draw.rounded_rectangle([point(0, 0), point(28, 28)], radius=7 * span / 28 * scale, fill=BACKGROUND)
-    radius = stroke / 2 * span / 28 * scale
-    for y, colour in ((11.5, WAVE_TOP), (17, WAVE_BOTTOM)):
-        for x, wave_y in wave(y):
-            cx, cy = point(x, wave_y)
-            draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], fill=colour)
-    return image.resize((size, size), Image.LANCZOS)
+    rgb = np.asarray(artwork.convert("RGB")).astype(np.float32)
+    low, high = rgb.min(axis=2), rgb.max(axis=2)
+    background = (low >= 170) | ((high - low <= 60) & (low >= 120))
+    region = Image.fromarray((background * 255).astype(np.uint8), "L").copy()
+    ImageDraw.floodfill(region, (0, 0), 128)
+    outer = np.asarray(region) == 128
+    alpha = np.ones(low.shape, np.float32)
+    alpha[outer] = (255 - low[outer]) / 255
+    alpha[alpha < 4 / 255] = 0  # The supplied background is 253-255, not pure white.
+    keep = np.maximum(alpha, 1e-6)[..., None]
+    color = np.where(outer[..., None], (rgb - 255 * (1 - keep)) / keep, rgb).clip(0, 255)
+    image = Image.fromarray(np.dstack([color, alpha * 255]).round().astype(np.uint8), "RGBA")
+    left, top, right, bottom = Image.fromarray(((alpha > 0.15) * 255).astype(np.uint8)).getbbox()
+    side = round(max(right - left, bottom - top) * 1.04)
+    x, y = round((left + right - side) / 2), round((top + bottom - side) / 2)
+    return image.crop((x, y, x + side, y + side))
 
 
 def bmp_entry(image: Image.Image) -> bytes:
@@ -81,8 +59,8 @@ def png_entry(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def build(target: Path) -> None:
-    images = [render(size) for size in SIZES]
+def build(source: Image.Image, target: Path) -> None:
+    images = [source.resize((size, size), getattr(Image, "Resampling", Image).LANCZOS) for size in SIZES]
     payloads = [png_entry(image) if image.width >= 256 else bmp_entry(image) for image in images]
     offset = 6 + 16 * len(images)
     directory = b""
@@ -97,8 +75,16 @@ def build(target: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--output", type=Path, default=ROOT / "assets/algae-agent.ico")
-    build(parser.parse_args().output)
+    parser.add_argument("--output", type=Path, default=ROOT / "assets/ALGENT.ico")
+    parser.add_argument("--icns", type=Path, default=ROOT / "ALGENT.app/Contents/Resources/ALGENT.icns")
+    args = parser.parse_args()
+    with Image.open(ROOT / "assets/ALGENT_Icon.png") as image:
+        artwork = image.convert("RGB")
+    # Windows Desktop shortcut: transparent background so it sits on any wallpaper.
+    build(transparent_artwork(artwork), args.output)
+    # macOS app icon keeps the white tile, with the same framing as the web icon.
+    args.icns.parent.mkdir(parents=True, exist_ok=True)
+    artwork.crop((81, 99, 1137, 1155)).convert("RGBA").save(args.icns, format="ICNS")
 
 
 if __name__ == "__main__":

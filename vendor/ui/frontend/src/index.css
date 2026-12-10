@@ -1,37 +1,32 @@
-/* Figma "01 데스크톱 시안1" 레이아웃 + 색 모드 "7 크림 + 물빛".
-   변수 이름은 Figma 색 변수(`색` 컬렉션)와 같다. 다른 안으로 바꾸려면 이 블록의 값만 바꾼다. */
+/* ALGENT 아이콘에서 가져온 청록 계열. 실제 경보 단계는 아래의 전용 색을 쓴다. */
 :root {
-  --bg-page: #faf9f5;
+  --bg-page: #f7fbfa;
   --bg-surface: #ffffff;
-  --bg-sidebar: #f5f0e8;
-  --bg-sunken: #efe9de;
-  --bg-hover: #e8e0d2;
-  --line-default: #e6dfd8;
-  --line-strong: #cfc6ba;
-  --text-primary: #141413;
-  --text-secondary: #3d3d3a;
-  --text-tertiary: #6c6a64;
+  --bg-sidebar: #edf6f1;
+  --bg-sunken: #e6f1ed;
+  --bg-hover: #daebe4;
+  --line-default: #d1e2dc;
+  --line-strong: #9ebeb4;
+  --text-primary: #142f30;
+  --text-secondary: #355553;
+  --text-tertiary: #526967;
   --text-on-brand: #ffffff;
-  --brand-blue: #006c9c;
-  --brand-blue-ink: #005a8b;
-  --brand-blue-tint: #def0f8;
-  --user-bubble: #efe9de;
+  --brand-blue: #006d70;
+  --brand-blue-ink: #00575a;
+  --brand-blue-tint: #d7f2e9;
+  --user-bubble: var(--brand-blue-tint);
   --state-ok: #246e3a;
   --state-warn: #7b4c00;
   --state-warn-tint: #f7eedb;
   --state-danger: #a3241c;
   --state-danger-tint: #fbe6e3;
-  --state-ask: #006c9c;
-  --state-muted: #6c6a64;
+  --state-ask: var(--brand-blue);
+  --state-muted: var(--text-tertiary);
   /* 그래프 배경 띠 (상수원 구간 조류경보 기준, 참고용). 0~2는 Figma TimeseriesChart에서 뽑은 값 */
   --chart-band-0: #eef4f1; /* 관심 기준 미만 */
   --chart-band-1: #faf1d5; /* 관심 */
   --chart-band-2: #fae6d4; /* 경계 */
   --chart-band-3: var(--state-danger-tint); /* 조류대발생 (Figma에 없음) */
-
-  --logo-tile: var(--text-primary);
-  --logo-wave-1: var(--bg-page);
-  --logo-wave-2: var(--line-strong);
 
   --font: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -130,6 +125,24 @@ ul {
 .only-mobile {
   display: none;
 }
+.brand-icon {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  border-radius: 23%;
+  background: var(--bg-surface);
+}
+.topbar-logo,
+.topbar-brand {
+  display: none;
+}
+.app.is-collapsed .topbar-logo,
+.app.is-collapsed .topbar-brand {
+  display: block;
+}
+.app.is-collapsed .topbar-new-title {
+  display: none;
+}
 .muted {
   color: var(--text-tertiary);
 }
@@ -146,6 +159,7 @@ ul {
   gap: 4px;
   min-width: 0;
   padding: 14px 12px 16px;
+  border-right: 1px solid var(--line-default);
   background: var(--bg-sidebar);
   overflow-y: auto;
 }
@@ -157,8 +171,10 @@ ul {
 }
 .side-brand {
   flex: 1;
-  font-size: 15px;
+  color: var(--brand-blue-ink);
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: 0.035em;
   line-height: 20px;
 }
 .side-collapse {
@@ -187,9 +203,12 @@ ul {
   background: var(--bg-hover);
 }
 .side-item.is-active {
-  background: var(--bg-hover);
-  color: var(--text-primary);
+  background: var(--brand-blue);
+  color: var(--text-on-brand);
   font-weight: 600;
+}
+.side-item.is-active:hover:not(:disabled) {
+  background: var(--brand-blue-ink);
 }
 .side-item:disabled:not(.is-active) {
   opacity: 0.55;
@@ -273,16 +292,21 @@ ul {
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 0;
   padding: 0 24px 80px;
   overflow-y: auto;
+}
+.home-logo {
+  margin: 0 0 16px;
+  box-shadow: 0 4px 20px rgb(0 109 112 / 9%), 0 0 0 1px var(--line-default);
 }
 .home h2 {
   font-size: 26px;
   font-weight: 700;
   line-height: 36px;
   text-align: center;
+  text-wrap: balance;
 }
 .home-sub {
   margin: 8px 0 28px;
@@ -319,8 +343,9 @@ ul {
   background: var(--bg-sunken);
 }
 .suggestion-type {
-  color: var(--text-tertiary);
+  color: var(--brand-blue-ink);
   font-size: 13px;
+  font-weight: 600;
 }
 .suggestion-text {
   color: var(--text-secondary);
@@ -679,7 +704,8 @@ ul {
   box-shadow: 0 1px 2px rgb(20 20 19 / 4%);
 }
 .composer:focus-within {
-  border-color: var(--line-strong);
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 2px var(--brand-blue-tint);
 }
 .composer textarea {
   flex: 1;
@@ -707,8 +733,11 @@ ul {
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: var(--text-primary);
+  background: var(--brand-blue);
   color: var(--text-on-brand);
+}
+.send:hover:not(:disabled) {
+  background: var(--brand-blue-ink);
 }
 .send:disabled {
   opacity: 0.4;
@@ -1271,15 +1300,26 @@ ul {
     min-height: 44px;
   }
   .topbar {
-    gap: 4px;
+    gap: 6px;
     padding: 0 6px;
   }
+  .topbar-logo,
+  .topbar-brand {
+    display: block;
+  }
+  .topbar-new-title {
+    display: none;
+  }
   .topbar-title {
-    text-align: center;
+    text-align: left;
   }
   .home {
     justify-content: flex-start;
-    padding: 72px 16px 24px;
+    padding: clamp(24px, 7dvh, 60px) 16px 24px;
+  }
+  .home-logo {
+    width: 68px;
+    height: 68px;
   }
   .home h2 {
     font-size: 22px;

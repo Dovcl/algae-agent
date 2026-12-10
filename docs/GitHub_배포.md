@@ -36,12 +36,12 @@ python3 scripts/package_release.py
 
 생성 결과:
 
-- `dist/algae-agent-source.zip`: 코드·실행기·매뉴얼. 실행 자료는 제외
-- `dist/algae-agent-resources.zip`: 같은 버전의 관측·TFT·문서·검색 인덱스 자료
-- `dist/algae-agent-portable.zip`: 실행기·코드·설정 예시·매뉴얼·자료를 포함한 전체 배포본
+- `dist/ALGENT-source.zip`: 코드·실행기·매뉴얼. 실행 자료는 제외
+- `dist/ALGENT-resources.zip`: 같은 버전의 관측·TFT·문서·검색 인덱스 자료
+- `dist/ALGENT-portable.zip`: 실행기·코드·설정 예시·매뉴얼·자료를 포함한 전체 배포본
 - 각 ZIP의 `.sha256` 기록 파일
 
-소스만 패키징하려면 `python3 scripts/package_release.py --source-only`를 실행합니다. 소스·전체 ZIP은 최상위 `algae-agent/` 폴더를 포함하고, 자료 ZIP은 자료 폴더들이 ZIP 루트에 있습니다. 자료 ZIP을 임의로 다른 디렉터리 구조로 다시 압축하지 마세요.
+소스만 패키징하려면 `python3 scripts/package_release.py --source-only`를 실행합니다. 소스·전체 ZIP은 최상위 `ALGENT/` 폴더를 포함하고, 자료 ZIP은 자료 폴더들이 ZIP 루트에 있습니다. 자료 ZIP을 임의로 다른 디렉터리 구조로 다시 압축하지 마세요.
 
 `portable`은 호스트에 기존 개발 폴더가 없어도 실행 가능한 폴더형 배포라는 뜻입니다. Docker 이미지와 Ollama 모델은 최초 실행 시 다운로드하므로 완전한 오프라인 패키지는 아닙니다.
 
@@ -49,16 +49,16 @@ python3 scripts/package_release.py
 
 ## 4. GitHub 소스에서도 원클릭 자료 준비하기
 
-> 2026-12-08 결정: 배포 저장소는 비공개(`Dovcl/algae-agent`)로 운영하고 `config/assets.json`은 비워 둡니다. 비공개 Release 파일은 인증이 필요해 실행기의 토큰 없는 자동 다운로드가 동작하지 않습니다. 사용자는 Release의 `algae-agent-portable.zip`을 받습니다. 아래 절차는 저장소를 공개로 바꾸고 자료 재배포 권한을 확인한 경우에만 적용합니다.
+> 2026-12-08 결정: 배포 저장소는 비공개(`Dovcl/algae-agent`)로 운영하고 `config/assets.json`은 비워 둡니다. 비공개 Release 파일은 인증이 필요해 실행기의 토큰 없는 자동 다운로드가 동작하지 않습니다. 배포자가 새 전체 배포본을 게시하면 사용자는 해당 Release에서 `ALGENT-portable.zip`을 받을 수 있습니다. 아래 절차는 저장소를 공개로 바꾸고 자료 재배포 권한을 확인한 경우에만 적용합니다.
 
-1. 같은 버전의 `algae-agent-resources.zip`을 GitHub Release 또는 사용자가 접근할 수 있는 저장소에 올립니다.
+1. 같은 버전의 `ALGENT-resources.zip`을 GitHub Release 또는 사용자가 접근할 수 있는 저장소에 올립니다.
 2. `config/assets.json`에 실제 HTTPS 다운로드 URL과 자료 ZIP의 SHA-256을 적습니다. 키 이름은 `url`, `sha256`입니다.
 3. 자료 manifest와 설정 변경을 소스 저장소에 반영합니다.
 4. `resources/`가 없는 별도 테스트 폴더에서 시작하여 자료 다운로드·검증·실행 흐름을 확인합니다.
 
 ```json
 {
-  "url": "https://github.com/OWNER/REPOSITORY/releases/download/v1.0.0/algae-agent-resources.zip",
+  "url": "https://github.com/OWNER/REPOSITORY/releases/download/v1.0.0/ALGENT-resources.zip",
   "sha256": "자료 ZIP의 실제 64자리 SHA-256"
 }
 ```
@@ -86,7 +86,7 @@ docker compose config --quiet
 
 1. 소스를 GitHub에 올린 뒤 Actions의 **Build optional Windows executables**를 선택합니다.
 2. **Run workflow**로 수동 실행합니다.
-3. 완료된 실행의 **algae-agent-windows** 아티팩트를 내려받습니다. `START.exe`, `STOP.exe`, 실행 파일을 포함한 소스 ZIP과 해시 파일이 들어 있습니다.
+3. 완료된 실행의 **ALGENT-windows** 아티팩트를 내려받습니다. `ALGENT.exe`, `STOP.exe`, 실행 파일을 포함한 소스 ZIP과 해시 파일이 들어 있습니다.
 4. 자료를 포함한 전체 배포가 필요하면 실행 파일들을 배포 폴더 루트에 넣고 `package_release.py`를 다시 실행합니다.
 
 워크플로는 `scripts/WindowsLauncher.cs`를 Windows .NET Framework의 C# 컴파일러로 빌드합니다. 생성된 `.exe`는 같은 폴더의 PowerShell 런처를 호출하므로 Docker와 자료 파일이 모두 실행 파일 안에 들어가는 것은 아닙니다. GitHub Release 생성이나 파일 공개 업로드는 이 워크플로에서 수행하지 않습니다.
@@ -97,7 +97,7 @@ WSL 준비 코드가 들어 있는 `scripts/` 전체를 실행 파일과 함께 
 
 Windows 시작 런처의 CA 준비 기본값은 `WINDOWS_CA_MODE=auto`입니다. PyTorch 다운로드 호스트에 대한 정상 TLS 검증 결과와 기존 Windows 루트 신뢰 저장소를 사용하며, 개인키를 복사하지 않습니다. 수동으로 CA를 제공하는 환경에서는 `WINDOWS_CA_MODE=manual`과 `certificates/custom/*.crt`를 사용합니다. 인증서 검증 실패를 무시하는 옵션을 배포 설정에 추가하지 않습니다. 구체적인 사용자 절차는 [사용자 매뉴얼](사용자_매뉴얼.md)에 있습니다.
 
-현재 Linux 작업 환경에서는 실제 `.exe`를 빌드하거나 Windows 실행을 검증하지 않았습니다. 실제 빌드된 아티팩트가 없는 상태에서 `.exe`가 포함되어 있다고 안내하지 마세요. 코드 서명을 하지 않은 실행 파일에는 Windows 보안 경고가 나타날 수 있습니다.
+배포 전에는 압축을 푼 폴더에서 실제 Windows 시작과 종료를 확인하세요. 코드 서명을 하지 않은 실행 파일에는 Windows 보안 경고가 나타날 수 있습니다.
 
 ## 7. 저장소 생성 예시
 
@@ -108,7 +108,7 @@ git init
 git add .
 git status --short
 git diff --cached --stat
-git commit -m "Add Algae Agent deployment framework"
+git commit -m "Add ALGENT deployment framework"
 git branch -M main
 git remote add origin https://github.com/OWNER/REPOSITORY.git
 git push -u origin main

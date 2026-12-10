@@ -115,7 +115,7 @@ def prepare_assets(root: Path = RESOURCES, config: Path = CONFIG) -> None:
         raise ValueError("Existing resources changed; back up/restore them before retrying: " + "; ".join(errors[:5]))
     settings = json.loads((config / "assets.json").read_text(encoding="utf-8"))
     if not settings.get("url") or not re.fullmatch(r"[a-f0-9]{64}", settings.get("sha256", "")):
-        raise ValueError("Resources are missing. Extract algae-agent-resources.zip into resources/, or set the publisher's HTTPS URL and SHA256 in config/assets.json. See docs/GitHub_배포.md.")
+        raise ValueError("Resources are missing. Extract ALGENT-resources.zip into resources/, or set the publisher's HTTPS URL and SHA256 in config/assets.json. See docs/GitHub_배포.md.")
     root.mkdir(parents=True, exist_ok=True)
     lock = root / ".install.lock"
     try:

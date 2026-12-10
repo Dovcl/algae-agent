@@ -4,7 +4,7 @@ import { Answer, Failed, Pending, type PanelTab } from './components/Answer'
 import { Composer } from './components/Composer'
 import { ExamplesDialog, SitesDialog, Suggestions } from './components/Dialogs'
 import { EvidencePanel } from './components/EvidencePanel'
-import { IconEdit, IconMenu, IconPanel } from './components/Icons'
+import { IconEdit, IconMenu, IconPanel, Logo } from './components/Icons'
 import { Sidebar } from './components/Sidebar'
 import { useChat } from './useChat'
 
@@ -107,7 +107,15 @@ export default function App() {
               <IconPanel />
             </button>
           )}
-          <h1 className="topbar-title">{active?.title ?? '새 대화'}</h1>
+          <Logo size={30} className="topbar-logo" alt={active ? 'ALGENT' : ''} />
+          <h1 className="topbar-title">
+            {active?.title ?? (
+              <>
+                <span className="topbar-brand">ALGENT</span>
+                <span className="topbar-new-title">새 대화</span>
+              </>
+            )}
+          </h1>
           {mock && (
             <span className="badge-mock" title="실제 엔진이 아닌 개발용 가짜 응답입니다">
               개발용 mock
@@ -120,6 +128,7 @@ export default function App() {
 
         {home ? (
           <div className="home">
+            <Logo size={84} className="home-logo" />
             <h2>어느 지점의 녹조가 궁금하세요?</h2>
             <p className="home-sub">등록 관측 자료, 지점별 TFT 예측, 조류경보제 운영 매뉴얼을 근거로 답합니다.</p>
             <Composer

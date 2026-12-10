@@ -15,16 +15,16 @@ jobs:
         shell: pwsh
         run: |
           $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:exe /out:START.exe scripts/WindowsLauncher.cs
+          & $csc /nologo /target:exe /win32icon:assets/ALGENT.ico /out:ALGENT.exe scripts/WindowsLauncher.cs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item START.exe STOP.exe
+          Copy-Item ALGENT.exe STOP.exe
           python scripts/package_release.py --source-only
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: algae-agent-windows
+          name: ALGENT-windows
           path: |
-            START.exe
+            ALGENT.exe
             STOP.exe
-            dist/algae-agent-source.zip
-            dist/algae-agent-source.zip.sha256
+            dist/ALGENT-source.zip
+            dist/ALGENT-source.zip.sha256

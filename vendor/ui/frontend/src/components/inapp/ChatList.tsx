@@ -33,7 +33,7 @@ export function ChatList({ chats, activeId, sites, busy, mock, onNew, onOpen, on
       <header className="inapp-list-head">
         <div className="inapp-list-brand">
           <BotAvatar size={32} />
-          <h1>대화</h1>
+          <h1>ALGENT 대화</h1>
         </div>
         <button type="button" className="inapp-icon-btn" onClick={onNew} disabled={busy} aria-label="새 대화">
           <img src={iconEdit} alt="" />

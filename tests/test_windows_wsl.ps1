@@ -454,7 +454,14 @@ function Start-Process { throw 'External processes are forbidden in this launche
         foreach ($scenario in $scenarios) {
             $log = Join-Path $script:CaseRoot 'calls.txt'
             [IO.File]::WriteAllText($log, '')
-            & $hostExecutable -NoLogo -NoProfile -File $child -Action $scenario.Action -Root $script:CaseRoot -WslCode $scenario.Code -BuildCode ([int]$scenario.Build) -CertificateFails ([int]$scenario.CertificateFails) -CaMode ([string]$scenario.Mode) -IdleMinutes ([string]$scenario.Idle) -ReporterFails ([int]$scenario.ReporterFails) -Shortcut ([string]$scenario.Shortcut) | Out-Null
+            $arguments = @('-NoLogo', '-NoProfile', '-File', $child, '-Action', $scenario.Action, '-Root', $script:CaseRoot,
+                '-WslCode', $scenario.Code, '-BuildCode', [int]$scenario.Build, '-CertificateFails', [int]$scenario.CertificateFails,
+                '-ReporterFails', [int]$scenario.ReporterFails)
+            # Windows PowerShell 5.1 drops empty-string arguments to native programs,
+            # which shifts the following parameters. Pass optional values only when set.
+            $optional = [ordered]@{ CaMode = $scenario.Mode; IdleMinutes = $scenario.Idle; Shortcut = $scenario.Shortcut }
+            foreach ($name in $optional.Keys) { if ($optional[$name]) { $arguments += @("-$name", [string]$optional[$name]) } }
+            & $hostExecutable @arguments | Out-Null
             $code = $LASTEXITCODE
             $allCalls = @(Get-Content -LiteralPath $log)
             $calls = @($allCalls | Where-Object { $_ -notin @('lock', 'unlock', 'host-info', 'docker-info') -and -not $_.StartsWith('failure ') -and -not $_.StartsWith('shortcut ') })

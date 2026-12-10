@@ -193,5 +193,5 @@ function Start-IdleWatchdog([string]$Root, [string]$DockerExecutable, [string[]]
         if ((Get-Date) -ge $deadline) { throw "Automatic shutdown monitor did not start. See $prefix.err.log" }
         Start-Sleep -Milliseconds 100
     }
-    Write-Host "[Algae Agent] Automatic shutdown after $IdleMinutes idle minutes is armed. Monitor log: $prefix.log"
+    Write-Host "[ALGENT] Automatic shutdown after $IdleMinutes idle minutes is armed. Monitor log: $prefix.log"
 }

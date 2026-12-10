@@ -21,12 +21,12 @@ snapshot() {
 
 # Keep monitoring the captured boot of each container, never a replacement.
 app_started='' ollama_started='' project='' owned_claim=0
-printf '[Algae Agent] Idle monitor started for instance %s.\n' "$INSTANCE"
+printf '[ALGENT] Idle monitor started for instance %s.\n' "$INSTANCE"
 if [ -n "$READY_FILE" ]; then printf 'ready\n' > "$READY_FILE"; fi
 while true; do
   if ! acquire_lifecycle_lock "$ROOT" try; then sleep 15; continue; fi
   if ! app_state="$(snapshot "$APP_ID")" || ! ollama_state="$(snapshot "$OLLAMA_ID")"; then
-    printf '[Algae Agent] A captured container is unavailable; monitor ended.\n'
+    printf '[ALGENT] A captured container is unavailable; monitor ended.\n'
     exit 0
   fi
   IFS='|' read -r current_app_started app_running app_project app_service <<< "$app_state"
@@ -39,7 +39,7 @@ while true; do
     app_started="$current_app_started" ollama_started="$current_ollama_started" project="$app_project"
   fi
   if [ "$app_started" != "$current_app_started" ] || [ "$ollama_started" != "$current_ollama_started" ] || [ "$project" != "$app_project" ]; then
-    printf '[Algae Agent] A container was restarted; old monitor ended.\n'
+    printf '[ALGENT] A container was restarted; old monitor ended.\n'
     exit 0
   fi
   if [ "$owned_claim" -eq 0 ]; then
@@ -68,7 +68,7 @@ while true; do
       fi
     fi
     if "$DOCKER_BIN" stop --time 30 "$APP_ID" "$OLLAMA_ID"; then
-      printf '[Algae Agent] Idle timeout reached. App and Ollama stopped. Run START to resume.\n'
+      printf '[ALGENT] Idle timeout reached. App and Ollama stopped. Run START to resume.\n'
       exit 0
     fi
     printf '[WARNING] Could not finish stopping the deployment; retrying.\n'

@@ -5,7 +5,7 @@ import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-ICON = ROOT / "assets/algae-agent.ico"
+ICON = ROOT / "assets/ALGENT.ico"
 SPEC = importlib.util.spec_from_file_location("package_release", ROOT / "scripts/package_release.py")
 package = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(package)
@@ -33,9 +33,21 @@ class DesktopIconTests(unittest.TestCase):
         for side in (16, 24, 32, 48, 256):
             self.assertIn(side, sizes)
 
+    def test_icon_background_is_transparent_for_dark_wallpapers(self):
+        data = ICON.read_bytes()
+        count = struct.unpack_from("<H", data, 4)[0]
+        for index in range(count):
+            width, _, _, _, _, _, length, offset = struct.unpack_from("<BBBBHHII", data, 6 + 16 * index)
+            if width == 32:  # BMP rows run bottom-up as BGRA; check the four corner pixels.
+                pixels = data[offset + 40:offset + 40 + 32 * 32 * 4]
+                corners = (0, 31, 31 * 32, 32 * 32 - 1)
+                self.assertEqual([pixels[4 * i + 3] for i in corners], [0, 0, 0, 0])
+                return
+        self.fail("32 px entry missing")
+
     def test_release_source_includes_icon_and_shortcut_script(self):
         names = {path.relative_to(ROOT).as_posix() for path in package.source_files(ROOT)}
-        self.assertIn("assets/algae-agent.ico", names)
+        self.assertIn("assets/ALGENT.ico", names)
         self.assertIn("scripts/windows-shortcut.ps1", names)
 
     def test_windows_scripts_with_korean_text_have_utf8_bom(self):

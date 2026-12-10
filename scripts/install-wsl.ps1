@@ -4,7 +4,7 @@ try {
     . (Join-Path $PSScriptRoot 'windows-wsl.ps1')
     $code = Install-WslPrerequisites
     if ($code -eq 3010) {
-        Write-Host '[Algae Agent] Restart Windows, then run START.bat or START.exe again.' -ForegroundColor Yellow
+        Write-Host '[ALGENT] Restart Windows, then run START.bat or ALGENT.exe again.' -ForegroundColor Yellow
     }
     exit $code
 } catch {

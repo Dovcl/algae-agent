@@ -19,7 +19,7 @@ trap release_lifecycle_lock EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-say() { printf '\n[Algae Agent] %s\n' "$*"; }
+say() { printf '\n[ALGENT] %s\n' "$*"; }
 startup_failure() {
   local code="$1" message="${2:-실행 단계가 실패했습니다.}"
   trap - ERR

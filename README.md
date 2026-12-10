@@ -1,14 +1,14 @@
-# 조류 관리 LLM Agent 배포 프레임워크
+# ALGENT 배포 프레임워크
 
-조류 관리 UI와 C4 V4 에이전트를 한 폴더에서 설치·실행하는 배포본입니다. 실행기는 Docker를 준비하고, UI·Python 환경을 빌드하고, Ollama 모델을 내려받은 뒤 브라우저를 엽니다. Python, Node.js, Ollama를 호스트에 각각 설치할 필요가 없습니다.
+ALGENT UI와 C4 V4 에이전트를 한 폴더에서 설치·실행하는 배포본입니다. 실행기는 Docker를 준비하고, UI·Python 환경을 빌드하고, Ollama 모델을 내려받은 뒤 브라우저를 엽니다. Python, Node.js, Ollama를 호스트에 각각 설치할 필요가 없습니다.
 
 이 폴더를 독립 GitHub 저장소의 루트로 사용할 수 있습니다. 원본 개발 폴더와 연결된 심볼릭 링크나 기존 가상환경에 의존하지 않습니다.
 
-## 내려받기
+## 배포 파일
 
-GitHub 저장소 **Releases**에서 `algae-agent-portable.zip`을 받습니다. 코드와 실행 자료가 모두 들어 있어 이 파일 하나면 됩니다. 저장소는 비공개이므로 저장소에 초대된 GitHub 계정으로 로그인해야 받을 수 있습니다. 받은 파일이 손상되지 않았는지는 함께 올린 `.sha256` 값과 비교해 확인할 수 있습니다.
+이 작업 폴더에서는 `dist/ALGENT-portable.zip`을 사용합니다. 코드와 실행 자료를 함께 담은 전체 배포본입니다. ZIP과 같은 폴더의 `ALGENT-portable.zip.sha256`으로 파일 무결성을 확인할 수 있습니다.
 
-Releases에 자동으로 붙는 "Source code (zip/tar.gz)"에는 실행 자료(`resources/`)가 없어 그대로는 시작되지 않습니다. 소스로 받은 경우에는 같은 Release의 `algae-agent-resources.zip`을 배포 폴더의 `resources/` 안에 풉니다.
+배포자가 GitHub Release에 이 버전을 게시하면 초대받은 계정으로 로그인해 해당 Release의 `ALGENT-portable.zip`을 받을 수 있습니다. GitHub가 자동 생성하는 “Source code” 압축을 사용할 경우 같은 버전의 `ALGENT-resources.zip`도 받아 배포 폴더의 `resources/` 안에 풉니다.
 
 ## 바로 실행
 
@@ -16,11 +16,13 @@ Releases에 자동으로 붙는 "Source code (zip/tar.gz)"에는 실행 자료(`
 
 | 운영체제 | 실행 | 종료 |
 |---|---|---|
-| Windows | `START.bat` 더블클릭 | `STOP.bat` 더블클릭 |
-| macOS | `START.command` 더블클릭 | `STOP.command` 더블클릭 |
+| Windows | `ALGENT.exe` 또는 `START.bat` 더블클릭 | `STOP.bat` 더블클릭 |
+| macOS | `ALGENT.app` 또는 `START.command` 더블클릭 | `STOP.command` 더블클릭 |
 | Ubuntu / Debian | 터미널에서 `bash start.sh` | `bash stop.sh` |
 
-Windows에서는 처음 시작할 때 바탕화면에 물결 아이콘의 `조류 관리 Agent` 바로가기를 만들며, 다음부터는 이 바로가기로 시작할 수 있습니다(`.env`의 `DESKTOP_SHORTCUT=0`으로 끔).
+Windows에서는 처음 시작할 때 바탕화면에 `ALGENT` 바로가기를 만들며, 다음부터는 이 바로가기로 시작할 수 있습니다(`.env`의 `DESKTOP_SHORTCUT=0`으로 끔).
+
+실행 파일에 코드 서명이 없어 처음 실행할 때 Windows의 **"Windows의 PC 보호"** 창(추가 정보 → 실행)이나 macOS의 **"확인되지 않은 개발자"** 창이 나올 수 있습니다. PC마다 처음 한 번만 허용하면 되며, 자세한 방법은 [사용자 매뉴얼의 보안 경고 안내](docs/사용자_매뉴얼.md#처음-실행할-때-나오는-보안-경고)에 있습니다.
 
 실행 후 접속 주소는 **http://127.0.0.1:8100** 입니다. 설치·모델 다운로드가 끝날 때까지 실행 창을 열어 두세요. 다음 실행부터는 내려받은 모델과 Docker 빌드 캐시를 재사용합니다.
 
@@ -30,11 +32,11 @@ Windows에서는 처음 시작할 때 바탕화면에 물결 아이콘의 `조�
 
 이전 배포본에 사양·실패 안내와 자동 종료 기능을 적용하려면 **기존 종료 실행기 → 최신 소스 ZIP의 내용을 같은 폴더에 덮어쓰기 → 시작 실행기** 순서로 갱신해야 합니다. 기존 `.env`와 자료는 유지하며, 새 시작 실행기가 환경 안내와 백그라운드 감시를 시작합니다. 기존 `.env`에 새 설정이 없어도 기본 30분이 적용됩니다.
 
-Windows에서는 시작 파일을 실행하면 **WSL 설치 여부와 버전을 먼저 확인하고, 없으면 설치하고 오래된 버전이면 업데이트**합니다. 필요한 관리자 권한은 Windows UAC 창으로 요청하므로 관리자 PowerShell을 직접 열어 설치 명령을 입력할 필요가 없습니다. 재부팅 안내가 나오면 작업을 저장하고 Windows를 재시작한 뒤 같은 `START.bat` 또는 빌드한 `START.exe`를 다시 실행하세요. 실행기가 PC를 강제로 재부팅하지는 않습니다.
+Windows에서는 시작 파일을 실행하면 **WSL 설치 여부와 버전을 먼저 확인하고, 없으면 설치하고 오래된 버전이면 업데이트**합니다. 필요한 관리자 권한은 Windows UAC 창으로 요청하므로 관리자 PowerShell을 직접 열어 설치 명령을 입력할 필요가 없습니다. 재부팅 안내가 나오면 작업을 저장하고 Windows를 재시작한 뒤 같은 `START.bat` 또는 빌드한 `ALGENT.exe`를 다시 실행하세요. 실행기가 PC를 강제로 재부팅하지는 않습니다.
 
 Docker가 없는 Windows에서는 winget, Ubuntu/Debian에서는 공식 Docker 패키지 저장소, Homebrew가 있는 macOS에서는 Homebrew로 설치를 진행합니다. 운영체제의 관리자 승인과 Docker Desktop 초기 설정은 화면 안내에 따라 완료해야 합니다. Homebrew가 없는 macOS에서는 공식 Docker Desktop 설치가 필요합니다. Windows WSL 자동 준비와 지원 조건은 [사용자 매뉴얼](docs/사용자_매뉴얼.md)을 참고하세요.
 
-`START.exe`가 필요한 경우에는 [GitHub 배포 안내](docs/GitHub_배포.md)의 Windows 실행 파일 빌드 절차를 사용합니다. `START.bat`는 별도 빌드 없이 바로 사용할 수 있습니다.
+소스에서 `ALGENT.exe`를 빌드할 때는 [GitHub 배포 안내](docs/GitHub_배포.md)의 Windows 실행 파일 빌드 절차를 사용합니다. `START.bat`는 별도 빌드 없이 바로 사용할 수 있습니다.
 
 설치 중 Docker 빌드가 실패하면 배포 폴더의 `.runtime/build-날짜-시간.log`에 전체 출력이 남습니다. 마지막 `exit code: 1` 줄만으로는 원인을 알 수 없으므로, 로그의 **첫 `ERROR`와 그 앞뒤 내용**을 확인하세요. 업데이트 ZIP 적용과 로그 확인 방법은 [사용자 매뉴얼의 문제 해결](docs/사용자_매뉴얼.md)을 참고하세요.
 
@@ -54,7 +56,7 @@ PyTorch 다운로드에서 `CERTIFICATE_VERIFY_FAILED`가 발생하는 환경을
 
 ## 자료가 포함된 배포와 GitHub 소스의 차이
 
-현재 작업 폴더와 `algae-agent-portable.zip`에는 실행용 `resources/`가 들어갑니다. GitHub 소스에는 이 폴더를 커밋하지 않습니다. 자료에는 관측 CSV, TFT 체크포인트, 파싱된 문서, 검증에 필요한 원본 PDF, 검색 인덱스가 포함됩니다.
+현재 작업 폴더와 `ALGENT-portable.zip`에는 실행용 `resources/`가 들어갑니다. GitHub 소스에는 이 폴더를 커밋하지 않습니다. 자료에는 관측 CSV, TFT 체크포인트, 파싱된 문서, 검증에 필요한 원본 PDF, 검색 인덱스가 포함됩니다.
 
 현재 저장소는 비공개이므로 `config/assets.json`을 비워 둡니다. 비공개 Release 파일은 로그인해야 받을 수 있어, 실행기의 자동 다운로드가 동작하지 않기 때문입니다. 저장소를 공개로 바꾸는 경우, GitHub 소스만 내려받는 사용자도 원클릭으로 시작하게 하려면 배포자가 자료 ZIP을 배포하고 `config/assets.json`에 **실제 다운로드 URL과 SHA-256**을 설정해야 합니다. 빈 설정을 둔 채 소스만 배포하면 자료 준비 단계에서 명확한 오류와 함께 멈춥니다. [배포 절차](docs/GitHub_배포.md)를 먼저 확인하세요.
 

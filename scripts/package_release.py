@@ -18,6 +18,7 @@ ROOT_FILES = (
     "compose.yaml", "compose.gpu.yaml", "requirements-agent.txt", ".env.example",
     ".gitignore", ".dockerignore", ".gitattributes", "START.bat", "STOP.bat",
     "START.command", "STOP.command", "start.sh", "stop.sh", "certificates/.gitkeep",
+    "ALGENT.app/Contents/Info.plist", "ALGENT.app/Contents/MacOS/ALGENT", "ALGENT.app/Contents/Resources/ALGENT.icns",
 )
 SOURCE_DIRS = ("assets", "config", "runtime", "scripts", "docs", "tests", ".github")
 
@@ -34,7 +35,7 @@ def source_files(root: Path = ROOT) -> list[Path]:
             if sha256(path) != entry["deployed_sha256"]:
                 raise ValueError(f"Snapshot changed since export: {entry['destination']}")
             paths.append(path)
-    for name in ("START.exe", "STOP.exe"):
+    for name in ("ALGENT.exe", "STOP.exe"):
         if (root / name).is_file():
             paths.append(root / name)
     for path in paths:
@@ -54,7 +55,7 @@ def write_zip(target: Path, entries: list[tuple[Path, str]]) -> None:
                 info = zipfile.ZipInfo(name, date_time=(2026, 12, 3, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.create_system = 3
-                mode = 0o755 if path.suffix in {".sh", ".command"} else 0o644
+                mode = 0o755 if path.suffix in {".sh", ".command"} or path.parent.name == "MacOS" else 0o644
                 info.external_attr = (stat.S_IFREG | mode) << 16
                 archive.writestr(info, path.read_bytes())
         temporary.replace(target)
@@ -68,14 +69,14 @@ def package(source_only: bool = False) -> None:
     files = source_files()
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
-    entries = [(p, "algae-agent/" + p.relative_to(ROOT).as_posix()) for p in files]
+    entries = [(p, "ALGENT/" + p.relative_to(ROOT).as_posix()) for p in files]
     # Keep resources directory in source-only archives for Compose bind mounts.
     keep = ROOT / "resources/.gitkeep"
     if not keep.exists():
         keep.parent.mkdir(exist_ok=True)
         keep.write_text("", encoding="utf-8")
-    entries.append((keep, "algae-agent/resources/.gitkeep"))
-    write_zip(output / "algae-agent-source.zip", entries)
+    entries.append((keep, "ALGENT/resources/.gitkeep"))
+    write_zip(output / "ALGENT-source.zip", entries)
     if source_only:
         return
     errors = verify_resources(ROOT / "resources", ROOT / "config")
@@ -84,8 +85,8 @@ def package(source_only: bool = False) -> None:
     resource_entries = [(ROOT / "resources" / safe_relative(e["path"]), e["path"])
                         for e in load_manifest(ROOT / "config")["files"]]
     resource_entries.append((ROOT / "config/resources-manifest.json", "manifest.json"))
-    write_zip(output / "algae-agent-resources.zip", resource_entries)
-    write_zip(output / "algae-agent-portable.zip", entries + [(p, "algae-agent/resources/" + name) for p, name in resource_entries])
+    write_zip(output / "ALGENT-resources.zip", resource_entries)
+    write_zip(output / "ALGENT-portable.zip", entries + [(p, "ALGENT/resources/" + name) for p, name in resource_entries])
 
 
 if __name__ == "__main__":

@@ -124,7 +124,7 @@ function Enable-WslFeature([string]$Name) {
 }
 
 function Invoke-WslSetupCommand([string]$Executable, [string[]]$Arguments) {
-    Write-Host ('[Algae Agent] wsl ' + ($Arguments -join ' ')) -ForegroundColor Cyan
+    Write-Host ('[ALGENT] wsl ' + ($Arguments -join ' ')) -ForegroundColor Cyan
     $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -NoNewWindow -Wait -PassThru
     return [int]$process.ExitCode
 }
@@ -137,7 +137,7 @@ function Install-WslPrerequisites {
         return 3010
     }
     if ($feature -ne 'Enabled') {
-        Write-Host '[Algae Agent] Enabling Virtual Machine Platform for WSL 2.' -ForegroundColor Cyan
+        Write-Host '[ALGENT] Enabling Virtual Machine Platform for WSL 2.' -ForegroundColor Cyan
         $restart = Enable-WslFeature -Name 'VirtualMachinePlatform'
     }
     $executable = Get-WslExecutable
@@ -185,17 +185,17 @@ function Ensure-WSL([string]$Root) {
     if (Test-Path -LiteralPath $marker) {
         $pending = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
         if ($bootId -and $pending.boot_id -eq $bootId) {
-            Write-Host '[Algae Agent] WSL setup is waiting for a Windows restart; installation will not be repeated in this boot.' -ForegroundColor Yellow
+            Write-Host '[ALGENT] WSL setup is waiting for a Windows restart; installation will not be repeated in this boot.' -ForegroundColor Yellow
             return 3010
         }
         Remove-Item -LiteralPath $marker
     }
     $state = Get-WslState
     if ($state.Ready) {
-        Write-Host "[Algae Agent] WSL $($state.Version) is ready." -ForegroundColor Cyan
+        Write-Host "[ALGENT] WSL $($state.Version) is ready." -ForegroundColor Cyan
         return 0
     }
-    Write-Host '[Algae Agent] Preparing WSL 2 before Docker. Approve the Windows administrator prompt. No Ubuntu distribution will be installed.' -ForegroundColor Cyan
+    Write-Host '[ALGENT] Preparing WSL 2 before Docker. Approve the Windows administrator prompt. No Ubuntu distribution will be installed.' -ForegroundColor Cyan
     $installer = Join-Path $Root 'scripts\install-wsl.ps1'
     $code = Invoke-WslElevatedInstaller -InstallerPath $installer
     if ($code -eq 3010 -or $code -eq 1641) {
@@ -210,6 +210,6 @@ function Ensure-WSL([string]$Root) {
     if (-not (Get-WslState).Ready) {
         throw 'WSL installer returned success, but WSL 2 is not ready. Restart Windows and run START again; check BIOS/UEFI virtualization if the problem remains.'
     }
-    Write-Host '[Algae Agent] WSL 2 is ready. Continuing with Docker.' -ForegroundColor Cyan
+    Write-Host '[ALGENT] WSL 2 is ready. Continuing with Docker.' -ForegroundColor Cyan
     return 0
 }

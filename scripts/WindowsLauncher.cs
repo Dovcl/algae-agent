@@ -2,11 +2,17 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+
+[assembly: AssemblyTitle("ALGENT")]
+[assembly: AssemblyProduct("ALGENT")]
+[assembly: AssemblyDescription("ALGENT launcher")]
 
 class WindowsLauncher
 {
     static int Main(string[] args)
     {
+        Console.Title = "ALGENT";
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string script = Path.Combine(root, "scripts", "launch.ps1");
         string name = Path.GetFileNameWithoutExtension(Environment.GetCommandLineArgs()[0]);
@@ -24,7 +30,7 @@ class WindowsLauncher
                 process.WaitForExit();
                 int code = process.ExitCode;
                 if (code == 3010) {
-                    Console.WriteLine("Restart Windows, then run START.exe again. Press Enter to close.");
+                    Console.WriteLine("Restart Windows, then run ALGENT.exe again. Press Enter to close.");
                     Console.ReadLine();
                 } else if (code != 0) { Console.Error.WriteLine("Launch failed. Press Enter to close."); Console.ReadLine(); }
                 return code;

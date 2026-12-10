@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-03T08:25:08.791081+00:00",
+  "created_at": "2026-12-09T02:43:06.615325+00:00",
   "agent_implementation": "MODEL_C4_V4",
   "agent_runtime_version": "4.5",
   "active_index": "index_parsed_20261109_r4",
@@ -1580,9 +1580,9 @@
       "source": "ui",
       "source_path": "backend/app/main.py",
       "destination": "vendor/ui/backend/app/main.py",
-      "source_sha256": "ec4561f5e75c03069ad65a09bf754bb952bc469c95210248838dcc82e4454789",
-      "deployed_sha256": "ec4561f5e75c03069ad65a09bf754bb952bc469c95210248838dcc82e4454789",
-      "size": 577
+      "source_sha256": "08578fb88c94450b659d06042c21d4c2b4e43fbd96ba75969c6dd35fc6e9aefa",
+      "deployed_sha256": "08578fb88c94450b659d06042c21d4c2b4e43fbd96ba75969c6dd35fc6e9aefa",
+      "size": 558
     },
     {
       "source": "ui",
@@ -1644,9 +1644,9 @@
       "source": "ui",
       "source_path": "frontend/index.html",
       "destination": "vendor/ui/frontend/index.html",
-      "source_sha256": "679a77607380dd5372fa45ddaa97e0f5e3a3118db6df29e1f73781286c2c66f7",
-      "deployed_sha256": "679a77607380dd5372fa45ddaa97e0f5e3a3118db6df29e1f73781286c2c66f7",
-      "size": 816
+      "source_sha256": "4d705fa53959264c1267ac399bc24caf7836ed34be563772bf690b5533942ac7",
+      "deployed_sha256": "4d705fa53959264c1267ac399bc24caf7836ed34be563772bf690b5533942ac7",
+      "size": 927
     },
     {
       "source": "ui",
@@ -1666,19 +1666,27 @@
     },
     {
       "source": "ui",
+      "source_path": "frontend/public/algent-icon.png",
+      "destination": "vendor/ui/frontend/public/algent-icon.png",
+      "source_sha256": "0cd93b635c0fcb08ae17494d1c1ac8efd0e2ff2b202e221f985a7459b25b5072",
+      "deployed_sha256": "0cd93b635c0fcb08ae17494d1c1ac8efd0e2ff2b202e221f985a7459b25b5072",
+      "size": 50233
+    },
+    {
+      "source": "ui",
       "source_path": "frontend/public/favicon.svg",
       "destination": "vendor/ui/frontend/public/favicon.svg",
-      "source_sha256": "adf23bba0de070720db9d01ffa9fc27861e0f3c5456aaac31dcde43fca166398",
-      "deployed_sha256": "adf23bba0de070720db9d01ffa9fc27861e0f3c5456aaac31dcde43fca166398",
-      "size": 349
+      "source_sha256": "22c83f61e7fb2c533a6b78333f4fbb79b87988338b864fa81a3c2613969313d7",
+      "deployed_sha256": "22c83f61e7fb2c533a6b78333f4fbb79b87988338b864fa81a3c2613969313d7",
+      "size": 5652
     },
     {
       "source": "ui",
       "source_path": "frontend/src/App.tsx",
       "destination": "vendor/ui/frontend/src/App.tsx",
-      "source_sha256": "86349a7e64213f461da9ff27e589ed10fed82ecd4b793069ab4b70d094bf366c",
-      "deployed_sha256": "86349a7e64213f461da9ff27e589ed10fed82ecd4b793069ab4b70d094bf366c",
-      "size": 7850
+      "source_sha256": "22c60bfd07b455d49597a4a9e53785bf53153a10da2248644924d465efb2396b",
+      "deployed_sha256": "22c60bfd07b455d49597a4a9e53785bf53153a10da2248644924d465efb2396b",
+      "size": 8183
     },
     {
       "source": "ui",
@@ -1756,9 +1764,9 @@
       "source": "ui",
       "source_path": "frontend/src/components/Icons.tsx",
       "destination": "vendor/ui/frontend/src/components/Icons.tsx",
-      "source_sha256": "5e2d257d89bc86fb42e540ca0e7639385396adc164e2cc610f0abb174b177dd1",
-      "deployed_sha256": "5e2d257d89bc86fb42e540ca0e7639385396adc164e2cc610f0abb174b177dd1",
-      "size": 3105
+      "source_sha256": "cdf14174a8cefc7b8903d857e1a698ab4c199952f529c442111b9452f22284ed",
+      "deployed_sha256": "cdf14174a8cefc7b8903d857e1a698ab4c199952f529c442111b9452f22284ed",
+      "size": 2783
     },
     {
       "source": "ui",
@@ -1772,17 +1780,17 @@
       "source": "ui",
       "source_path": "frontend/src/components/Sidebar.tsx",
       "destination": "vendor/ui/frontend/src/components/Sidebar.tsx",
-      "source_sha256": "fdc0e2201b29001d3ea62cea2f6e3e16b7d950c775274a3646d44c1f1775fa2d",
-      "deployed_sha256": "fdc0e2201b29001d3ea62cea2f6e3e16b7d950c775274a3646d44c1f1775fa2d",
-      "size": 2158
+      "source_sha256": "638b27eaed91a1e67f23f784eba4866fe1feaa977be124e9fb22fb97bc918b53",
+      "deployed_sha256": "638b27eaed91a1e67f23f784eba4866fe1feaa977be124e9fb22fb97bc918b53",
+      "size": 2143
     },
     {
       "source": "ui",
       "source_path": "frontend/src/components/inapp/BotAvatar.tsx",
       "destination": "vendor/ui/frontend/src/components/inapp/BotAvatar.tsx",
-      "source_sha256": "56c8f62ad8c061681ecc4d6ba0d4e31017849bac27e532304518a86ca78443e0",
-      "deployed_sha256": "56c8f62ad8c061681ecc4d6ba0d4e31017849bac27e532304518a86ca78443e0",
-      "size": 404
+      "source_sha256": "5f8ebe88c97fcb86edec83942b222c4831c714d0676ee1db23d34ce860be89b1",
+      "deployed_sha256": "5f8ebe88c97fcb86edec83942b222c4831c714d0676ee1db23d34ce860be89b1",
+      "size": 171
     },
     {
       "source": "ui",
@@ -1796,9 +1804,9 @@
       "source": "ui",
       "source_path": "frontend/src/components/inapp/ChatList.tsx",
       "destination": "vendor/ui/frontend/src/components/inapp/ChatList.tsx",
-      "source_sha256": "8ff1e3574032fc4696e1fbfab09df84f18b6051d889e37dce206b88ebcd3bc63",
-      "deployed_sha256": "8ff1e3574032fc4696e1fbfab09df84f18b6051d889e37dce206b88ebcd3bc63",
-      "size": 3570
+      "source_sha256": "33e63106bb5fdf0e3af40d18533cae2af7039b2e8ef3be22825b166becffe3a6",
+      "deployed_sha256": "33e63106bb5fdf0e3af40d18533cae2af7039b2e8ef3be22825b166becffe3a6",
+      "size": 3577
     },
     {
       "source": "ui",
@@ -1820,9 +1828,9 @@
       "source": "ui",
       "source_path": "frontend/src/components/inapp/TopBar.tsx",
       "destination": "vendor/ui/frontend/src/components/inapp/TopBar.tsx",
-      "source_sha256": "978782c41892267178562d3dfd4339a24e82da28ac9cde3a7fdee4a6ac563e1b",
-      "deployed_sha256": "978782c41892267178562d3dfd4339a24e82da28ac9cde3a7fdee4a6ac563e1b",
-      "size": 3847
+      "source_sha256": "d682451c5a137b28c791ca351c4bcb46af1fdf5b7557f61aec006a45ffb0a2fa",
+      "deployed_sha256": "d682451c5a137b28c791ca351c4bcb46af1fdf5b7557f61aec006a45ffb0a2fa",
+      "size": 3837
     },
     {
       "source": "ui",
@@ -1932,17 +1940,17 @@
       "source": "ui",
       "source_path": "frontend/src/inapp.css",
       "destination": "vendor/ui/frontend/src/inapp.css",
-      "source_sha256": "e3fe696ee7fe809e2d6368b7082c4399d1a2a41281af672e31a7937a899d86e6",
-      "deployed_sha256": "e3fe696ee7fe809e2d6368b7082c4399d1a2a41281af672e31a7937a899d86e6",
-      "size": 18652
+      "source_sha256": "36fd6ede250aef5981487ad8494be966b7d25db1f7bc8ff4de700019ffb3ae04",
+      "deployed_sha256": "36fd6ede250aef5981487ad8494be966b7d25db1f7bc8ff4de700019ffb3ae04",
+      "size": 18488
     },
     {
       "source": "ui",
       "source_path": "frontend/src/index.css",
       "destination": "vendor/ui/frontend/src/index.css",
-      "source_sha256": "47aefa3f5250eab6f6b2cb613c22b9e18475d51d166c786e6ee8934262fd10dd",
-      "deployed_sha256": "47aefa3f5250eab6f6b2cb613c22b9e18475d51d166c786e6ee8934262fd10dd",
-      "size": 25748
+      "source_sha256": "ac6992590d32039eb56f980d6c55c1d7f79818b1b4b1276b7c27783c43cfae65",
+      "deployed_sha256": "ac6992590d32039eb56f980d6c55c1d7f79818b1b4b1276b7c27783c43cfae65",
+      "size": 26534
     },
     {
       "source": "ui",

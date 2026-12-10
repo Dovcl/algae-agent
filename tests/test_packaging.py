@@ -49,13 +49,13 @@ class PackagingTests(unittest.TestCase):
             script = root / "start.sh"
             script.write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
             target = root / "release.zip"
-            package.write_zip(target, [(script, "algae-agent/start.sh")])
+            package.write_zip(target, [(script, "ALGENT/start.sh")])
             first_digest = package.sha256(target)
-            package.write_zip(target, [(script, "algae-agent/start.sh")])
+            package.write_zip(target, [(script, "ALGENT/start.sh")])
             self.assertEqual(first_digest, package.sha256(target))
             self.assertEqual(target.with_suffix(".zip.sha256").read_text().split()[0], first_digest)
             with zipfile.ZipFile(target) as archive:
-                self.assertEqual((archive.getinfo("algae-agent/start.sh").external_attr >> 16) & 0o777, 0o755)
+                self.assertEqual((archive.getinfo("ALGENT/start.sh").external_attr >> 16) & 0o777, 0o755)
 
 
 if __name__ == "__main__":

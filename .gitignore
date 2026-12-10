@@ -18,5 +18,6 @@ vendor/ui/frontend/dist/
 .DS_Store
 Thumbs.db
 START.exe
+ALGENT.exe
 STOP.exe
 *.spec

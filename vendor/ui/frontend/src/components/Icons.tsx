@@ -85,26 +85,15 @@ export const IconSearch = (p: P) => (
   </Base>
 )
 
-/** 로고: 먹색 타일 위 물결 두 줄. */
-export function Logo({ size = 28 }: { size?: number }) {
+export function Logo({ size = 38, className = '', alt = '' }: { size?: number; className?: string; alt?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden>
-      <rect width="28" height="28" rx="7" fill="var(--logo-tile)" />
-      <path
-        d="M6.5 11.5c2.5-2 5-2 7.5 0s5 2 7.5 0"
-        fill="none"
-        stroke="var(--logo-wave-1)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6.5 17c2.5-2 5-2 7.5 0s5 2 7.5 0"
-        fill="none"
-        stroke="var(--logo-wave-2)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}algent-icon.png`}
+      width={size}
+      height={size}
+      className={`brand-icon ${className}`}
+      alt={alt}
+    />
   )
 }
 

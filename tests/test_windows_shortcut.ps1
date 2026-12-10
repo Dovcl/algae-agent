@@ -16,7 +16,7 @@ function Run-Test([string]$Name, [scriptblock]$Body) {
     $script:Desktop = Join-Path $script:CaseRoot 'Desktop'
     [void](New-Item -ItemType Directory -Path (Join-Path $script:Deployment 'assets'))
     [void](New-Item -ItemType Directory -Path $script:Desktop)
-    [IO.File]::WriteAllBytes((Join-Path (Join-Path $script:Deployment 'assets') 'algae-agent.ico'), [byte[]](0, 0, 1, 0))
+    [IO.File]::WriteAllBytes((Join-Path (Join-Path $script:Deployment 'assets') 'ALGENT.ico'), [byte[]](0, 0, 1, 0))
     $script:Saves = @()
     $script:SaveFails = $false
     try {
@@ -39,14 +39,14 @@ function Run-Test([string]$Name, [scriptblock]$Body) {
 }
 
 function Get-Marker { return Join-Path (Join-Path $script:Deployment '.runtime') 'desktop-shortcut.txt' }
+function Get-LegacyLink { return Join-Path $script:Desktop ((New-Object string (,[char[]](0xC870, 0xB958, 0x20, 0xAD00, 0xB9AC))) + ' Agent.lnk') }
 function Get-Link { return Join-Path $script:Desktop $script:AlgaeShortcutFileName }
 
 try {
-    Run-Test 'Library keeps its Korean shortcut name under Windows PowerShell 5.1' {
+    Run-Test 'Library keeps its ALGENT shortcut name under Windows PowerShell 5.1' {
         $bytes = [IO.File]::ReadAllBytes($Library)
         Assert-True ($bytes.Length -gt 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) 'windows-shortcut.ps1 needs a UTF-8 BOM.'
-        $expected = (New-Object string (,[char[]](0xC870, 0xB958, 0x20, 0xAD00, 0xB9AC))) + ' Agent.lnk'
-        Assert-Equal $script:AlgaeShortcutFileName $expected 'Shortcut name was decoded incorrectly.'
+        Assert-Equal $script:AlgaeShortcutFileName 'ALGENT.lnk' 'Shortcut name was decoded incorrectly.'
     }
 
     Run-Test 'First START creates a shortcut to START.bat with the icon' {
@@ -56,8 +56,33 @@ try {
         Assert-Equal $save.Path (Get-Link) 'Shortcut path'
         Assert-Equal $save.Target (Join-Path $script:Deployment 'START.bat') 'Shortcut target'
         Assert-Equal $save.WorkingDirectory $script:Deployment 'Working directory'
-        Assert-Equal $save.Icon (Join-Path (Join-Path $script:Deployment 'assets') 'algae-agent.ico') 'Icon path'
+        Assert-Equal $save.Icon (Join-Path (Join-Path $script:Deployment 'assets') 'ALGENT.ico') 'Icon path'
         Assert-Equal ([IO.File]::ReadAllText((Get-Marker))) (Get-Link) 'Marker must record the created shortcut.'
+    }
+
+    Run-Test 'A portable installation opens the branded executable' {
+        $launcher = Join-Path $script:Deployment 'ALGENT.exe'
+        [IO.File]::WriteAllBytes($launcher, [byte[]](77, 90))
+        Assert-Equal (Sync-DesktopShortcut -Root $script:Deployment) 'created' 'Packaged run result'
+        Assert-Equal $script:Saves[0].Target $launcher 'Executable target'
+    }
+
+    Run-Test 'An existing shortcut from the previous release is renamed' {
+        $legacy = Get-LegacyLink
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent (Get-Marker)))
+        [IO.File]::WriteAllText((Get-Marker), $legacy)
+        [IO.File]::WriteAllText($legacy, 'mock legacy shortcut')
+        Assert-Equal (Sync-DesktopShortcut -Root $script:Deployment) 'updated' 'Migrated shortcut result'
+        Assert-True (-not (Test-Path -LiteralPath $legacy)) 'Old shortcut still present.'
+        Assert-Equal ([IO.File]::ReadAllText((Get-Marker))) (Get-Link) 'Marker after migration'
+    }
+
+    Run-Test 'A deleted legacy shortcut stays deleted after upgrading' {
+        $legacy = Get-LegacyLink
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent (Get-Marker)))
+        [IO.File]::WriteAllText((Get-Marker), $legacy)
+        Assert-Equal (Sync-DesktopShortcut -Root $script:Deployment) 'removed-by-user' 'Legacy deletion result'
+        Assert-Equal $script:Saves.Count 0 'Deleted shortcut was recreated.'
     }
 
     Run-Test 'Later STARTs rewrite the existing shortcut for a moved folder' {
@@ -100,7 +125,7 @@ try {
     }
 
     Run-Test 'Missing icon keeps the default icon instead of a broken path' {
-        Remove-Item -LiteralPath (Join-Path (Join-Path $script:Deployment 'assets') 'algae-agent.ico')
+        Remove-Item -LiteralPath (Join-Path (Join-Path $script:Deployment 'assets') 'ALGENT.ico')
         Assert-Equal (Sync-DesktopShortcut -Root $script:Deployment) 'created' 'Missing icon result'
         Assert-Equal $script:Saves[0].Icon '' 'A missing icon path was written to the shortcut.'
     }

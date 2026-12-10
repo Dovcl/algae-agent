@@ -17,7 +17,7 @@ $script:CurrentBuildLog = $null
 $script:FailedDockerOutput = ''
 $failurePhase = 'configuration'
 
-function Say([string]$Message) { Write-Host "`n[Algae Agent] $Message" -ForegroundColor Cyan }
+function Say([string]$Message) { Write-Host "`n[ALGENT] $Message" -ForegroundColor Cyan }
 
 function Invoke-Docker {
     $script:FailedDockerOutput = ''
@@ -197,7 +197,7 @@ try {
         $failurePhase = 'wsl'
         $wslExit = Ensure-WSL -Root $Root
         if ($wslExit -eq 3010) {
-            Say 'WSL setup requires a restart. Save your work, restart Windows, then run START.bat or START.exe again. Setup will continue after the WSL check.'
+            Say 'WSL setup requires a restart. Save your work, restart Windows, then run START.bat or ALGENT.exe again. Setup will continue after the WSL check.'
             exit 3010
         }
     }

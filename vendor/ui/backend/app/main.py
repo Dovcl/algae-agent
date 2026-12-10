@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.routers import api_router
 
-app = FastAPI(title="조류 관리 RAG-LLM 앱")
+app = FastAPI(title="ALGENT")
 app.include_router(api_router)
 
 # 연구 서버에서는 빌드한 화면(frontend/dist)을 같은 포트로 함께 내보낸다.

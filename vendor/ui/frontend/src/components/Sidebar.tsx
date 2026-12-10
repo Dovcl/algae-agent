@@ -18,7 +18,7 @@ export function Sidebar({ chats, activeId, mock, busy, onNew, onSites, onExample
     <nav className="sidebar" aria-label="메뉴">
       <div className="side-head">
         <Logo />
-        <span className="side-brand">조류 관리 RAG-LLM</span>
+        <span className="side-brand">ALGENT</span>
         <button type="button" className="icon-btn side-collapse" onClick={onCollapse} aria-label="메뉴 닫기">
           <IconPanel />
         </button>

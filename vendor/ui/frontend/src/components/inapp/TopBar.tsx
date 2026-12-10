@@ -49,7 +49,7 @@ export function TopBar({ status, statusSuffix, mock, busy, onBack, onEvidence, o
       <div className="inapp-pill inapp-peer">
         <BotAvatar size={40} />
         <div className="inapp-peer-name">
-          <strong>조류 관리 AI</strong>
+          <strong>ALGENT</strong>
           <span>
             {status}
             {statusSuffix && <span className="inapp-only-desk">{statusSuffix}</span>}
