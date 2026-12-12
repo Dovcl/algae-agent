@@ -13,6 +13,9 @@ export type BotTurn = {
   startedAt?: string | null
   expectedSeconds?: [number, number] | null
   modelColdAtStart?: boolean | null
+  // 처리 중 새로고침 후 같은 작업을 다시 찾기 위한 엔진 세션·요청 번호
+  sessionId?: string
+  clientId?: string
   jobId?: string
   response?: EngineResponse
   error?: string
@@ -44,13 +47,10 @@ export function loadChats(): Chat[] {
 }
 
 export function saveChats(chats: Chat[]) {
-  // 처리 중인 턴은 저장하지 않는다 (새로고침 뒤에 영원히 "처리 중"으로 남지 않게).
-  const clean = chats.slice(0, MAX_CHATS).map((c) => ({
-    ...c,
-    turns: c.turns.filter((t) => t.role === 'user' || t.state !== 'pending'),
-  }))
+  // 처리 중인 턴도 저장한다. 새로고침하면 useChat이 같은 작업을 다시 조회하고,
+  // 찾을 수 없으면 실패로 바꿔 "처리 중"으로 남지 않게 한다.
   try {
-    localStorage.setItem(KEY, JSON.stringify(clean))
+    localStorage.setItem(KEY, JSON.stringify(chats.slice(0, MAX_CHATS)))
   } catch {
     /* 저장 공간이 없거나 막혀 있으면 기록 없이 동작한다 */
   }

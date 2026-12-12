@@ -267,6 +267,23 @@
   align-items: center;
   gap: 12px;
 }
+/* 연결·모델 안내(ConnectionNotice): 떠 있는 상단 바에 가려지지 않게 바 아래에 둔다 */
+.inapp-chat > .connection-notice {
+  margin: var(--inapp-notice-top, 76px) var(--inapp-pad) 0;
+  border-radius: 16px;
+  background: var(--inapp-pill-bg);
+  box-shadow: var(--inapp-pill-shadow);
+}
+.inapp-chat > .connection-notice .action {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-surface);
+  font-weight: 600;
+}
+/* 안내가 있으면 메시지가 안내 아래에서 시작하므로 상단 바만큼 비우거나 흐리게 할 필요가 없다 */
+.inapp-chat > .connection-notice + .inapp-messages {
+  padding-top: 16px;
+  mask-image: none;
+}
 .inapp-pill {
   border-radius: 32px;
   background: var(--inapp-pill-bg);
@@ -824,6 +841,9 @@
   .inapp-top {
     top: 12px;
     gap: 8px;
+  }
+  .inapp-chat > .connection-notice {
+    --inapp-notice-top: 68px;
   }
   .inapp-peer {
     gap: 10px;

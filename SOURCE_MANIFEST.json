@@ -4,7 +4,7 @@
   "agent_implementation": "MODEL_C4_V4",
   "agent_runtime_version": "4.5",
   "active_index": "index_parsed_20261109_r4",
-  "ui_git_revision": "2b956cd00deffeeebee2c90b5d01266297a55c79",
+  "ui_git_revision": "2d2723a11278add3eb9d9f3f5c98cfb0a810e84c",
   "source_policy": "Current working-tree files; source_sha256 is authoritative, including uncommitted changes.",
   "excluded": {
     "secrets_and_machine_configuration": ".env, .git, SSH/server configuration and original operating manuals",
@@ -1733,9 +1733,9 @@
       "source": "ui",
       "source_path": "frontend/src/chat.ts",
       "destination": "vendor/ui/frontend/src/chat.ts",
-      "source_sha256": "6289001a69ed2a78fc804a8a2b00d165f4f9208dfc2a09e10c91a474b7389118",
-      "deployed_sha256": "6289001a69ed2a78fc804a8a2b00d165f4f9208dfc2a09e10c91a474b7389118",
-      "size": 2107
+      "source_sha256": "b62b692e9c6fb9a8fdaab27305e1a2cc48a6e69ac941d8347dfa0de789a4a0ed",
+      "deployed_sha256": "b62b692e9c6fb9a8fdaab27305e1a2cc48a6e69ac941d8347dfa0de789a4a0ed",
+      "size": 2195
     },
     {
       "source": "ui",
@@ -1973,9 +1973,9 @@
       "source": "ui",
       "source_path": "frontend/src/inapp.css",
       "destination": "vendor/ui/frontend/src/inapp.css",
-      "source_sha256": "5dd06365d1c9c6608f033a5b690a2ca5e4bf255cc5b2f3e6404da54849a7df06",
-      "deployed_sha256": "5dd06365d1c9c6608f033a5b690a2ca5e4bf255cc5b2f3e6404da54849a7df06",
-      "size": 18345
+      "source_sha256": "0ba9f87bdb358d7aee240a0098af9becfb4c5e541fc9750b2b2b9b085f9283d2",
+      "deployed_sha256": "0ba9f87bdb358d7aee240a0098af9becfb4c5e541fc9750b2b2b9b085f9283d2",
+      "size": 19095
     },
     {
       "source": "ui",
@@ -2013,9 +2013,9 @@
       "source": "ui",
       "source_path": "frontend/src/useChat.ts",
       "destination": "vendor/ui/frontend/src/useChat.ts",
-      "source_sha256": "a5cb6bd9df981ad015a9b28a625c1462cfce4d5ed8741d51ce18c44bded89ba0",
-      "deployed_sha256": "a5cb6bd9df981ad015a9b28a625c1462cfce4d5ed8741d51ce18c44bded89ba0",
-      "size": 7080
+      "source_sha256": "21d5b03d4fb3eaf31ba948ff60b6c0e2fd3c8b89ed38ceb3b8160fa6318be101",
+      "deployed_sha256": "21d5b03d4fb3eaf31ba948ff60b6c0e2fd3c8b89ed38ceb3b8160fa6318be101",
+      "size": 10193
     },
     {
       "source": "ui",

@@ -8,15 +8,51 @@ import { useConnection } from './useConnection'
  * 기본 화면(App)과 인앱 모드(InApp)가 같이 쓰는 대화 처리.
  * 엔진 세션·작업 확인·대화 저장만 맡고, 패널·입력칸 같은 화면 상태는 각 화면이 가진다.
  */
-export function useChat() {
-  const [chats, setChats] = useState<Chat[]>(loadChats)
-  const [activeId, setActiveId] = useState<string | null>(null)
-  // 화면 대화 id → 엔진 세션 id. 서버 메모리에만 있으므로 새로고침하면 비어 있다.
-  const sessions = useRef(new Map<string, string>())
-  // 지금 이 탭에서 엔진 세션이 살아 있는 대화 (화면 표시용)
-  const [live, setLive] = useState<ReadonlyMap<string, string>>(() => new Map())
+type Request = { sessionId: string; clientId: string; jobId?: string }
+type Pending = { chatId: string; turn: BotTurn & { sessionId: string; clientId: string } }
 
-  const requests = useRef(new Map<string, { sessionId: string; clientId: string; jobId?: string }>())
+/**
+ * 저장된 대화를 불러온다. 처리 중에 새로고침한 질문은 세션·요청 번호가 있으면 같은 작업을
+ * 다시 조회할 대상으로 돌려주고, 없으면 실패와 다시 시도 안내로 바꾼다.
+ */
+function restoreChats() {
+  const pending: Pending[] = []
+  const chats = loadChats().map((c) => ({
+    ...c,
+    turns: c.turns.map((t) => {
+      if (t.role !== 'bot' || t.state !== 'pending') return t
+      if (t.sessionId && t.clientId) {
+        pending.push({ chatId: c.id, turn: { ...t, sessionId: t.sessionId, clientId: t.clientId } })
+        return t
+      }
+      return {
+        ...t,
+        state: 'failed' as const,
+        error: '새로고침 전에 보낸 질문이 서버에 전달됐는지 확인하지 못했습니다. 다시 시도해 주세요.',
+      }
+    }),
+  }))
+  return { chats, pending }
+}
+
+export function useChat() {
+  const [restored] = useState(restoreChats)
+  const [chats, setChats] = useState<Chat[]>(restored.chats)
+  // 처리 중에 새로고침했으면 그 대화를 다시 연다.
+  const [activeId, setActiveId] = useState<string | null>(restored.pending[0]?.chatId ?? null)
+  // 화면 대화 id → 엔진 세션 id. 서버 메모리에만 있으므로 새로고침하면 비어 있다.
+  // 다만 처리 중이던 질문의 세션은 저장해 둔 번호로 이어받는다.
+  const sessions = useRef(new Map<string, string>(restored.pending.map((p) => [p.chatId, p.turn.sessionId])))
+  // 지금 이 탭에서 엔진 세션이 살아 있는 대화 (화면 표시용)
+  const [live, setLive] = useState<ReadonlyMap<string, string>>(
+    () => new Map(restored.pending.map((p) => [p.chatId, p.turn.sessionId])),
+  )
+
+  const requests = useRef(
+    new Map<string, Request>(
+      restored.pending.map((p) => [p.turn.id, { sessionId: p.turn.sessionId, clientId: p.turn.clientId, jobId: p.turn.jobId }]),
+    ),
+  )
   const onRestart = useCallback(() => {
     sessions.current.clear()
     requests.current.clear()
@@ -72,10 +108,13 @@ export function useChat() {
         request = { sessionId: sid, clientId: uid() }
         requests.current.set(botId, request)
       }
+      // 새로고침 뒤에도 같은 요청 번호로 작업을 다시 찾을 수 있게 먼저 저장한다.
+      patchTurn(chatId, botId, { sessionId: request.sessionId, clientId: request.clientId })
       // 응답 유실 시 같은 질문을 한 번만 실행한다. 작업 번호가 있으면 조회만 재개한다.
       for (let attempt = 0; attempt < 3 && !request.jobId; attempt++) {
         try {
           request.jobId = (await api.postMessage(sid, text, request.clientId)).job_id
+          patchTurn(chatId, botId, { jobId: request.jobId })
         } catch (e) {
           if (e instanceof ApiError || attempt === 2) throw e
           await sleep(800)
@@ -149,8 +188,25 @@ export function useChat() {
 
   function retry(botId: string, question: string) {
     if (busy || !active) return
-    const previous = active.turns.find(t => t.id === botId)
+    const index = active.turns.findIndex(t => t.id === botId)
+    const previous = active.turns[index]
     if (previous?.role === 'bot' && previous.state === 'done') {
+      // 이 질문으로 시작한 엔진 대화라면 새 엔진 대화에서 다시 묻는다. 같은 대화에 같은 질문을
+      // 다시 보내면 엔진이 앞 답을 맥락으로 삼아 필요한 조회를 건너뛸 수 있다.
+      // 앞 답을 이어받은 후속 질문은 그 맥락이 필요하므로 같은 대화에서 다시 묻는다.
+      const sid = previous.response?.session_id
+      const opener = !active.turns
+        .slice(0, index)
+        .some((t) => t.role === 'bot' && t.state === 'done' && t.response?.session_id === sid)
+      if (opener) {
+        const chatId = active.id
+        sessions.current.delete(chatId)
+        setLive((cur) => {
+          const next = new Map(cur)
+          next.delete(chatId)
+          return next
+        })
+      }
       send(question)
       return
     }
@@ -160,6 +216,17 @@ export function useChat() {
     })
     void run(active.id, botId, question)
   }
+
+  // 처리 중에 새로고침한 질문은 같은 작업을 다시 조회한다. 서버가 다시 시작되어
+  // 세션·작업이 없으면 run이 실패와 다시 시도 안내로 바꾼다.
+  const resumeStarted = useRef(false)
+  useEffect(() => {
+    if (resumeStarted.current) return
+    resumeStarted.current = true
+    for (const p of restored.pending) void run(p.chatId, p.turn.id, p.turn.question)
+    // 첫 화면에서 한 번만 실행한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return { connection, chats, active, activeId, setActiveId, turns, busy, live, resumed, context, send, retry }
 }
