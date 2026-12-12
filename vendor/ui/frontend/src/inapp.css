@@ -639,20 +639,20 @@
   font-size: 11.5px;
   line-height: 18px;
 }
-/* 그림(가로 400)이 말풍선 폭으로 줄어든 만큼 그림 안 글자를 키워 실제 크기를 11px 안팎으로 맞춘다 */
+/* 말풍선 그림은 실제 폭(px)을 좌표로 쓰므로(Chart.tsx frame) 아래 크기가 화면 글자 크기 그대로다 */
 .inapp-chart .axis-label,
 .inapp-chart .band-label {
-  font-size: 14px;
+  font-size: 13px;
 }
 .inapp-chart .value-label {
-  font-size: 15px;
+  font-size: 14px;
 }
 .inapp-chart .legend {
   gap: 2px 12px;
   margin: 6px 0 0;
   padding: 0;
-  font-size: 11.5px;
-  line-height: 16px;
+  font-size: 12.5px;
+  line-height: 17px;
 }
 .inapp-chart .chart-notes {
   display: none; /* 설명 문단은 크게 보기(시트)에서 보인다 */
@@ -846,13 +846,6 @@
     padding-top: 80px;
     scrollbar-width: none;
     mask-image: linear-gradient(to bottom, transparent 52px, #000 80px);
-  }
-  .inapp-chart .axis-label,
-  .inapp-chart .band-label {
-    font-size: 16px;
-  }
-  .inapp-chart .value-label {
-    font-size: 17px;
   }
   .inapp-row {
     gap: 6px;

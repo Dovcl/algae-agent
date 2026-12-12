@@ -1403,3 +1403,15 @@ ul {
     transition: none;
   }
 }
+
+.connection-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  padding: .45rem 1rem;
+  font-size: .85rem;
+  background: #e7f3ee;
+  color: #18493d;
+}
+.connection-notice a { color: inherit; }

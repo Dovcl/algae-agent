@@ -11,6 +11,7 @@ import math
 import re
 import subprocess
 import urllib.request
+import query_runtime as runtime
 from collections import Counter
 
 import numpy as np
@@ -86,11 +87,17 @@ def build_chunks():
 def embed(texts, batch=16):
     vecs = []
     for i in range(0, len(texts), batch):
-        body = json.dumps({"model": config.EMBED_MODEL, "input": texts[i:i + batch]}).encode()
+        payload = {"model": config.EMBED_MODEL, "input": texts[i:i + batch]}
+        if "num_thread" in config.LLM_OPTIONS:
+            payload["options"] = {"num_thread": config.LLM_OPTIONS["num_thread"]}
+        body = json.dumps(payload).encode()
         req = urllib.request.Request(f"{config.OLLAMA_URL}/api/embed", data=body,
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=45) as r:
-            vecs.extend(json.loads(r.read())["embeddings"])
+        with runtime.model_call("embed", 45) as (timeout, metrics):
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                data = json.load(response)
+                vecs.extend(data["embeddings"])
+                metrics.update({key: data[key] for key in ("load_duration", "total_duration") if key in data})
     v = np.asarray(vecs, dtype=np.float32)
     return v / np.linalg.norm(v, axis=1, keepdims=True)
 

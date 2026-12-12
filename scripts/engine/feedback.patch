@@ -1,0 +1,632 @@
+diff --git a/vendor/agent/MODEL_C4_V4/agent_controller.py b/vendor/agent/MODEL_C4_V4/agent_controller.py
+index d5a01bc..f1682f1 100644
+--- a/vendor/agent/MODEL_C4_V4/agent_controller.py
++++ b/vendor/agent/MODEL_C4_V4/agent_controller.py
+@@ -11,6 +11,7 @@ import json
+ import time
+ import jsonschema
+ import config
++import query_runtime as runtime
+ from execution import Executor, packet_from
+ from query_router import validate_plan
+ 
+@@ -54,10 +55,20 @@ SYSTEM = """당신은 녹조관리 Agent의 도구 실행 제어자다. 질문
+ - 규정 검토가 끝났고 답변에 필요한 근거가 확보됐다면 즉시 finish한다. 공식 측정 이력 부족, 과거 적용 문서 없음 등 도구가 명시한 자료 한계 자체는 전체 문서 읽기나 같은 내용 재검색의 이유가 아니다.
+ - finish는 최종 답변 작성 요청이다. 여기서 답변 수치나 본문을 직접 만들지 않는다.
+ JSON 예: {"tool":"forecast","arguments":{},"purpose":"요청한 기준일의 예측값 확보"}"""
+-FALLBACK_NOTICE = 'EXAONE의 도구 선택을 완료하지 못해, 남은 작업을 기존 검증 절차로 실행했습니다. 상세 제어 기록은 /debug에서 확인할 수 있습니다.'
++FALLBACK_NOTICE = 'EXAONE의 도구 선택을 완료하지 못해, 남은 작업을 기존 검증 절차로 실행했습니다.'
++if not runtime.web_interface():
++    FALLBACK_NOTICE += ' 상세 제어 기록은 /debug에서 확인할 수 있습니다.'
++RESERVE_NOTICE = '답변 작성과 검증 시간을 확보하기 위해 남은 필수 도구를 기본 실행 순서로 처리했습니다.'
++
++
++def fallback_notice(audit):
++    return RESERVE_NOTICE if audit.get('termination') == 'answer_time_reserved' else FALLBACK_NOTICE
++
++
+ INTERNAL_RESULTS = {'prepared','changed','site','obs_check','forecast_check','query','history_requirement','history'}
+ 
+ 
++
+ def public_value(value):
+     """Drop internal inputs/evaluation truth and expose prediction values only."""
+     if isinstance(value, dict):
+@@ -180,6 +191,8 @@ class AgentExecutor:
+             from retrieval_service import search
+             old=(results.get('documents') or {}).get('artifact') or {}
+             vals=((results.get('query') or {}).get('artifact') or {}).get('values',[])
++            runtime.stage(runtime.TOOL_STAGES['document_search'])
++            runtime.remaining(self.deadline)
+             found=search(request,vals,self.backend.index,search_terms=terms)
+             docs=deepcopy(old.get('documents',[]));keys={(d['doc'],d.get('page'),d.get('part'),d['text']) for d in docs}
+             for d in found['documents']:
+@@ -198,10 +211,34 @@ class AgentExecutor:
+                 reads.difference_update({page for page in reads if page[0] in changed_ids})
+             return {'added_documents':added,'evidence_changed':evidence_changed,'new_search_status':found['status'],'documents':compact(public_value(docs))}
+ 
++        budget = runtime.controller_budget()
++        cutoff, reserved = budget if budget else (None, None)
++        longest_decision = 0.
++        if budget:
++            audit['reserved_answer_seconds'] = reserved
++
++        def hand_off(reason):
++            pending = remaining()
++            audit['handoff'] = {'reason': reason, 'required_remaining': pending,
++                                'estimated_next_decision_seconds': round(longest_decision, 2)}
++            if pending:
++                runtime.stage('답변 작성 시간을 확보하고 남은 필수 자료를 조회하고 있습니다')
++            else:
++                audit.update(status='completed', termination=reason)
++                runtime.stage('필수 자료 확인을 마치고 답변 작성을 준비하고 있습니다')
++
+         failure='STEP_LIMIT'
+         for step in range(self.max_steps):
+             if time.monotonic()-started>self.deadline:failure='DEADLINE';break
+             offered=available()
++            if cutoff is not None:
++                if longest_decision >= cutoff - time.monotonic():
++                    failure = 'answer_time_reserved'
++                    hand_off(failure)
++                    break
++                if set(offered) == {'finish'}:
++                    hand_off('required_tools_complete')
++                    break
+             budget_finish=step==self.max_steps-1 and not remaining()
+             if budget_finish:offered={'finish':offered['finish']}
+             # Request fields contain user inputs only. Prior evaluation truth is
+@@ -249,7 +286,15 @@ class AgentExecutor:
+                     variant['properties']['arguments']=args_schema
+                     variants.append(variant)
+                 decision_schema={'oneOf':variants}
+-                choice,meta=self.controller(SYSTEM,serialized,decision_schema,config.AGENT_MAX_DECISION_TOKENS)
++                runtime.stage('다음 작업을 선택하고 있습니다')
++                selection_started = time.monotonic()
++                try:
++                    with runtime.decision_window(cutoff):
++                        choice,meta=self.controller(SYSTEM,serialized,decision_schema,config.AGENT_MAX_DECISION_TOKENS)
++                finally:
++                    duration = time.monotonic() - selection_started
++                    longest_decision = max(longest_decision, duration)
++                    entry['selection_seconds'] = round(duration, 2)
+                 entry.update(decision=deepcopy(choice),metadata=meta)
+                 jsonschema.validate(choice,decision_schema)
+                 tool=choice['tool'];args=choice['arguments']
+@@ -285,9 +330,16 @@ class AgentExecutor:
+                     for nid in groups[tool]:execute_node(nid,tool)
+                     feedback={'tool':tool,'results':{n:compact(exposed(n)) for n in groups[tool] if n not in ('prepared','changed')}}
+                 entry['result']=deepcopy(feedback)
++            except runtime.AnswerTimeReserved:
++                failure = 'answer_time_reserved'
++                entry['result'] = {'status': 'interrupted', 'code': failure}
++                hand_off(failure)
++                break
+             except Exception as exc:
+                 feedback={'status':'rejected','code':type(exc).__name__,'message':str(exc)[:350]}
+                 entry['result']=feedback
++                if isinstance(exc, OSError):
++                    failure=getattr(exc, 'kind', 'MODEL_UNAVAILABLE');break
+                 if sum(x.get('result',{}).get('status')=='rejected' for x in trace)>=3:
+                     failure='CONTROLLER_ERRORS';break
+         if audit['status']!='completed':
+diff --git a/vendor/agent/MODEL_C4_V4/answer_generation.py b/vendor/agent/MODEL_C4_V4/answer_generation.py
+index 7cb3924..b11ab8d 100644
+--- a/vendor/agent/MODEL_C4_V4/answer_generation.py
++++ b/vendor/agent/MODEL_C4_V4/answer_generation.py
+@@ -28,6 +28,11 @@ def quantity(value,var):
+     rendered=format(Decimal(str(value)),',f')
+     return rendered.rstrip('0').rstrip('.') if '.' in rendered else rendered
+ 
++def raw_observation_line(name, item):
++    value = quantity(item['value'], item['variable'])
++    return f"{name}의 {item['date']} {VARIABLES[item['variable']][0]} 관측값은 **{value} {item['unit']}**입니다. [{item['id']}]"
++
++
+ def generate(request,execution,selector=None):
+     packet=execution['packet'];ev=packet['evidence'];lines=[];sources=[];recommendations=[]
+     raw=[];tokens={'prompt':0,'output':0};fallback=False
+@@ -46,7 +51,7 @@ def generate(request,execution,selector=None):
+         lines.extend(request.get('notices',[]))
+     for o in ([] if ev.get('observation_result') or ev.get('forecast_result') else ev.get('observations',[])):
+         if o.get('status')=='ok':
+-            lines.append(f"{name}의 {o['date']} {VARIABLES[o['variable']][0]} 관측값은 **{quantity(o['value'],o['variable'])} {o['unit']}**입니다. [{o['id']}]")
++            lines.append(raw_observation_line(name, o))
+             sources.append((o['id'],f"관측 CSV · {o['date']} · {o['column']}",str(o['value'])))
+         elif o.get('code')=='DATE_ABSENT':lines.append(f"{name}의 {o['date']}에는 관측 행이 없습니다. 인접 관측일은 {', '.join(o.get('adjacent_dates',[]))}입니다. 다른 날짜의 값으로 대체하지 않았습니다.")
+         else:lines.append(f"{name}의 {o.get('date') or '해당 시점'} {VARIABLES[o['variable']][0]} 관측값은 결측이거나 조회할 수 없습니다.")
+diff --git a/vendor/agent/MODEL_C4_V4/assistant.py b/vendor/agent/MODEL_C4_V4/assistant.py
+index 6c7685b..82ac01f 100644
+--- a/vendor/agent/MODEL_C4_V4/assistant.py
++++ b/vendor/agent/MODEL_C4_V4/assistant.py
+@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
+ import json
+ import time
+ import config
++import query_runtime as runtime
+ import c4_pipeline as c4
+ from conversation_state import ConversationState
+ from question_understanding import Understanding,sites_in,DATE_RE,parse_changes
+@@ -58,9 +59,16 @@ class Assistant:
+ 
+     def parse(self,message):return self.understanding.parse(message,self.state,self.default_asof)
+ 
+-    def ask(self,message,progress=lambda _:None):
+-        start=time.monotonic();self.turn+=1;progress('요청 해석 중...')
++    def ask(self,message,progress=lambda _:None, *, deadline=None):
++        with runtime.question(progress, deadline):
++            return self._ask(message, progress)
++
++    def _ask(self, message, progress):
++        start=time.monotonic();self.turn+=1;runtime.stage('요청 해석 중...')
+         request=self.parse(message)
++        blocked = runtime.failure()
++        if blocked and request['status'] != 'ready':
++            raise blocked
+         d={'request':request,'intent':request['intent'],'site':request['site'],
+            'asof':request['time']['asof'] or request['time']['observation_date'],
+            'question':message,'llm_parse':self.understanding.last_parse}
+@@ -73,7 +81,7 @@ class Assistant:
+             elif 'thanks' in request['notices']:text='천만에요. 물환경 정보가 더 필요하면 이어서 질문해 주세요.'
+             elif 'smalltalk' in request['notices']:text='질문을 기다리고 있어요. 궁금한 물환경 관측값이나 예측을 말씀해 주세요. 필요한 지점이나 날짜가 빠지면 이어서 여쭤볼게요.'
+             elif '지점' in message or message.strip()=='/sites':text=self.sites_text()
+-            else:text=HELP_TEXT
++            else:text=HELP_TEXT.split('/근거 또는 /evidence', 1)[0].rstrip() if runtime.web_interface() else HELP_TEXT
+             response=Response(text,'control',d)
+         elif request['intent']=='out_of_scope':
+             self.state.remember(request)
+@@ -92,7 +100,10 @@ class Assistant:
+                 if context:text='조건 변경 예측: '+' · '.join(context)+'\n'+text
+             response=Response(text,request['status'],d)
+         else:
+-            progress('요청에 필요한 자료를 확인 중...')
++            if runtime.web_interface():
++                progress('요청 작업: ' + ','.join(request['tasks']))
++            else:
++                progress('필요한 작업을 확인했습니다')
+             rec=c4.execute(request,self.index,self.state.last_record,self.show_truth,self.selector,self.executor,answer_writer=self.answer_writer,controller=self.controller)
+             self.last_packet=rec['packet'];self.state.remember(request,rec)
+             d['record']=rec
+diff --git a/vendor/agent/MODEL_C4_V4/c4_pipeline.py b/vendor/agent/MODEL_C4_V4/c4_pipeline.py
+index 66fe217..f4f89a6 100644
+--- a/vendor/agent/MODEL_C4_V4/c4_pipeline.py
++++ b/vendor/agent/MODEL_C4_V4/c4_pipeline.py
+@@ -5,6 +5,7 @@ import time
+ import urllib.request
+ from zoneinfo import ZoneInfo
+ import config
++import query_runtime as runtime
+ from query_router import build_plan
+ from execution import Executor
+ from answer_generation import generate
+@@ -30,6 +31,7 @@ def write_log(record):
+         f.write(json.dumps(record,ensure_ascii=False,allow_nan=False,default=str)+'\n')
+ 
+ 
++@runtime.budgeted_pipeline
+ def execute(request,index=None,reference=None,truth=False,selector=structured,executor=None,answer_writer=_DEFAULT_WRITER,controller=_DEFAULT_CONTROLLER):
+     started=time.monotonic();plan=build_plan(request)
+     if plan['decision']!='planned':
+@@ -41,6 +43,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
+     else:
+         execution=(executor or Executor(index)).run(plan,request,reference)
+     evidence_seconds=time.monotonic()-started
++    runtime.stage('실행 결과와 근거를 정리하고 있습니다')
+     generated=generate(request,execution,selector)
+     from answer_validation import enforce
+     generated['final_validation']=enforce(execution,generated)
+@@ -61,13 +64,21 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
+     writer=selector if answer_writer is _DEFAULT_WRITER else answer_writer
+     # Final-answer repair already owns the retry budget. Tool control retains its policy.
+     apply(record, structured_once if writer is structured else writer)
++    blocked = runtime.failure()
++    publication = record.get('answer_generation', {})
++    if blocked and publication.get('status') != 'generated':
++        publication['reason'] = blocked.kind
++        if not any(status in ('complete', 'partial') for status in record['task_status'].values()):
++            raise blocked
++    runtime.stage('표시할 결과를 최종 확인하고 있습니다')
+     check=validate_published(record)
+     if not check['passed']:
+         from data_services import ServiceError
+         raise ServiceError('GENERATED_ANSWER_VALIDATION_FAILED', '생성 답변 검증 실패: '+', '.join(check['issues']))
+     if record['agent_control']['status']=='workflow_fallback' and record.get('answer_generation',{}).get('status')!='failed':
+-        from agent_controller import FALLBACK_NOTICE
+-        if FALLBACK_NOTICE not in record['display_text']:record['display_text']+='\n\n'+FALLBACK_NOTICE
++        from agent_controller import fallback_notice
++        notice = fallback_notice(record['agent_control'])
++        if notice not in record['display_text']:record['display_text']+='\n\n'+notice
+     record['seconds']['llm']=round(time.monotonic()-started-evidence_seconds,2)
+     if truth and 'scenario' not in request['tasks'] and record['evidence'].get('forecast'):
+         # Evaluation occurs strictly after answer generation. It never enters the evidence packet.
+@@ -77,6 +88,9 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
+         truth_request['time'].update(observation_date=record['evidence']['forecast']['target_date'],lookup_mode='exact_date')
+         o=observation(truth_request)
+         record['ground_truth']={'cells_per_mL':o['value']} if o['status']=='ok' else None
++    metrics = runtime.profile()
++    if metrics is not None:
++        record['runtime_profile'] = metrics
+     write_log(record)
+     return record
+ 
+diff --git a/vendor/agent/MODEL_C4_V4/execution.py b/vendor/agent/MODEL_C4_V4/execution.py
+index 6953867..7c1f19e 100644
+--- a/vendor/agent/MODEL_C4_V4/execution.py
++++ b/vendor/agent/MODEL_C4_V4/execution.py
+@@ -2,6 +2,7 @@
+ import time
+ from copy import deepcopy
+ import config
++import query_runtime as runtime
+ import data_services as data
+ from query_router import validate_plan
+ from request_types import VARIABLES
+@@ -101,12 +102,18 @@ class Executor:
+         return {'nodes':public,'task_status':task_status,'packet':packet}
+ 
+     def call(self,op,r,deps,results,reference):
++        # Keep the results already acquired when time expires. Packet assembly
++        # and publication remain available without another model/data call.
++        if op != 'packet_assemble':
++            runtime.remaining(self.deadline_seconds)
++        if op in runtime.TOOL_STAGES:
++            runtime.stage(runtime.TOOL_STAGES[op])
+         if op=='scenario_query':
+             from scenario_batch import run
+-            return run(r,self.deadline_seconds)
++            return run(r,runtime.remaining(self.deadline_seconds))
+         if op=='forecast_query':
+             from forecast_batch import run_query
+-            return run_query(r,self.deadline_seconds)
++            return run_query(r,runtime.remaining(self.deadline_seconds))
+         if op=='observation_query':
+             from observation_service import run_query
+             return run_query(r)
+diff --git a/vendor/agent/MODEL_C4_V4/grounded_response.py b/vendor/agent/MODEL_C4_V4/grounded_response.py
+index e675312..7e71644 100644
+--- a/vendor/agent/MODEL_C4_V4/grounded_response.py
++++ b/vendor/agent/MODEL_C4_V4/grounded_response.py
+@@ -10,13 +10,15 @@ import re
+ import time
+ import jsonschema
+ import config
++import query_runtime as runtime
+ from request_types import context_text
+ 
+ CITE = re.compile(r'\[((?:D|F|C|R|U|H|O|A)\d+)\]')
+ DATE = re.compile(r'(?<!\d)(\d{4})\s*(?:[-./]|년)\s*(\d{1,2})\s*(?:[-./]|월)\s*(\d{1,2})\s*일?')
+ NUMBER = re.compile(r'(?<![A-Za-z_])[-+−]?\d+(?:,\d{3})*(?:\.\d+)?(?:[eE][-+]?\d+)?')
+ UNITS = re.compile(r'(?:cells|세포)\s*/\s*(?:mL|L)|mg\s*/\s*(?:L|m3)|[℃°]C?|%')
+-FAILURE_NOTICE = '근거는 확보했지만 EXAONE 답변 생성 또는 검증을 완료하지 못했습니다. 다시 요청해 주세요. 확보한 자료는 /근거에서 확인할 수 있습니다.'
++FAILURE_NOTICE = '근거는 확보했지만 EXAONE 답변 생성 또는 검증을 완료하지 못했습니다. 다시 요청해 주세요.'
++FAILURE_NOTICE += ' 확보한 자료는 상세 근거에서 확인할 수 있습니다.' if runtime.web_interface() else ' 확보한 자료는 /근거에서 확인할 수 있습니다.'
+ SCHEMA = {'type':'object','additionalProperties':False,'properties':{
+     'paragraphs':{'type':'array','minItems':1,'maxItems':24,'items':{
+         'type':'object','additionalProperties':False,'properties':{
+@@ -84,6 +86,33 @@ def quantities(text):
+     return numbers,dates,units
+ 
+ 
++def mixed_source_facts(request, evidence):
++    """Publishable deterministic inputs otherwise omitted from this combined view."""
++    if set(request['tasks']) != {'observation', 'management'}:
++        return []
++    from answer_generation import raw_observation_line
++    from presentation import plain
++    from request_types import VARIABLES
++    facts = []
++    rows = evidence.get('observations', [])
++    if len(rows) == 1 and not evidence.get('observation_result'):
++        row = rows[0]
++        unit = VARIABLES.get(row.get('variable'), (None, None))[1]
++        if (row.get('kind') == 'observation' and row.get('status') == 'ok'
++                and re.fullmatch(r'O[0-9]+', row.get('id') or '') and row.get('site') == request.get('site')
++                and row.get('site') in config.SITE_META and row.get('date') and unit and row.get('unit') == unit
++                and type(row.get('value')) in (int, float) and Decimal(str(row['value'])).is_finite()):
++            name = config.SITE_META[row['site']]['name']
++            facts.append({'text': plain(raw_observation_line(name, row)), 'source_ids': [row['id']]})
++    rule = evidence.get('rule') or {}
++    if (rule.get('kind') == 'rule' and re.fullmatch(r'R[0-9]+', rule.get('id') or '')
++            and rule.get('determination') == 'indeterminate' and rule.get('threshold_result') == 'unknown'
++            and rule.get('actual_alert_issued') == 'unknown' and rule.get('band') is None
++            and isinstance(rule.get('reason'), str) and rule['reason'].strip()):
++        facts.append({'text': rule['reason'] + ' [' + rule['id'] + ']', 'source_ids': [rule['id']]})
++    return facts
++
++
+ def make_context(record, view):
+     """Only filtered execution evidence; evaluation ground truth is never read."""
+     request=record['request'];documents=[]
+@@ -103,6 +132,19 @@ def make_context(record, view):
+         primary_docs.update(i for f in facts for i in f['source_ids'] if i.startswith('D'))
+         documents=[d for d in documents if d['id'] in primary_docs]
+     ev=record['evidence']
++    # Persist the policy used at generation time so replay of historical records
++    # does not depend on the reviewing machine, interface or accelerator.
++    snapshot = record.get('answer_generation')
++    if snapshot is None:
++        include_tool_facts = runtime.cpu_web_interface()
++    else:
++        recorded_facts = snapshot.get('context', {}).get('facts', [])
++        include_tool_facts = snapshot.get('include_mixed_tool_facts', any(f.get('verbatim_tool_fact') for f in recorded_facts))
++    if include_tool_facts:
++        existing = {key for fact in facts for key in fact['source_ids']}
++        for fact in mixed_source_facts(request, ev):
++            if fact['source_ids'][0] not in existing:
++                facts.append(dict(fact, verbatim_tool_fact=True))
+     forecasts=ev.get('forecasts',[]) or ([ev['forecast']] if ev.get('forecast') else [])
+     forecast_results=[]
+     from datetime import date
+@@ -256,6 +298,25 @@ def check_and_render(value, context, diagnostics=None):
+     return '\n\n'.join(rendered),list(dict.fromkeys(errors)),[]
+ 
+ 
++def missing_tool_paragraphs(value, context, errors):
++    """Only copy missing, single-source tool facts. Never alter the model's prose."""
++    verbatim = {tuple(f['source_ids']): f for f in context['facts'] if f.get('verbatim_tool_fact')}
++    if not verbatim or not errors:
++        return []
++    missing = [re.fullmatch(r'REQUIRED_RESULT_MISSING: result ([1-9][0-9]*)', e) for e in errors]
++    if not all(missing):
++        return []
++    cited = {key for p in value['paragraphs'] for key in p['citations']}
++    paragraphs = []
++    for match in missing:
++        required = context['required_results'][int(match[1]) - 1]
++        fact = verbatim.get(tuple(required['source_ids']))
++        if not fact or fact['source_ids'][0] in cited:
++            return []
++        paragraphs.append({'text': fact['text'], 'citations': list(fact['source_ids'])})
++    return paragraphs
++
++
+ def filter_unsupported_extras(value, context):
+     """Remove only identified unsupported extra sentences; never rewrite a fact.
+ 
+@@ -379,6 +440,8 @@ def apply(record, writer):
+     generation = {'mode': 'exaone_grounded_generation', 'status': 'pending', 'attempts': [],
+                   'model': config.LLM_MODEL, 'context': context,
+                   'validation_scope': 'Source-scoped numeric/date/unit literals, result coverage, citation identity, preserved criteria/disclosures; LLM semantic review is not a proof.'}
++    if runtime.cpu_web_interface() and set(record['request']['tasks']) == {'observation', 'management'}:
++        generation['include_mixed_tool_facts'] = True
+     record['answer_generation'] = generation
+     if writer is None:
+         generation['status'] = 'disabled'
+@@ -406,14 +469,25 @@ def apply(record, writer):
+             audit = {'attempt': attempt+1}
+             try:
+                 payload=json.dumps(dict(writer_context,output_instructions=OUTPUT_INSTRUCTIONS,validation_feedback=feedback),ensure_ascii=False,allow_nan=False)
++                runtime.stage('답변을 작성하고 있습니다' if not attempt else '검증 결과를 반영해 답변을 다시 작성하고 있습니다')
+                 value, meta = writer(MANAGEMENT_SYSTEM if 'management' in context['tasks'] else SYSTEM, payload, schema, config.ANSWER_MAX_TOKENS)
++                runtime.stage('답변의 수치와 인용 근거를 대조하고 있습니다')
+                 raw_candidate=deepcopy(value)
+                 value,edits=filter_unsupported_extras(value,context)
+                 audit.update(candidate=value,raw_candidate=raw_candidate,postprocessing=edits,writer_metadata=meta)
+                 diagnostics=[]
+                 text, errors, quotes = check_and_render(value, dict(context,require_document_supports=False), diagnostics)
++                supplements = missing_tool_paragraphs(value, context, errors)
++                if supplements:
++                    audit['initial_validation_errors'] = list(errors)
++                    # Keep the original candidate and every added paragraph in the audit.
++                    # No claim, source, scope or quantity in the model's prose is changed.
++                    value = dict(value, paragraphs=[*value['paragraphs'], *supplements])
++                    audit.update(candidate=value, appended_tool_paragraphs=supplements)
++                    text, errors, quotes = check_and_render(value, context, diagnostics)
+                 audit['validation_details']=diagnostics
+                 if not errors:
++                    runtime.stage('답변 문장과 원문을 대조하고 있습니다')
+                     review_input=make_review_input(context,value)
+                     audit['review_attempts']=[]
+                     review, review_meta, review_attempts, review_errors = review_candidate(writer,review_input,audit['review_attempts'])
+@@ -461,7 +535,7 @@ def apply(record, writer):
+                                  recovered_candidate=recover_paragraphs(exc.raw_output),incomplete=True)
+                 feedback = '\n이전 출력이 유효하지 않았다. 검증된 facts와 JSON 형식을 지켜라.'
+                 # A dead transport should not produce multiple long waits.
+-                if isinstance(exc, (OSError, TimeoutError)) or hasattr(exc,'raw_output'):
++                if isinstance(exc, OSError) or getattr(exc, 'interrupted', False):
+                     generation['attempts'].append(audit)
+                     break
+             generation['attempts'].append(audit)
+diff --git a/vendor/agent/MODEL_C4_V4/llm_client.py b/vendor/agent/MODEL_C4_V4/llm_client.py
+index 12abeac..44e073e 100644
+--- a/vendor/agent/MODEL_C4_V4/llm_client.py
++++ b/vendor/agent/MODEL_C4_V4/llm_client.py
+@@ -4,13 +4,15 @@ import time
+ import urllib.request
+ import jsonschema
+ import config
++import query_runtime as runtime
+ 
+ class IncompleteOutput(ValueError):
+     """Keep received text when a bounded answer stream/JSON output is incomplete."""
+-    def __init__(self, message, raw_output='', metadata=None):
++    def __init__(self, message, raw_output='', metadata=None, *, interrupted=True):
+         super().__init__(message)
+         self.raw_output=raw_output
+         self.metadata=metadata or {}
++        self.interrupted=interrupted
+ 
+ def chat(messages, schema, max_tokens=900, timeout=90):
+     options=dict(config.LLM_OPTIONS, num_predict=max_tokens)
+@@ -18,23 +20,30 @@ def chat(messages, schema, max_tokens=900, timeout=90):
+     payload={'model':config.LLM_MODEL,'messages':messages,'format':schema,'stream':streaming,'options':options}
+     req=urllib.request.Request(config.OLLAMA_URL+'/api/chat',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
+     started=time.monotonic();parts=[];last={}
++    metrics_keys = ('load_duration', 'prompt_eval_count', 'prompt_eval_duration', 'eval_count', 'eval_duration')
+     try:
+-        with urllib.request.urlopen(req,timeout=timeout) as response:
+-            if not streaming:return json.load(response)
+-            while True:
+-                remaining=timeout-(time.monotonic()-started)
+-                if remaining<=0:raise TimeoutError('answer stream deadline exceeded')
+-                # Bound the entire stream, not each token separately.
+-                sock=getattr(getattr(getattr(response,'fp',None),'raw',None),'_sock',None)
+-                if sock is not None:sock.settimeout(remaining)
+-                line=response.readline()
+-                if not line:raise OSError('answer stream ended before done')
+-                event=json.loads(line)
+-                if event.get('error'):raise OSError(str(event['error']))
+-                parts.append(event.get('message',{}).get('content',''))
+-                last=event
+-                if event.get('done'):
+-                    return dict(event,message={'role':'assistant','content':''.join(parts)})
++        with runtime.model_call("chat", timeout) as (limit, metrics):
++            with urllib.request.urlopen(req,timeout=limit) as response:
++                if not streaming:
++                    result = json.load(response)
++                    if result.get('error'):
++                        raise OSError(str(result['error']))
++                    metrics.update({k: result[k] for k in metrics_keys if k in result})
++                    return result
++                while True:
++                    remaining=limit-(time.monotonic()-started)
++                    if remaining<=0:raise TimeoutError('answer stream deadline exceeded')
++                    sock=getattr(getattr(getattr(response,'fp',None),'raw',None),'_sock',None)
++                    if sock is not None:sock.settimeout(remaining)
++                    line=response.readline()
++                    if not line:raise OSError('answer stream ended before done')
++                    event=json.loads(line)
++                    if event.get('error'):raise OSError(str(event['error']))
++                    parts.append(event.get('message',{}).get('content',''))
++                    last=event
++                    if event.get('done'):
++                        metrics.update({k: event[k] for k in metrics_keys if k in event})
++                        return dict(event,message={'role':'assistant','content':''.join(parts)})
+     except (OSError,ValueError) as exc:
+         if not streaming:raise
+         return dict(last,message={'role':'assistant','content':''.join(parts)},
+@@ -79,4 +88,4 @@ def structured_once(system, text, schema, max_tokens=900):
+         meta['format_repairs']=repairs
+         return value,meta
+     except (ValueError,TypeError,AttributeError,jsonschema.ValidationError) as exc:
+-        raise IncompleteOutput('구조화 출력 검증 실패: '+str(exc)[:400],raw,meta) from exc
++        raise IncompleteOutput('구조화 출력 검증 실패: '+str(exc)[:400],raw,meta,interrupted=False) from exc
+diff --git a/vendor/agent/MODEL_C4_V4/presentation.py b/vendor/agent/MODEL_C4_V4/presentation.py
+index e67323c..e55e915 100644
+--- a/vendor/agent/MODEL_C4_V4/presentation.py
++++ b/vendor/agent/MODEL_C4_V4/presentation.py
+@@ -3,8 +3,10 @@ import json,re
+ from pathlib import Path
+ from request_types import VARIABLES,context_text
+ from observation_catalog import site_name
++import query_runtime as runtime
+ 
+ RULE='─'*40
++EVIDENCE_LINK = '상세 근거' if runtime.web_interface() else '/근거'
+ 
+ def plain(text):
+     text=re.sub(r'\*\*(.*?)\*\*',r'\1',str(text))
+@@ -50,13 +52,13 @@ def observation_lines(request,ev):
+             table.append(f"| {stat['name']} | {VARIABLES[stat['variable']][0]} | {stat['period']} | {labels[stat['aggregate']]} | {value} | {stat['n_valid']} | [{stat['id']}] |")
+         lines.append('\n'.join(table))
+         if any(x['aggregate']=='mean' for x in result['summaries']):lines.append('평균은 소수점 여섯째 자리까지 반올림해 표시했습니다. 계산은 반올림 전 원본값을 사용했습니다.')
+-        if len(result['summaries'])>40:lines.append('집계 결과 앞의 40건입니다. 전체 집계는 /근거에서 확인하세요.')
++        if len(result['summaries'])>40:lines.append(f'집계 결과 앞의 40건입니다. 전체 집계는 {EVIDENCE_LINK}에서 확인하세요.')
+     else:
+         valid=[o for o in selected if o['status']=='ok']
+         if len(valid)>1:
+             shown=valid[:40]
+             lines.append('| 지점 | 관측일 | 항목 | 관측값 | 근거 |\n|---|---|---|---:|---|\n'+'\n'.join(f"| {site_name(o['site'])} | {o['date']} | {VARIABLES[o['variable']][0]} | {number(o['value'])} {o['unit']} | [{o['id']}] |" for o in shown))
+-            if len(valid)>40:lines.append(f'유효 관측 {len(valid)}건 중 앞의 40건입니다. 전체 값은 /근거에서 확인하세요.')
++            if len(valid)>40:lines.append(f'유효 관측 {len(valid)}건 중 앞의 40건입니다. 전체 값은 {EVIDENCE_LINK}에서 확인하세요.')
+             return lines
+         for o in selected:
+             if o['status']=='ok':lines.append(f"{site_name(o['site'])}의 {o['date']} {VARIABLES[o['variable']][0]} 관측값은 {number(o['value'])} {o['unit']}입니다. [{o['id']}]")
+@@ -83,8 +85,8 @@ def material_notices(request,record):
+     """These disclosures must survive collapsing the evidence and technical details."""
+     ev=record['evidence'];lines=[];obs=ev.get('observation_result') or {}
+     if record.get('agent_control',{}).get('status')=='workflow_fallback':
+-        from agent_controller import FALLBACK_NOTICE as AGENT_NOTICE
+-        lines.append(AGENT_NOTICE)
++        from agent_controller import fallback_notice
++        lines.append(fallback_notice(record['agent_control']))
+     from parsed_retrieval import notices as parsed_notices
+     lines.extend(parsed_notices(ev.get('documents',[])))
+     lines.extend(obs.get('warnings',[]));lines.extend(f['message'] for f in obs.get('failures',[]))
+@@ -105,9 +107,9 @@ def material_notices(request,record):
+         lines.append('연구용 잠정 예측입니다. 예보 발행시각은 자료에서 확인되지 않았습니다.')
+     for f in forecasts:
+         if f.get('history_policy')=='training_replay':lines.append('학습 기간 재현 실험 모드입니다. 독립적인 과거 예측·성능 평가로 사용하지 않습니다.')
+-        if f.get('imputed_input_cells'):lines.append(f"{site_name(f['site'])}: 입력 결측 {len(f['imputed_input_cells'])}개 셀을 보완했습니다. 위치와 값은 /근거에서 확인하세요.")
++        if f.get('imputed_input_cells'):lines.append(f"{site_name(f['site'])}: 입력 결측 {len(f['imputed_input_cells'])}개 셀을 보완했습니다. 위치와 값은 {EVIDENCE_LINK}에서 확인하세요.")
+         if f.get('input_out_of_range') or f.get('scenario_out_of_range'):lines.append(f"{site_name(f['site'])}: 입력 일부가 학습 범위 밖입니다.")
+-        if f.get('column_aliases'):lines.append(f"{site_name(f['site'])}: 등록된 동일 지점 열 이름 보정을 사용했습니다. 보정 내역은 /근거에서 확인하세요.")
++        if f.get('column_aliases'):lines.append(f"{site_name(f['site'])}: 등록된 동일 지점 열 이름 보정을 사용했습니다. 보정 내역은 {EVIDENCE_LINK}에서 확인하세요.")
+     if ev.get('scenario_forecast') or ev.get('scenario_result'):
+         lines.append('조건 변경 결과는 모델 민감도 실험이며 실제 환경의 인과효과를 뜻하지 않습니다.')
+         lines.append('차이·변화율은 반올림 전 예측값으로 계산합니다. 표시값은 각각 반올림하므로 화면의 예측값끼리 뺀 값과 다를 수 있습니다.')
+@@ -122,7 +124,7 @@ def material_notices(request,record):
+         if missing:lines.append(plain(missing).replace('document_general','관련 관리문서'))
+     for fail in json.loads(record['packet']).get('failures',[]):lines.append(fail.get('message') or fail['code'])
+     for c in (ev.get('observation_analysis') or {}).get('coverage',[]):
+-        if c['status']!='complete':lines.append('일부 관측 계산에 필요한 자료가 부족합니다. 완료하지 못한 계산은 /근거에서 확인하세요.');break
++        if c['status']!='complete':lines.append(f'일부 관측 계산에 필요한 자료가 부족합니다. 완료하지 못한 계산은 {EVIDENCE_LINK}에서 확인하세요.');break
+     lines.extend(request.get('notices',[]))
+     if any(s!='complete' for s in record.get('task_status',{}).values()):
+         labels={'observation':'조회','forecast':'예측','scenario':'시나리오','management':'관리·문서'}
+@@ -201,9 +203,9 @@ def sections(request,record,*,use_generated=True):
+     if not answer:answer=['요청한 조건에 답할 유효 근거를 확보하지 못했습니다.']
+     notices=material_notices(request,record)
+     if len(answer)>12 and request['tasks']==['observation']:
+-        notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 /근거에서 확인하세요.');answer=answer[:12]
++        notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 {EVIDENCE_LINK}에서 확인하세요.');answer=answer[:12]
+     sources=unique(sources)
+-    if len(sources)>8:sources=sources[:8]+[f'전체 출처는 /근거에서 확인하세요. (총 {len(sources)}개)']
++    if len(sources)>8:sources=sources[:8]+[f'전체 출처는 {EVIDENCE_LINK}에서 확인하세요. (총 {len(sources)}개)']
+     if use_generated and record.get('answer_generation',{}).get('status')=='generated':
+         answer=[record['grounded_answer']]
+     if use_generated and record.get('answer_generation',{}).get('status') in ('unverified','partial_response','evidence_only'):
+@@ -245,7 +247,8 @@ def build(response):
+     if view['criteria']:blocks.append('['+title+']\n'+'\n'.join(view['criteria']))
+     if view['notices']:blocks.append('[주의·자료 한계]\n'+'\n'.join('- '+plain(x) for x in view['notices']))
+     blocks.append('[출처]\n'+'\n'.join(view['sources'] or ['사용 가능한 원본 근거 없음']))
+-    blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
++    if not runtime.web_interface():
++        blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
+     return {'text':RULE+'\n'+'\n\n'.join(blocks)+'\n'+RULE,'sections':view,'validation':check}
+ 
+ def evidence_text(response):
+@@ -276,7 +279,9 @@ def evidence_text(response):
+     for f in forecasts:
+         inputs=[f"{row['date']} · {column}: {number(value)}" for row in f.get('encoder_input_values',[]) for column,value in row['values'].items()]
+         if inputs:lines.append(f"[실제 모델 입력 {f['id']}]\n"+'\n'.join(inputs))
+-    lines.append('[전체 검증 답변]\n'+response.text)
++    incomplete = record.get('answer_generation', {}).get('status') in ('partial_response', 'unverified', 'evidence_only', 'failed')
++    heading = '[전체 답변]' if incomplete else '[전체 검증 답변]'
++    lines.append(heading+'\n'+response.text)
+     if record.get('template_answer'):
+         lines.append('[도구 결과 참고용 · 최종 생성 답변 아님]\n'+record['template_answer']['display_text'])
+     if ev.get('documents'):
+diff --git a/vendor/agent/MODEL_C4_V4/rag_index.py b/vendor/agent/MODEL_C4_V4/rag_index.py
+index 9cef927..11725fe 100644
+--- a/vendor/agent/MODEL_C4_V4/rag_index.py
++++ b/vendor/agent/MODEL_C4_V4/rag_index.py
+@@ -11,6 +11,7 @@ import math
+ import re
+ import subprocess
+ import urllib.request
++import query_runtime as runtime
+ from collections import Counter
+ 
+ import numpy as np
+@@ -86,11 +87,17 @@ def build_chunks():
+ def embed(texts, batch=16):
+     vecs = []
+     for i in range(0, len(texts), batch):
+-        body = json.dumps({"model": config.EMBED_MODEL, "input": texts[i:i + batch]}).encode()
++        payload = {"model": config.EMBED_MODEL, "input": texts[i:i + batch]}
++        if "num_thread" in config.LLM_OPTIONS:
++            payload["options"] = {"num_thread": config.LLM_OPTIONS["num_thread"]}
++        body = json.dumps(payload).encode()
+         req = urllib.request.Request(f"{config.OLLAMA_URL}/api/embed", data=body,
+                                      headers={"Content-Type": "application/json"})
+-        with urllib.request.urlopen(req, timeout=45) as r:
+-            vecs.extend(json.loads(r.read())["embeddings"])
++        with runtime.model_call("embed", 45) as (timeout, metrics):
++            with urllib.request.urlopen(req, timeout=timeout) as response:
++                data = json.load(response)
++                vecs.extend(data["embeddings"])
++                metrics.update({key: data[key] for key in ("load_duration", "total_duration") if key in data})
+     v = np.asarray(vecs, dtype=np.float32)
+     return v / np.linalg.norm(v, axis=1, keepdims=True)
+ 

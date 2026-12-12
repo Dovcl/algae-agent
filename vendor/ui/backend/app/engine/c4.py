@@ -3,6 +3,7 @@
 import json
 import subprocess
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -50,30 +51,50 @@ class C4Engine:
 
     def _call(self, op: str, progress: Progress | None = None, **fields: Any) -> dict[str, Any]:
         with self.lock:
-            if self.proc is None or self.proc.poll() is not None:
-                self._start()
-            assert self.proc and self.proc.stdin
-            self.next_id += 1
-            rid = self.next_id
-            self.proc.stdin.write(json.dumps({"id": rid, "op": op, **fields}, ensure_ascii=False) + "\n")
-            self.proc.stdin.flush()
-            while True:
-                msg = self._read()
-                if msg.get("id") != rid:
-                    continue
-                if msg["type"] == "progress":
-                    if progress:
-                        progress(msg["message"])
-                    continue
-                if not msg.get("ok"):
-                    raise EngineError(msg.get("kind", "engine_error"), msg.get("error", ""))
-                return msg["data"]
+            return self._call_locked(op, progress, **fields)
+
+    def _call_locked(self, op: str, progress: Progress | None = None, **fields: Any) -> dict[str, Any]:
+        if self.proc is None or self.proc.poll() is not None:
+            self._start()
+        assert self.proc and self.proc.stdin
+        self.next_id += 1
+        rid = self.next_id
+        self.proc.stdin.write(json.dumps({"id": rid, "op": op, **fields}, ensure_ascii=False) + "\n")
+        self.proc.stdin.flush()
+        while True:
+            msg = self._read()
+            if msg.get("id") != rid:
+                continue
+            if msg["type"] == "progress":
+                if progress:
+                    progress(msg["message"])
+                continue
+            if not msg.get("ok"):
+                raise EngineError(msg.get("kind", "engine_error"), msg.get("error", ""))
+            return msg["data"]
 
     def open(self, session_id: str) -> None:
-        self._call("open", session=session_id)
+        # 새 세션은 첫 ask에서도 만들어진다. 앞 질문이 실행 중이면 웹에 즉시
+        # 세션 번호를 주어 다음 질문이 job_id를 받고 대기 상태를 조회할 수 있게 한다.
+        if self.lock.acquire(blocking=False):
+            try:
+                self._call_locked("open", session=session_id)
+            finally:
+                self.lock.release()
 
     def ask(self, session_id: str, message: str, progress: Progress) -> EngineReply:
         return self._call("ask", progress, session=session_id, message=message)  # type: ignore[return-value]
+
+    def ask_with_deadline(self, session_id: str, message: str, progress: Progress, deadline: float) -> EngineReply:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not self.lock.acquire(timeout=remaining):
+            raise EngineError("llm_timeout", "엔진 대기 중 질문의 전체 제한 시간을 초과했습니다.")
+        try:
+            return self._call_locked(  # type: ignore[return-value]
+                "ask", progress, session=session_id, message=message, deadline=deadline
+            )
+        finally:
+            self.lock.release()
 
     def close(self, session_id: str) -> None:
         try:

@@ -12,7 +12,7 @@ GitHub에 실제로 업로드하기 전에 선택한 자료와 문서의 배포 
 
 ## 2. 최신 소스 다시 가져오기
 
-개발 PC 또는 서버에서 다음을 실행합니다. 이 단계에만 Python이 필요하며, 배포받은 최종 사용자의 호스트에는 Python이 필요하지 않습니다.
+개발 PC 또는 서버에서 다음을 실행합니다. 소스 내보내기에는 Python과 Git이 필요합니다. 최종 사용자에게는 내보낸 결과가 포함된 ZIP을 제공합니다.
 
 ```bash
 cd "/path/to/Agent_배포"
@@ -25,6 +25,8 @@ python3 scripts/export_sources.py \
 위 경로는 실제 개발 폴더로 바꿉니다. `Agent_배포`가 `LLM_RAG` 바로 아래에 있고 `Algae_Agent_App`과 `LLM_RAG`가 같은 부모 폴더에 있으면, 배포 폴더 안에서 `python3 scripts/export_sources.py --replace`로 기본 경로를 사용할 수 있습니다.
 
 내보내기는 UI와 V4의 필요한 소스, 등록된 실행 자료를 복사하고 출처·해시 목록을 갱신합니다. `--replace`는 기존에 생성한 `vendor/`, `resources/`와 manifest를 갱신하는 옵션이므로, 이 폴더를 직접 수정했다면 먼저 별도로 보관하세요. 원본 폴더의 `.env`를 복사하지 않습니다. 배포 환경용 경로·Ollama 연결 설정은 복사본에만 적용합니다.
+
+1.1.0부터 배포 전용 단계 알림, 모델 호출 시간 예산과 CPU 옵션은 `scripts/engine/`의 변경을 반영해 재현합니다. 원본 V4가 달라져 패치가 맞지 않으면 내보내기는 중단됩니다. 엔진 회귀 시험과 `tests/test_engine_runtime.py`를 배포용 에이전트 Python으로 함께 검증하세요.
 
 갱신 뒤에는 `SOURCE_MANIFEST.json`, 자료 manifest, 변경된 `vendor/` 차이를 검토하세요. 실행 결과나 임시 파일을 수동으로 `vendor/` 안에 넣지 않습니다. 원본 소스의 의미나 의존성이 달라졌다면 단순히 새 파일을 복사했다고 호환성이 검증된 것은 아닙니다.
 
@@ -66,6 +68,10 @@ python3 scripts/package_release.py
 위 주소와 해시는 형식 예시입니다. 그대로 배포하면 안 됩니다. 자동 다운로드 주소에는 인증 토큰을 넣지 않습니다. 비공개 자료를 공개 URL에 올리지 말고, 접근 권한이 필요한 자료는 별도로 전달하여 로컬 `resources/`를 준비하세요.
 
 자료를 갱신하면 ZIP 해시와 자료 manifest를 함께 갱신해야 합니다. 코드와 다른 버전의 자료를 섞으면 검증 단계에서 실패할 수 있습니다.
+
+### 1.1.0 CPU 이미지와 ZIP 생성
+
+배포용 컴퓨터에서 `python3 scripts/package_cpu_image.py`로 고정된 공식 Ollama 아티팩트에서 linux/amd64 CPU 이미지 아카이브를 생성합니다. 이 작업에는 인터넷과 `zstd`가 필요합니다. `config/cpu-image.sha256`에는 검토된 아카이브 해시와 Docker 이미지 ID가 있습니다. 이 값과 일치하는 파일이 `dist/`에 있는 상태에서 `python3 scripts/package_release.py`를 실행하면 CPU 이미지를 포함한 기본 portable ZIP과, 이미지를 생략한 online ZIP을 함께 생성합니다. Source ZIP만 만들 때는 `--source-only`, online ZIP과 자료 ZIP만 만들 때는 `--online-only`를 사용할 수 있습니다. 새 버전으로 교체할 때는 해시와 라이선스, 실제 두 모델의 실행 결과를 검증한 뒤 배포합니다.
 
 ## 5. 로컬 검증과 CI
 

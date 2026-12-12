@@ -26,7 +26,7 @@ export function splitEvidence(text: string): Block[] {
     const lines = chunk.split('\n')
     const head = lines[0].match(/^\[([^\]]+)\]$/)
     if (head && (!inFull || head[1] === '인용 출처')) {
-      inFull = head[1] === '전체 검증 답변'
+      inFull = head[1] === '전체 검증 답변' || head[1] === '전체 답변'
       blocks.push({ title: head[1], body: lines.slice(1).join('\n') })
     } else if (blocks.length) {
       const last = blocks[blocks.length - 1]

@@ -7,18 +7,25 @@
 - 같은 client_message_id를 다시 보내면 새로 실행하지 않고 기존 job을 돌려준다.
 """
 
+import os
 import threading
+import time
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
-from app.engine.base import Engine, EngineError, EngineReply
+from app.engine.base import DeadlineEngine, Engine, EngineError, EngineReply, Progress
+from app.timing import TimingHistory
 
 SCHEMA_VERSION = "app-draft-1"
 ERROR_TEXT = {
     "llm_unavailable": "언어모델 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+    "llm_timeout": "모델 응답 시간을 초과했습니다. 잠시 후 다시 시도해 주세요.",
+    "model_memory": "모델을 실행할 메모리가 부족합니다. 실행 창에서 메모리 안내를 확인해 주세요.",
     "worker_down": "엔진 작업자가 응답하지 않습니다. 관리자에게 알려 주세요.",
     "engine_error": "요청을 처리하는 중 오류가 났습니다.",
 }
@@ -48,7 +55,12 @@ class Job:
     message: str
     client_message_id: str
     status: str = "queued"  # queued / running / completed / failed
-    progress: list[str] = field(default_factory=list)
+    progress: str = "엔진 작업을 기다리는 중…"
+    started_at: str | None = None
+    stage_started_at: str | None = None
+    last_activity_at: str | None = None
+    expected_seconds: tuple[int, int] | None = None
+    model_cold_at_start: bool | None = None
     response_id: str | None = None
     error: dict[str, str] | None = None
     created_at: str = field(default_factory=now)
@@ -70,6 +82,12 @@ def result_status(reply: EngineReply) -> str:
 class Service:
     def __init__(self, engine: Engine, workers: int = 4):
         self.engine = engine
+        self.instance_id = uuid.uuid4().hex
+        self.before_ask: Callable[[Progress, float | None], None] | None = None
+        self.query_timeout_seconds: float | None = None
+        self.timing_profile: Callable[[], str | None] | None = None
+        self.timings = TimingHistory(os.environ.get("AGENT_LOG_DIR"))
+        self.question_lock = threading.Lock() if engine.name == "c4" else None
         self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="engine")
         self.lock = threading.Lock()
         self.sessions: dict[str, Session] = {}
@@ -115,15 +133,51 @@ class Service:
         return job, True
 
     def _run(self, s: Session, job: Job) -> None:
-        with s.lock:  # 같은 대화는 하나씩
+        with s.lock, self.question_lock or nullcontext():  # C4는 공유 작업자 한 개에서 실행한다.
             if s.closed:
                 job.status = "failed"
                 job.error = {"kind": "session_closed", "message": "대화가 종료되었습니다."}
                 job.finished_at = now()
                 return
+            started = time.monotonic()
+            deadline = started + self.query_timeout_seconds if self.query_timeout_seconds is not None else None
+            job.started_at = now()
             job.status = "running"
+            timing_key = None
+            profile = None
+
+            def progress(message: str) -> None:
+                nonlocal timing_key
+                if message.startswith("요청 작업: "):
+                    tasks = sorted(set(message.removeprefix("요청 작업: ").split(",")))
+                    if tasks and all(t in ("observation", "forecast", "management", "scenario") for t in tasks):
+                        timing_key = f"{profile}|{','.join(tasks)}" if profile else None
+                        job.expected_seconds = self.timings.bounds(timing_key) if timing_key else None
+                    message = "요청에 필요한 자료를 준비하는 중…"
+                stamp = now()
+                if job.progress != message:
+                    job.stage_started_at = stamp
+                job.progress = message
+                job.last_activity_at = stamp
+
             try:
-                reply = self.engine.ask(s.id, job.message, job.progress.append)
+                progress("엔진 요청을 준비하는 중…")
+                if self.timing_profile:
+                    try:
+                        profile = self.timing_profile()
+                        if profile:
+                            job.model_cold_at_start = profile.rsplit("/", 1)[-1] == "cold"
+                    except (OSError, ValueError, TypeError):
+                        pass  # 성능 측정 실패는 질문 처리를 막지 않는다.
+                if self.before_ask:
+                    self.before_ask(progress, deadline)
+                if deadline is None:
+                    reply = self.engine.ask(s.id, job.message, progress)
+                else:
+                    if time.monotonic() >= deadline:
+                        raise EngineError("llm_timeout", "모델 준비 중 질문의 전체 제한 시간을 초과했습니다.")
+                    # 배포 런타임은 전체 시한을 지원하는 V4 엔진에서만 이 설정을 켠다.
+                    reply = cast(DeadlineEngine, self.engine).ask_with_deadline(s.id, job.message, progress, deadline)
             except EngineError as exc:
                 job.status = "failed"
                 job.error = {
@@ -139,6 +193,8 @@ class Service:
                 self.responses[rid] = {"session_id": s.id, "job_id": job.id, "created_at": now(), "reply": reply}
                 job.response_id = rid
                 job.status = "completed"
+                if timing_key and reply.get("generation_status") == "generated" and result_status(reply) == "answered":
+                    self.timings.record(timing_key, time.monotonic() - started)
             job.finished_at = now()
 
     # --- 공개 형태 ---------------------------------------------------------------
@@ -151,6 +207,8 @@ class Service:
             "engine_request_id": r["engine_request_id"],
             "intent": r["intent"],
             "result_status": result_status(r),
+            "generation_status": r.get("generation_status"),
+            "generation_reason": r.get("generation_reason"),
             "message": r["text"],
             "screen_text": r["screen_text"],
             "sections": r["sections"],
@@ -160,7 +218,9 @@ class Service:
             "chart": r.get("chart"),
             "context": r.get("context"),
             "validation_passed": bool(r["validation"].get("passed")),
-            "evidence_available": r["sections"] is not None or r["reference_request_id"] is not None,
+            "evidence_available": r.get(
+                "evidence_available", r["sections"] is not None or bool(r["reference_request_id"])
+            ),
             "created_at": stored["created_at"],
         }
 
@@ -171,7 +231,13 @@ class Service:
             "session_id": job.session_id,
             "client_message_id": job.client_message_id,
             "job_status": job.status,
-            "progress": job.progress[-1] if job.progress else None,
+            "progress": job.progress,
+            "created_at": job.created_at,
+            "started_at": job.started_at,
+            "stage_started_at": job.stage_started_at,
+            "last_activity_at": job.last_activity_at,
+            "expected_seconds": job.expected_seconds,
+            "model_cold_at_start": job.model_cold_at_start,
             "error": job.error,
             "response": self.public_response(job.response_id) if job.response_id else None,
         }

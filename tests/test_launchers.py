@@ -5,6 +5,7 @@ and non-ASCII paths. These tests use only Python's standard library and Bash.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -18,6 +19,22 @@ BASH = shutil.which("bash")
 
 FAKE_DOCKER = r'''#!/usr/bin/env bash
 printf '%s\0' "${APP_PORT-}" "$@" '__END__' >> "$TEST_DOCKER_LOG"
+if [ -n "${TEST_CPU_ARCHIVE_STATE:-}" ]; then
+  case " $* " in
+    *' image inspect '*'algent/ollama-cpu:0.40.7-amd64 '*)
+      [ -f "$TEST_CPU_ARCHIVE_STATE" ] || exit 1
+      printf 'sha256:%s\n' "$TEST_CPU_IMAGE_ID"; exit 0 ;;
+    *' load --input '*) touch "$TEST_CPU_ARCHIVE_STATE"; exit 0 ;;
+    *' info --format {{.OSType}}/{{.Architecture}} '*) printf 'linux/x86_64\n'; exit 0 ;;
+  esac
+fi
+case " $* " in
+  *' info --format '*) printf '%s|8|linux|/var/lib/docker\n' "${TEST_MEMORY_BYTES:-34359738368}"; exit 0 ;;
+  *' run --rm --network none --read-only -i '*) cat >/dev/null; printf 'RAM=32.00GiB DISK=25.00GiB MODEL_CACHE=0/2\n'; exit "${TEST_PROBE_CODE:-0}" ;;
+  *' --gpus '*) exit "${TEST_DEVICE_CODE:-0}" ;;
+  *' verify-accelerator '*) exit "${TEST_ACCELERATOR_CODE:-0}" ;;
+esac
+case " $* " in *' config --format yaml '*) printf 'services:\n  app:\n    image: mock\n'; exit 0 ;; esac
 for argument in "$@"; do
   if [ "$argument" = build ]; then
     printf 'Simulated build stdout\n'
@@ -55,20 +72,26 @@ class LauncherTests(unittest.TestCase):
         (self.root / "scripts").mkdir(parents=True)
         self.bin = self.root / "fakebin"
         self.bin.mkdir()
-        for filename in ("start.sh", "stop.sh", "scripts/launch.sh", "scripts/lifecycle.sh"):
+        for filename in ("start.sh", "stop.sh", "scripts/launch.sh", "scripts/lifecycle.sh", "scripts/preflight.sh", "scripts/resource-probe.sh"):
             shutil.copyfile(SOURCE / filename, self.root / filename)
         (self.root / "scripts/idle-watch.sh").write_text(
             '#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$TEST_IDLE_LOG"\nprintf "ready\\n" > "$6"\n', encoding="utf-8")
+        (self.root / "config").mkdir()
+        shutil.copyfile(SOURCE / "config/models.json", self.root / "config/models.json")
+        (self.root / "VERSION").write_text("1.1.0\n", encoding="ascii")
         (self.root / "scripts/requirements.sh").write_text(
             'requirements_intro() { printf "REQUIREMENTS INTRO\\n"; printf "intro\\n" >> "$TEST_REQUIREMENTS_LOG"; }\n'
-            'requirements_docker() { printf "docker\\n" >> "$TEST_REQUIREMENTS_LOG"; }\n'
+            'requirements_number() { [[ "$1" =~ ^[0-9]+$ ]]; }\n'
+            'requirements_gib() { printf "%s bytes" "$1"; }\n'
+            'requirements_record() { :; }\n'
+            'requirements_docker() { DOCKER_RAM_BYTES="${TEST_MEMORY_BYTES:-34359738368}"; printf "docker\\n" >> "$TEST_REQUIREMENTS_LOG"; }\n'
             'requirements_failure() { printf "failure|%s|%s\\n" "$1" "$2" >> "$TEST_REQUIREMENTS_LOG"; }\n', encoding="utf-8")
         (self.root / ".env.example").write_text(
             "ACCELERATOR=cpu\nAPP_PORT=18321\nSTARTUP_TIMEOUT=1\n", encoding="utf-8"
         )
         for filename in ("compose.yaml", "compose.gpu.yaml"):
             (self.root / filename).write_text("services: {}\n", encoding="utf-8")
-        for name, text in (("docker", FAKE_DOCKER), ("curl", FAKE_CURL)):
+        for name, text in (("docker", FAKE_DOCKER), ("curl", FAKE_CURL), ("nvidia-smi", '#!/bin/sh\nprintf "%s\\n" "${TEST_GPU_FREE:-16384}"\n')):
             path = self.bin / name
             path.write_text(text, encoding="utf-8", newline="\n")
             path.chmod(0o755)
@@ -125,7 +148,9 @@ class LauncherTests(unittest.TestCase):
             if not args or args[0] != "compose" or "-f" not in args:
                 continue
             last_file = max(i for i, value in enumerate(args) if value == "-f")
-            commands.append(args[last_file + 2 :])
+            command = args[last_file + 2 :]
+            if command != ["config", "--format", "yaml"]:
+                commands.append(command)
         return commands
 
     def test_first_start_checks_assets_and_models_before_serving(self):
@@ -147,7 +172,7 @@ class LauncherTests(unittest.TestCase):
         )
         self.assertTrue(all(record[0] == "18321" for record in records))
         self.assertIn("http://127.0.0.1:18321/api/deployment/ready", self.records(self.curl_log)[0])
-        self.assertIn("30 idle minutes", result.stdout)
+        self.assertIn("30분 후 자동 종료", result.stdout)
         self.assertTrue(self.idle_log.exists())
         self.assertTrue(any("activate" in record for record in records))
         self.assertEqual(self.requirements_log.read_text().splitlines(), ["intro", "docker"])
@@ -187,7 +212,7 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.idle_log.exists())
         self.assertTrue(any("activate" in record for record in records))
-        self.assertIn("disabled", result.stdout)
+        self.assertIn("유휴 자동 종료를 사용하지 않습니다", result.stdout)
 
     def test_invalid_idle_setting_fails_before_docker(self):
         for value in ("-1", "10081", "1.5", "$(exit 0)", "", "1000000"):
@@ -278,7 +303,7 @@ class LauncherTests(unittest.TestCase):
     def test_readiness_failure_is_failure_and_prints_diagnostics(self):
         result, records = self.launch(TEST_NOT_READY="1")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("readiness timed out", result.stderr)
+        self.assertIn("시작 제한 시간을 초과", result.stderr)
         self.assertEqual(self.commands(records)[-2], ["ps"])
         logs = self.commands(records)[-1]
         self.assertEqual(logs[:2], ["logs", "--since"])
@@ -290,6 +315,71 @@ class LauncherTests(unittest.TestCase):
         result, records = self.launch("status", TEST_NOT_READY="1")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.commands(records), [["config", "--quiet"], ["ps", "--all"]])
+
+    def test_invalid_engine_options_stop_before_docker(self):
+        for setting in ("ALGENT_NUM_CTX=65536", "ALGENT_QUERY_TIMEOUT_SECONDS=0",
+                        "ALGENT_LLM_CALL_TIMEOUT_SECONDS=7201", "ALGENT_CPU_THREADS=1025",
+                        "ALGENT_WARMUP=unknown"):
+            (self.root / ".env").write_text(setting + "\n")
+            with self.subTest(setting=setting):
+                result, calls = self.launch()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(setting.split("=")[0], result.stderr)
+                self.assertFalse(calls)
+
+    def test_local_cpu_archive_digest_one_import_and_cached_restart(self):
+        filename = "ALGENT-ollama-cpu-linux-amd64.tar.gz"
+        image_id = "b" * 64
+        archive = self.root / filename
+        content = b"test local image"
+        checksum = hashlib.sha256(content).hexdigest()
+        (self.root / "config/cpu-image.sha256").write_text(
+            f"{checksum}  {filename}\n{image_id}  algent/ollama-cpu:0.40.7-amd64\n")
+        env = {"TEST_CPU_ARCHIVE_STATE": str(self.root / "loaded"), "TEST_CPU_IMAGE_ID": image_id}
+        archive.write_bytes(content + b"damaged")
+        result, records = self.launch(**env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SHA-256", result.stderr)
+        self.assertFalse(any("load" in r for r in records))
+        archive.write_bytes(content)
+        result, records = self.launch(**env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sum("load" in r for r in records), 1)
+        result, records = self.launch(**env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any("load" in r for r in records))
+
+    def test_preflight_blocks_before_heavy_downloads(self):
+        result, records = self.launch(TEST_MEMORY_BYTES=str(8 * 1024**3))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("12GiB", result.stderr)
+        self.assertFalse(self.commands(records))
+        self.assertFalse(any("busybox:1.37.0" in record for record in records))
+
+    def test_probe_disk_failure_precedes_build(self):
+        result, records = self.launch(TEST_PROBE_CODE="22")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Docker 데이터 디스크", result.stderr)
+        self.assertFalse(self.commands(records))
+
+    def test_auto_handles_cpu_only_and_reruns_memory_check(self):
+        (self.root / ".env").write_text("ACCELERATOR=auto\nIDLE_SHUTDOWN_MINUTES=0\n")
+        result, records = self.launch(TEST_DEVICE_CODE="1", TEST_MEMORY_BYTES=str(10 * 1024**3))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("12GiB", result.stderr)
+        self.assertFalse(self.commands(records))
+
+    def test_auto_model_probe_fallback_occurs_only_for_gpu_failure(self):
+        (self.root / ".env").write_text("ACCELERATOR=auto\nIDLE_SHUTDOWN_MINUTES=0\n")
+        uname = self.bin / "uname"
+        uname.write_text("#!/bin/sh\necho Linux\n"); uname.chmod(0o755)
+        for code in ("42", "1"):
+            with self.subTest(code=code):
+                result, records = self.launch(TEST_ACCELERATOR_CODE=code)
+                commands = self.commands(records)
+                self.assertEqual(result.returncode, 0 if code == "42" else 1)
+                self.assertEqual(commands.count(["up", "-d", "ollama"]), 2 if code == "42" else 1)
+                self.assertEqual(sum("prepare-models" in command for command in commands), 1)
 
     def test_invalid_action_does_not_touch_docker_or_config(self):
         result, records = self.launch("invalid")

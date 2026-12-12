@@ -3,14 +3,15 @@ import { api, type EngineResponse, type Site } from './api'
 import { Answer, Failed, Pending, type PanelTab } from './components/Answer'
 import { Composer } from './components/Composer'
 import { ExamplesDialog, SitesDialog, Suggestions } from './components/Dialogs'
+import { ConnectionNotice } from './components/ConnectionNotice'
 import { EvidencePanel } from './components/EvidencePanel'
 import { IconEdit, IconMenu, IconPanel, Logo } from './components/Icons'
 import { Sidebar } from './components/Sidebar'
 import { useChat } from './useChat'
 
 export default function App() {
-  const { chats, active, activeId, setActiveId, turns, busy, resumed, context, send: sendChat, retry } = useChat()
-  const [engine, setEngine] = useState<string | null>(null)
+  const { connection, chats, active, activeId, setActiveId, turns, busy, resumed, context, send: sendChat, retry } = useChat()
+  const { engine } = connection
   const [sites, setSites] = useState<Site[] | null>(null)
   const [sitesError, setSitesError] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -23,15 +24,12 @@ export default function App() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    api.health().then(
-      (h) => setEngine(h.engine),
-      () => setEngine(null),
-    )
+    if (connection.offline) return
     api.sites().then(
-      (r) => setSites(r.sites),
-      (e: Error) => setSitesError(e.message),
+      (r) => { setSites(r.sites); setSitesError(null) },
+      () => setSitesError('지점 목록을 불러오지 못했습니다. 서버 연결을 확인해 주세요.'),
     )
-  }, [])
+  }, [connection.offline])
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
@@ -126,6 +124,7 @@ export default function App() {
           </button>
         </header>
 
+        <ConnectionNotice connection={connection} />
         {home ? (
           <div className="home">
             <Logo size={84} className="home-logo" />
@@ -151,13 +150,15 @@ export default function App() {
                       <p className="user-msg">{t.text}</p>
                     </div>
                   ) : t.state === 'pending' ? (
-                    <Pending key={t.id} progress={t.progress} />
+                    <Pending key={t.id} turn={t} />
                   ) : t.state === 'failed' ? (
-                    <Failed key={t.id} error={t.error} onRetry={() => retry(t.id, t.question)} disabled={busy} />
+                    <Failed key={t.id} error={t.error} jobId={t.jobId} onRetry={() => retry(t.id, t.question)} disabled={busy} />
                   ) : t.response ? (
                     <Answer
                       key={t.id}
                       response={t.response}
+                      onRetry={() => retry(t.id, t.question)}
+                      busy={busy}
                       openTab={panel?.response.response_id === t.response.response_id ? panel.tab : null}
                       onPanel={togglePanel}
                     />

@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 import json
 import time
 import config
+import query_runtime as runtime
 import c4_pipeline as c4
 from conversation_state import ConversationState
 from question_understanding import Understanding,sites_in,DATE_RE,parse_changes
@@ -58,9 +59,16 @@ class Assistant:
 
     def parse(self,message):return self.understanding.parse(message,self.state,self.default_asof)
 
-    def ask(self,message,progress=lambda _:None):
-        start=time.monotonic();self.turn+=1;progress('요청 해석 중...')
+    def ask(self,message,progress=lambda _:None, *, deadline=None):
+        with runtime.question(progress, deadline):
+            return self._ask(message, progress)
+
+    def _ask(self, message, progress):
+        start=time.monotonic();self.turn+=1;runtime.stage('요청 해석 중...')
         request=self.parse(message)
+        blocked = runtime.failure()
+        if blocked and request['status'] != 'ready':
+            raise blocked
         d={'request':request,'intent':request['intent'],'site':request['site'],
            'asof':request['time']['asof'] or request['time']['observation_date'],
            'question':message,'llm_parse':self.understanding.last_parse}
@@ -73,7 +81,7 @@ class Assistant:
             elif 'thanks' in request['notices']:text='천만에요. 물환경 정보가 더 필요하면 이어서 질문해 주세요.'
             elif 'smalltalk' in request['notices']:text='질문을 기다리고 있어요. 궁금한 물환경 관측값이나 예측을 말씀해 주세요. 필요한 지점이나 날짜가 빠지면 이어서 여쭤볼게요.'
             elif '지점' in message or message.strip()=='/sites':text=self.sites_text()
-            else:text=HELP_TEXT
+            else:text=HELP_TEXT.split('/근거 또는 /evidence', 1)[0].rstrip() if runtime.web_interface() else HELP_TEXT
             response=Response(text,'control',d)
         elif request['intent']=='out_of_scope':
             self.state.remember(request)
@@ -92,7 +100,10 @@ class Assistant:
                 if context:text='조건 변경 예측: '+' · '.join(context)+'\n'+text
             response=Response(text,request['status'],d)
         else:
-            progress('요청에 필요한 자료를 확인 중...')
+            if runtime.web_interface():
+                progress('요청 작업: ' + ','.join(request['tasks']))
+            else:
+                progress('필요한 작업을 확인했습니다')
             rec=c4.execute(request,self.index,self.state.last_record,self.show_truth,self.selector,self.executor,answer_writer=self.answer_writer,controller=self.controller)
             self.last_packet=rec['packet'];self.state.remember(request,rec)
             d['record']=rec

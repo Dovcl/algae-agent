@@ -8,6 +8,12 @@ export type BotTurn = {
   question: string
   state: 'pending' | 'done' | 'failed'
   progress?: string | null
+  submittedAt?: number
+  stageStartedAt?: string | null
+  startedAt?: string | null
+  expectedSeconds?: [number, number] | null
+  modelColdAtStart?: boolean | null
+  jobId?: string
   response?: EngineResponse
   error?: string
 }

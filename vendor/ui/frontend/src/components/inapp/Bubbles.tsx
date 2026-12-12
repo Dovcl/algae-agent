@@ -1,5 +1,8 @@
-import type { EngineResponse } from '../../api'
-import { STATUS, TASK } from '../../status'
+import { useLayoutEffect, useRef, useState } from 'react'
+import type { Chart, EngineResponse } from '../../api'
+import type { BotTurn } from '../../chat'
+import { ProgressTime } from '../Answer'
+import { answerStatus, generationReason, retryableAnswer, TASK } from '../../status'
 import { splitBlocks, type Table } from '../../table'
 import { ChartView } from '../Chart'
 import { DataTable } from '../DataTable'
@@ -117,9 +120,44 @@ function Plain({ response }: { response: EngineResponse }) {
   )
 }
 
-export function AnswerBubble({ response, onChart }: { response: EngineResponse; onChart: () => void }) {
+/** 그래프 말풍선 (InApp/ChartBubble). 그림을 말풍선 안쪽 실제 폭으로 그려 축·수치 글자가 줄어들지 않게 한다. */
+function ChartBubble({ chart, onChart }: { chart: Chart; onChart: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState<number>()
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const style = getComputedStyle(el)
+    setWidth(Math.round(el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)))
+    const watch = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  return (
+    <div
+      ref={ref}
+      className="inapp-chart"
+      role="button"
+      tabIndex={0}
+      aria-label={`${chart.site_name} ${chart.variable_name} 그래프 크게 보기`}
+      onClick={onChart}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onChart()
+        }
+      }}
+    >
+      <ChartView chart={chart} width={width} />
+    </div>
+  )
+}
+
+export function AnswerBubble({ response, onChart, onEvidence, onRetry, busy }: {
+  response: EngineResponse; onChart: () => void; onEvidence: () => void; onRetry: () => void; busy: boolean
+}) {
   const s = response.sections
-  const st = STATUS[response.result_status]
+  const st = answerStatus(response)
   const unfinished = Object.entries(response.task_status ?? {}).filter(([, v]) => v !== 'complete')
   const detail =
     response.result_status === 'partial' && unfinished.length
@@ -137,28 +175,13 @@ export function AnswerBubble({ response, onChart }: { response: EngineResponse; 
           {detail && ` · ${detail}`}
         </p>
       )}
+      {generationReason(response) && <p className="inapp-notice">{generationReason(response)}</p>}
       {s ? (
         <>
           {s.answer.map((line, i) => (
             <Line key={i} text={line} />
           ))}
-          {response.chart && (
-            <div
-              className="inapp-chart"
-              role="button"
-              tabIndex={0}
-              aria-label={`${response.chart.site_name} ${response.chart.variable_name} 그래프 크게 보기`}
-              onClick={onChart}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  onChart()
-                }
-              }}
-            >
-              <ChartView chart={response.chart} />
-            </div>
-          )}
+          {response.chart && <ChartBubble chart={response.chart} onChart={onChart} />}
           {s.notices.map((line, i) => (
             <p key={i} className="inapp-notice">
               <RichText text={line} />
@@ -168,6 +191,11 @@ export function AnswerBubble({ response, onChart }: { response: EngineResponse; 
       ) : (
         <Plain response={response} />
       )}
+      {response.evidence_available && <button className="inapp-retry" type="button" onClick={onEvidence}>상세 근거</button>}
+      {retryableAnswer(response) && <>
+        <p className="inapp-hint">문의용 요청 번호 {response.engine_request_id || response.response_id}</p>
+        <button type="button" className="inapp-retry" disabled={busy} onClick={onRetry}>다시 시도</button>
+      </>}
       <div className="inapp-meta">
         {sources.length > 0 && (
           <span className="inapp-meta-src">
@@ -180,20 +208,21 @@ export function AnswerBubble({ response, onChart }: { response: EngineResponse; 
   )
 }
 
-export function TypingBubble({ progress }: { progress?: string | null }) {
+export function TypingBubble({ turn }: { turn: BotTurn }) {
   return (
     <div className="inapp-bubble is-bot is-typing" role="status">
       <img src={dots} alt="" className="inapp-dots" />
-      <span>{progress ?? '요청을 보내는 중…'}</span>
+      <span>{turn.progress ?? '엔진 대화를 준비하는 중…'}<br /><ProgressTime turn={turn} /></span>
     </div>
   )
 }
 
-export function FailedBubble({ error, onRetry, disabled }: { error?: string; onRetry: () => void; disabled: boolean }) {
+export function FailedBubble({ error, jobId, onRetry, disabled }: { error?: string; jobId?: string; onRetry: () => void; disabled: boolean }) {
   return (
     <div className="inapp-bubble is-bot" role="alert">
       <p className="inapp-status is-danger">처리 실패</p>
       <p className="inapp-line">{error ?? '요청을 처리하지 못했습니다.'}</p>
+      {jobId && <small>문의용 작업 번호 {jobId}</small>}
       <button type="button" className="inapp-retry" onClick={onRetry} disabled={disabled}>
         다시 시도
       </button>

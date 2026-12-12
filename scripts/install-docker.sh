@@ -3,18 +3,18 @@
 set -euo pipefail
 
 die() { printf '[ERROR] %s\n' "$*" >&2; exit 1; }
-[ "$(uname -s)" = Linux ] || die "This installer supports Ubuntu and Debian only."
-[ -r /etc/os-release ] || die "Cannot determine the Linux distribution. Install Docker manually."
+[ "$(uname -s)" = Linux ] || die "이 설치기는 Ubuntu와 Debian에서 사용할 수 있습니다."
+[ -r /etc/os-release ] || die "Linux 배포판을 확인할 수 없습니다. Docker를 직접 설치하세요."
 
 # /etc/os-release is parsed as data too; no source/eval is used.
 os_field() { sed -n "s/^$1=//p" /etc/os-release | tr -d '\"' | head -n 1; }
 DISTRO="$(os_field ID)"
 CODENAME="$(os_field VERSION_CODENAME)"
-case "$DISTRO" in ubuntu|debian) ;; *) die "Automatic installation supports Ubuntu/Debian. See https://docs.docker.com/engine/install/ for $DISTRO." ;; esac
-case "$CODENAME" in ''|*[!a-z0-9]*) die "Unsupported distribution codename; install Docker manually." ;; esac
+case "$DISTRO" in ubuntu|debian) ;; *) die "자동 설치 대상은 Ubuntu와 Debian입니다. $DISTRO 설치 안내: https://docs.docker.com/engine/install/" ;; esac
+case "$CODENAME" in ''|*[!a-z0-9]*) die "배포판 코드명을 지원하지 않습니다. Docker를 직접 설치하세요." ;; esac
 SUDO=()
 if [ "$(id -u)" -ne 0 ]; then
-  command -v sudo >/dev/null 2>&1 || die "sudo is required to install Docker."
+  command -v sudo >/dev/null 2>&1 || die "Docker 설치에 sudo가 필요합니다."
   sudo -v
   SUDO=(sudo)
 fi
@@ -38,4 +38,4 @@ if command -v systemctl >/dev/null 2>&1; then
 else
   "${SUDO[@]}" service docker start
 fi
-printf '\nDocker installation completed. The launcher uses sudo if Docker socket access requires it.\n'
+printf '\nDocker 설치를 마쳤습니다. Docker 소켓에 관리자 권한이 필요한 경우 실행기에서 sudo를 사용합니다.\n'

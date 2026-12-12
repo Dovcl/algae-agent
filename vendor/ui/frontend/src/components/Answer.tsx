@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { EngineResponse } from '../api'
-import { STATUS, TASK } from '../status'
+import type { BotTurn } from '../chat'
+import { answerStatus, generationReason, retryableAnswer, TASK } from '../status'
 import { ChartCard } from './Chart'
 import { AnswerLine } from './DataTable'
 import { IconCode, IconDoc, Spinner } from './Icons'
@@ -16,20 +17,22 @@ function StatusLabel({ tone, label, detail }: { tone: string; label: string; det
   )
 }
 
-export function Pending({ progress }: { progress?: string | null }) {
+export function Pending({ turn }: { turn: BotTurn }) {
   return (
     <div className="progress" role="status">
       <Spinner />
-      <span>{progress ?? '요청을 보내는 중…'}</span>
+      <span>{turn.progress ?? '엔진 대화를 준비하는 중…'}</span>
+      <ProgressTime turn={turn} />
     </div>
   )
 }
 
-export function Failed({ error, onRetry, disabled }: { error?: string; onRetry: () => void; disabled: boolean }) {
+export function Failed({ error, jobId, onRetry, disabled }: { error?: string; jobId?: string; onRetry: () => void; disabled: boolean }) {
   return (
     <div className="answer" role="alert">
       <StatusLabel tone="danger" label="처리 실패" />
       <p className="answer-line">{error ?? '요청을 처리하지 못했습니다.'}</p>
+      {jobId && <small>문의용 작업 번호 {jobId}</small>}
       <div className="actions">
         <button type="button" className="btn btn-secondary" onClick={onRetry} disabled={disabled}>
           다시 시도
@@ -70,16 +73,18 @@ export type PanelTab = 'chart' | 'evidence'
 
 interface Props {
   response: EngineResponse
+  onRetry: () => void
+  busy: boolean
   onPanel: (r: EngineResponse, tab: PanelTab) => void
   /** 오른쪽 패널이 이 답변의 어느 탭으로 열려 있는지 (닫혀 있으면 null) */
   openTab: PanelTab | null
 }
 
-export function Answer({ response, onPanel, openTab }: Props) {
+export function Answer({ response, onPanel, openTab, onRetry, busy }: Props) {
   const evidenceOpen = openTab === 'evidence'
   const [raw, setRaw] = useState(false)
   const s = response.sections
-  const st = STATUS[response.result_status]
+  const st = answerStatus(response)
   const tasks = response.task_status ?? {}
   const unfinished = Object.entries(tasks).filter(([, v]) => v !== 'complete')
   const detail =
@@ -90,6 +95,7 @@ export function Answer({ response, onPanel, openTab }: Props) {
   return (
     <article className="answer" aria-label="엔진 답변">
       {st && <StatusLabel tone={st.tone} label={st.label} detail={detail} />}
+      {generationReason(response) && <p className="notice">{generationReason(response)}</p>}
 
       {raw || !s ? (
         <Plain response={response} raw={raw} />
@@ -146,6 +152,12 @@ export function Answer({ response, onPanel, openTab }: Props) {
         </>
       )}
 
+      {retryableAnswer(response) && (
+        <div className="actions">
+          <span>문의용 요청 번호 {response.engine_request_id || response.response_id}</span>
+          <button type="button" className="action" disabled={busy} onClick={onRetry}>다시 시도</button>
+        </div>
+      )}
       {(response.evidence_available || s) && (
         <div className="actions">
           {response.evidence_available && (
@@ -202,5 +214,31 @@ function Plain({ response, raw }: { response: EngineResponse; raw: boolean }) {
         </p>
       ))}
     </div>
+  )
+}
+
+/** 클라이언트 표시용 시계. 경과 시간은 네트워크/엔진 완료를 뜻하지 않는다. */
+export function ProgressTime({ turn }: { turn: BotTurn }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const tick = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(tick)
+  }, [])
+  if (!turn.submittedAt) return null
+  const seconds = Math.max(0, Math.floor((now - turn.submittedAt) / 1000))
+  const duration = (s: number) => s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`
+  const stageAge = turn.stageStartedAt ? Math.floor((now - Date.parse(turn.stageStartedAt)) / 1000) : 0
+  let remaining = ''
+  if (turn.startedAt && turn.expectedSeconds) {
+    const working = Math.max(0, Math.floor((now - Date.parse(turn.startedAt)) / 1000))
+    const [low, high] = turn.expectedSeconds
+    remaining = working >= high ? ' · 이전 질문보다 오래 걸리고 있습니다' :
+      ` · 예상 잔여 ${duration(Math.max(0, low - working))}~${duration(high - working)}`
+  }
+  return (
+    <small aria-live="off">
+      질문 후 {duration(seconds)}{stageAge >= 10 && ` · 현재 단계 ${duration(stageAge)}`}{remaining}
+      {turn.modelColdAtStart && <><br />첫 추론에 모델 로딩 시간이 포함됩니다.</>}
+    </small>
   )
 }

@@ -1,4 +1,4 @@
-# Standalone mocked tests: Windows PowerShell 5.1 and PowerShell 7, no Pester.
+﻿# Standalone mocked tests: Windows PowerShell 5.1 and PowerShell 7, no Pester.
 # No WSL installation, UAC prompt, Windows feature change, or reboot is performed.
 $ErrorActionPreference = 'Stop'
 $Library = Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts/windows-wsl.ps1'
@@ -98,7 +98,7 @@ $InstallMocks = {
 try {
     Run-Test 'PowerShell scripts parse without syntax errors' {
         $project = Split-Path -Parent $PSScriptRoot
-        foreach ($name in @('windows-wsl.ps1', 'install-wsl.ps1', 'launch.ps1', 'windows-idle.ps1', 'idle-watch.ps1', 'windows-requirements.ps1', 'windows-shortcut.ps1')) {
+        foreach ($name in @('windows-wsl.ps1', 'install-wsl.ps1', 'launch.ps1', 'windows-idle.ps1', 'idle-watch.ps1', 'windows-requirements.ps1', 'windows-shortcut.ps1', 'windows-preflight.ps1')) {
             $tokens = $null
             $parseErrors = $null
             [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $project ('scripts/' + $name)), [ref]$tokens, [ref]$parseErrors)
@@ -183,14 +183,14 @@ try {
     Run-Test 'Installer failure is propagated before Docker' {
         . $EnsureMocks
         $script:InstallerExit = 5
-        Assert-Throws { Ensure-WSL -Root $script:CaseRoot } 'exit 5'
+        Assert-Throws { Ensure-WSL -Root $script:CaseRoot } '종료 5'
         Assert-Equal $script:StateCalls 1 'Failed installer must not be treated as success.'
     }
 
     Run-Test 'Successful installer with unready WSL is not accepted' {
         . $EnsureMocks
         $script:States = @((New-TestState -Ready $false))
-        Assert-Throws { Ensure-WSL -Root $script:CaseRoot } 'not ready'
+        Assert-Throws { Ensure-WSL -Root $script:CaseRoot } '준비되지'
     }
 
     Run-Test 'Restart code creates marker and blocks a same-boot retry' {
@@ -220,7 +220,7 @@ try {
     Run-Test 'Elevated helper requires administrator rights' {
         . $InstallMocks
         $script:Administrator = $false
-        Assert-Throws { Install-WslPrerequisites } 'administrator'
+        Assert-Throws { Install-WslPrerequisites } '관리자'
         Assert-Equal $script:SetupCommands.Count 0 'Setup ran without administrator rights.'
     }
 
@@ -275,13 +275,13 @@ try {
         Assert-Equal (Install-WslPrerequisites) 3010 'Restart result must normalize to 3010.'
         $script:StateCalls = 0
         $script:SetupExit = 17
-        Assert-Throws { Install-WslPrerequisites } 'exit 17'
+        Assert-Throws { Install-WslPrerequisites } '종료 17'
     }
 
     Run-Test 'Helper refuses successful package setup that remains unready' {
         . $InstallMocks
         $script:States = @((New-TestState -Ready $false))
-        Assert-Throws { Install-WslPrerequisites } 'not ready'
+        Assert-Throws { Install-WslPrerequisites } '준비되지'
     }
 
     Run-Test 'Feature enablement explicitly suppresses automatic reboot' {
@@ -405,10 +405,16 @@ $lifecycleLock = $null
 $script:RequirementsReport = $null
 $script:CurrentBuildLog = $null
 $script:Log = Join-Path $Root 'calls.txt'
+[IO.File]::WriteAllText((Join-Path $Root 'VERSION'), '1.1.0')
 function Record([string]$Text) { [IO.File]::AppendAllText($script:Log, ($Text + [Environment]::NewLine)) }
 function Say([string]$Message) {}
 function Show-WindowsRequirements { Record 'host-info'; return [pscustomobject]@{ CurrentBuildLogPath = $null } }
 function Add-DockerRequirements { Record 'docker-info' }
+function Confirm-EngineSettings {}
+function Initialize-Hardware { return 'cpu' }
+function Set-DeploymentCompose { Invoke-Compose config --quiet }
+function Start-DeploymentOllama { Invoke-Compose up -d ollama }
+function Confirm-DeploymentAccelerator {}
 function Report-DeploymentFailure($Report, [string]$Phase, [string]$Message, [int]$ExitCode) { if ($null -ne $Report) { Record ('failure ' + $Phase + ' ' + $ExitCode); if ($ReporterFails) { throw 'Mock diagnostic failure' } } }
 function Read-Setting([string]$Key, [string]$Fallback) { if ($Key -eq 'WINDOWS_CA_MODE' -and $CaMode) { return $CaMode }; if ($Key -eq 'IDLE_SHUTDOWN_MINUTES' -and $IdleMinutes) { return $IdleMinutes }; if ($Key -eq 'DESKTOP_SHORTCUT' -and $Shortcut) { return $Shortcut }; return $Fallback }
 function Sync-DesktopShortcut([string]$Root, [string]$Setting) { Record ('shortcut ' + $Setting); return 'created' }

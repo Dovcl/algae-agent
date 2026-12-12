@@ -218,7 +218,7 @@ def collect_resources(*, proc_root: Path = Path("/proc"),
             "limitations": ["Linux 메모리는 Docker/WSL VM 기준일 수 있으며 실제 PC RAM과 다릅니다.",
                             "앱 컨테이너의 제한과 저장공간을 측정했습니다. 별도 Ollama 컨테이너의 메모리 제한과 모델 볼륨 여유 공간은 측정하지 않았습니다.",
                             "cgroup 잔여량은 제한−현재 사용량이며 캐시 회수 가능량을 더하지 않은 보수적 값입니다.",
-                            "권장 사양은 실측 최소 사양이 아닙니다. 약 6 GB 모델 가중치 외에 32k 문맥과 실행 메모리가 추가로 필요합니다."]}
+                            "모델 가중치 약 6 GB 외에 선택한 문맥 길이와 실행 작업을 위한 메모리가 필요합니다."]}
 
 
 def _size(value):
@@ -228,7 +228,7 @@ def _size(value):
 def print_resources(report, *, stream=None):
     stream = stream or sys.stdout
     memory, cpu = report["memory"], report["cpu"]
-    print("[환경 확인] PC RAM 32 GB / Docker 메모리 16 GiB 이상 권장 (추정치, 미달해도 계속 진행)", file=stream)
+    print("[환경 확인] PC RAM 32 GB / Docker 메모리 16 GiB 이상 권장. 사전 점검 뒤 앱 자료 준비를 계속 진행합니다.", file=stream)
     print(f"[메모리] Linux/VM 전체 {_size(memory['proc_total_bytes'])}, 사용 가능 {_size(memory['proc_available_bytes'])}", file=stream)
     available_label = "사용 가능 상한" if memory["available_is_upper_bound"] else "사용 가능 추정"
     print(f"[메모리] 앱의 유효 용량 {_size(memory['effective_capacity_bytes'])}, {available_label} {_size(memory['effective_available_bytes'])} (cgroup 제한 반영)", file=stream)
@@ -238,7 +238,7 @@ def print_resources(report, *, stream=None):
         writable = "확인 불가" if disk["writable"] is None else "가능" if disk["writable"] else "불가"
         print(f"[저장공간] {disk['path']}: 여유 {_size(disk['available_bytes'])}, 쓰기 {writable}", file=stream)
     print("[안내] 실제 PC RAM과 Ollama의 별도 메모리 제한/모델 볼륨 여유 공간은 이 검사로 확인되지 않습니다.", file=stream)
-    print("[안내] 약 6 GB 모델 가중치 외에 32k 문맥과 실행 메모리가 필요합니다. 메모리 사용량은 요청에 따라 달라집니다.", file=stream)
+    print("[안내] 모델 가중치 약 6 GB 외에 선택한 문맥 길이와 실행 작업을 위한 메모리가 필요합니다.", file=stream)
     for warning in report["warnings"]:
         print(f"[WARN] {warning}", file=stream)
 

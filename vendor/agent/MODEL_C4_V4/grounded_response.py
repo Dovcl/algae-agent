@@ -10,13 +10,15 @@ import re
 import time
 import jsonschema
 import config
+import query_runtime as runtime
 from request_types import context_text
 
 CITE = re.compile(r'\[((?:D|F|C|R|U|H|O|A)\d+)\]')
 DATE = re.compile(r'(?<!\d)(\d{4})\s*(?:[-./]|년)\s*(\d{1,2})\s*(?:[-./]|월)\s*(\d{1,2})\s*일?')
 NUMBER = re.compile(r'(?<![A-Za-z_])[-+−]?\d+(?:,\d{3})*(?:\.\d+)?(?:[eE][-+]?\d+)?')
 UNITS = re.compile(r'(?:cells|세포)\s*/\s*(?:mL|L)|mg\s*/\s*(?:L|m3)|[℃°]C?|%')
-FAILURE_NOTICE = '근거는 확보했지만 EXAONE 답변 생성 또는 검증을 완료하지 못했습니다. 다시 요청해 주세요. 확보한 자료는 /근거에서 확인할 수 있습니다.'
+FAILURE_NOTICE = '근거는 확보했지만 EXAONE 답변 생성 또는 검증을 완료하지 못했습니다. 다시 요청해 주세요.'
+FAILURE_NOTICE += ' 확보한 자료는 상세 근거에서 확인할 수 있습니다.' if runtime.web_interface() else ' 확보한 자료는 /근거에서 확인할 수 있습니다.'
 SCHEMA = {'type':'object','additionalProperties':False,'properties':{
     'paragraphs':{'type':'array','minItems':1,'maxItems':24,'items':{
         'type':'object','additionalProperties':False,'properties':{
@@ -84,6 +86,33 @@ def quantities(text):
     return numbers,dates,units
 
 
+def mixed_source_facts(request, evidence):
+    """Publishable deterministic inputs otherwise omitted from this combined view."""
+    if set(request['tasks']) != {'observation', 'management'}:
+        return []
+    from answer_generation import raw_observation_line
+    from presentation import plain
+    from request_types import VARIABLES
+    facts = []
+    rows = evidence.get('observations', [])
+    if len(rows) == 1 and not evidence.get('observation_result'):
+        row = rows[0]
+        unit = VARIABLES.get(row.get('variable'), (None, None))[1]
+        if (row.get('kind') == 'observation' and row.get('status') == 'ok'
+                and re.fullmatch(r'O[0-9]+', row.get('id') or '') and row.get('site') == request.get('site')
+                and row.get('site') in config.SITE_META and row.get('date') and unit and row.get('unit') == unit
+                and type(row.get('value')) in (int, float) and Decimal(str(row['value'])).is_finite()):
+            name = config.SITE_META[row['site']]['name']
+            facts.append({'text': plain(raw_observation_line(name, row)), 'source_ids': [row['id']]})
+    rule = evidence.get('rule') or {}
+    if (rule.get('kind') == 'rule' and re.fullmatch(r'R[0-9]+', rule.get('id') or '')
+            and rule.get('determination') == 'indeterminate' and rule.get('threshold_result') == 'unknown'
+            and rule.get('actual_alert_issued') == 'unknown' and rule.get('band') is None
+            and isinstance(rule.get('reason'), str) and rule['reason'].strip()):
+        facts.append({'text': rule['reason'] + ' [' + rule['id'] + ']', 'source_ids': [rule['id']]})
+    return facts
+
+
 def make_context(record, view):
     """Only filtered execution evidence; evaluation ground truth is never read."""
     request=record['request'];documents=[]
@@ -103,6 +132,19 @@ def make_context(record, view):
         primary_docs.update(i for f in facts for i in f['source_ids'] if i.startswith('D'))
         documents=[d for d in documents if d['id'] in primary_docs]
     ev=record['evidence']
+    # Persist the policy used at generation time so replay of historical records
+    # does not depend on the reviewing machine, interface or accelerator.
+    snapshot = record.get('answer_generation')
+    if snapshot is None:
+        include_tool_facts = runtime.cpu_web_interface()
+    else:
+        recorded_facts = snapshot.get('context', {}).get('facts', [])
+        include_tool_facts = snapshot.get('include_mixed_tool_facts', any(f.get('verbatim_tool_fact') for f in recorded_facts))
+    if include_tool_facts:
+        existing = {key for fact in facts for key in fact['source_ids']}
+        for fact in mixed_source_facts(request, ev):
+            if fact['source_ids'][0] not in existing:
+                facts.append(dict(fact, verbatim_tool_fact=True))
     forecasts=ev.get('forecasts',[]) or ([ev['forecast']] if ev.get('forecast') else [])
     forecast_results=[]
     from datetime import date
@@ -256,6 +298,25 @@ def check_and_render(value, context, diagnostics=None):
     return '\n\n'.join(rendered),list(dict.fromkeys(errors)),[]
 
 
+def missing_tool_paragraphs(value, context, errors):
+    """Only copy missing, single-source tool facts. Never alter the model's prose."""
+    verbatim = {tuple(f['source_ids']): f for f in context['facts'] if f.get('verbatim_tool_fact')}
+    if not verbatim or not errors:
+        return []
+    missing = [re.fullmatch(r'REQUIRED_RESULT_MISSING: result ([1-9][0-9]*)', e) for e in errors]
+    if not all(missing):
+        return []
+    cited = {key for p in value['paragraphs'] for key in p['citations']}
+    paragraphs = []
+    for match in missing:
+        required = context['required_results'][int(match[1]) - 1]
+        fact = verbatim.get(tuple(required['source_ids']))
+        if not fact or fact['source_ids'][0] in cited:
+            return []
+        paragraphs.append({'text': fact['text'], 'citations': list(fact['source_ids'])})
+    return paragraphs
+
+
 def filter_unsupported_extras(value, context):
     """Remove only identified unsupported extra sentences; never rewrite a fact.
 
@@ -379,6 +440,8 @@ def apply(record, writer):
     generation = {'mode': 'exaone_grounded_generation', 'status': 'pending', 'attempts': [],
                   'model': config.LLM_MODEL, 'context': context,
                   'validation_scope': 'Source-scoped numeric/date/unit literals, result coverage, citation identity, preserved criteria/disclosures; LLM semantic review is not a proof.'}
+    if runtime.cpu_web_interface() and set(record['request']['tasks']) == {'observation', 'management'}:
+        generation['include_mixed_tool_facts'] = True
     record['answer_generation'] = generation
     if writer is None:
         generation['status'] = 'disabled'
@@ -406,14 +469,25 @@ def apply(record, writer):
             audit = {'attempt': attempt+1}
             try:
                 payload=json.dumps(dict(writer_context,output_instructions=OUTPUT_INSTRUCTIONS,validation_feedback=feedback),ensure_ascii=False,allow_nan=False)
+                runtime.stage('답변을 작성하고 있습니다' if not attempt else '검증 결과를 반영해 답변을 다시 작성하고 있습니다')
                 value, meta = writer(MANAGEMENT_SYSTEM if 'management' in context['tasks'] else SYSTEM, payload, schema, config.ANSWER_MAX_TOKENS)
+                runtime.stage('답변의 수치와 인용 근거를 대조하고 있습니다')
                 raw_candidate=deepcopy(value)
                 value,edits=filter_unsupported_extras(value,context)
                 audit.update(candidate=value,raw_candidate=raw_candidate,postprocessing=edits,writer_metadata=meta)
                 diagnostics=[]
                 text, errors, quotes = check_and_render(value, dict(context,require_document_supports=False), diagnostics)
+                supplements = missing_tool_paragraphs(value, context, errors)
+                if supplements:
+                    audit['initial_validation_errors'] = list(errors)
+                    # Keep the original candidate and every added paragraph in the audit.
+                    # No claim, source, scope or quantity in the model's prose is changed.
+                    value = dict(value, paragraphs=[*value['paragraphs'], *supplements])
+                    audit.update(candidate=value, appended_tool_paragraphs=supplements)
+                    text, errors, quotes = check_and_render(value, context, diagnostics)
                 audit['validation_details']=diagnostics
                 if not errors:
+                    runtime.stage('답변 문장과 원문을 대조하고 있습니다')
                     review_input=make_review_input(context,value)
                     audit['review_attempts']=[]
                     review, review_meta, review_attempts, review_errors = review_candidate(writer,review_input,audit['review_attempts'])
@@ -461,7 +535,7 @@ def apply(record, writer):
                                  recovered_candidate=recover_paragraphs(exc.raw_output),incomplete=True)
                 feedback = '\n이전 출력이 유효하지 않았다. 검증된 facts와 JSON 형식을 지켜라.'
                 # A dead transport should not produce multiple long waits.
-                if isinstance(exc, (OSError, TimeoutError)) or hasattr(exc,'raw_output'):
+                if isinstance(exc, OSError) or getattr(exc, 'interrupted', False):
                     generation['attempts'].append(audit)
                     break
             generation['attempts'].append(audit)

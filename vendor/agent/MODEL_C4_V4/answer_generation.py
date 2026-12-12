@@ -28,6 +28,11 @@ def quantity(value,var):
     rendered=format(Decimal(str(value)),',f')
     return rendered.rstrip('0').rstrip('.') if '.' in rendered else rendered
 
+def raw_observation_line(name, item):
+    value = quantity(item['value'], item['variable'])
+    return f"{name}의 {item['date']} {VARIABLES[item['variable']][0]} 관측값은 **{value} {item['unit']}**입니다. [{item['id']}]"
+
+
 def generate(request,execution,selector=None):
     packet=execution['packet'];ev=packet['evidence'];lines=[];sources=[];recommendations=[]
     raw=[];tokens={'prompt':0,'output':0};fallback=False
@@ -46,7 +51,7 @@ def generate(request,execution,selector=None):
         lines.extend(request.get('notices',[]))
     for o in ([] if ev.get('observation_result') or ev.get('forecast_result') else ev.get('observations',[])):
         if o.get('status')=='ok':
-            lines.append(f"{name}의 {o['date']} {VARIABLES[o['variable']][0]} 관측값은 **{quantity(o['value'],o['variable'])} {o['unit']}**입니다. [{o['id']}]")
+            lines.append(raw_observation_line(name, o))
             sources.append((o['id'],f"관측 CSV · {o['date']} · {o['column']}",str(o['value'])))
         elif o.get('code')=='DATE_ABSENT':lines.append(f"{name}의 {o['date']}에는 관측 행이 없습니다. 인접 관측일은 {', '.join(o.get('adjacent_dates',[]))}입니다. 다른 날짜의 값으로 대체하지 않았습니다.")
         else:lines.append(f"{name}의 {o.get('date') or '해당 시점'} {VARIABLES[o['variable']][0]} 관측값은 결측이거나 조회할 수 없습니다.")

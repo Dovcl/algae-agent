@@ -7,6 +7,7 @@ import ast
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -43,6 +44,25 @@ LLM_MODEL = _deploy_os.environ.get("LLM_MODEL", "exaone3.5:7.8b")
 if _deploy_os.environ.get("EMBED_MODEL", "bge-m3") not in {"bge-m3", "bge-m3:latest"}:
     raise ValueError("This verified index requires bge-m3; rebuild the index before changing embeddings.")
 EMBED_MODEL = _deploy_os.environ.get("EMBED_MODEL", "bge-m3")
+
+# Keep the original context by default. The 16K comparison profile is opt-in.
+def _deploy_int(name, default, low, high):
+    value = int(_deploy_os.environ.get(name, default))
+    if not low <= value <= high:
+        raise ValueError(f"{name} must be in {low}..{high}")
+    return value
+
+_deploy_ctx = _deploy_int("ALGENT_NUM_CTX", 32768, 16384, 32768)
+if _deploy_ctx not in (16384, 32768):
+    raise ValueError("ALGENT_NUM_CTX must be 16384 or 32768")
+LLM_OPTIONS = dict(LLM_OPTIONS, num_ctx=_deploy_ctx)
+_deploy_threads = _deploy_os.environ.get("ALGENT_CPU_THREADS", "auto")
+if _deploy_os.environ.get("ACCELERATOR", "cpu") == "cpu" and _deploy_threads != "auto":
+    if not _deploy_threads.isdecimal() or not 1 <= int(_deploy_threads) <= 1024:
+        raise ValueError("ALGENT_CPU_THREADS에는 auto 또는 1~1024의 정수를 입력하세요.")
+    LLM_OPTIONS["num_thread"] = int(_deploy_threads)
+LLM_CALL_TIMEOUT_SECONDS = _deploy_int("ALGENT_LLM_CALL_TIMEOUT_SECONDS", 180, 1, 7200)
+QUERY_TIMEOUT_SECONDS = _deploy_int("ALGENT_QUERY_TIMEOUT_SECONDS", 420, 1, 7200)
 '''
 
 ENSURE_SERVER = '''def ensure_server():
@@ -190,6 +210,23 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
             patch = {"config.py": "config_environment", "chat.py": "external_ollama_lifecycle"}.get(src.name)
             rel = f"{model_rel}/{src.name}"
             copy(agent, rel, "vendor/agent/" + rel, "agent", patch)
+        # This patch is also reviewed as ordinary Python in the vendor tree.
+        # Applying it to the staged copy keeps deployment changes out of research runs.
+        applied = subprocess.run(
+            ["git", "apply", "--no-index", "--whitespace=nowarn", str(DEPLOY_ROOT / "scripts/engine/feedback.patch")],
+            cwd=stage, capture_output=True, text=True,
+            env={**os.environ, "GIT_CEILING_DIRECTORIES": str(stage.parent)},
+        )
+        if applied.returncode:
+            raise ValueError(f"Deployment engine patch no longer applies: {applied.stderr.strip()}")
+        for entry in entries:
+            if entry["source"] != "agent":
+                continue
+            deployed = (stage / entry["destination"]).read_bytes()
+            if sha256(deployed) != entry["deployed_sha256"]:
+                entry.update(patch="deployment_question_runtime", deployed_sha256=sha256(deployed), size=len(deployed))
+        copy(DEPLOY_ROOT, "scripts/engine/query_runtime.py",
+             f"vendor/agent/{model_rel}/query_runtime.py", "deployment")
         for subdir in ("specs", "tests"):
             for src in files_in(model / subdir):
                 rel = src.relative_to(agent).as_posix()
@@ -229,7 +266,7 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
             copy(agent, rel, "resources/index/" + src.relative_to(model / active).as_posix(), "agent")
         # Fail before publishing if any source has changed during this export.
         for entry in entries:
-            root = ui if entry["source"] == "ui" else agent
+            root = {"ui": ui, "agent": agent, "deployment": DEPLOY_ROOT}[entry["source"]]
             if sha256(within(root, entry["source_path"]).read_bytes()) != entry["source_sha256"]:
                 raise ValueError("Source changed during export; retry with a stable working tree.")
         for group, folder in (("documents", "PARSED_DATA"), ("original_pdfs", "관리문서"), ("index", "index")):
@@ -242,6 +279,11 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
         resource_manifest = {"schema_version": 1, "created_at": timestamp,
                              "files": sorted(resources, key=lambda e: e["path"]),
                              "total_bytes": sum(x["size"] for x in resources)}
+        # Code-only updates should keep the resource archive byte-for-byte reusable.
+        if committed_manifest.is_file():
+            previous = read_json(committed_manifest)
+            if all(previous.get(key) == resource_manifest[key] for key in ("schema_version", "files", "total_bytes")):
+                resource_manifest = previous
         write_json(stage / "resources/manifest.json", resource_manifest)
         (stage / "resources/.gitkeep").write_text("", encoding="utf-8")
         manifest = {"schema_version": 1, "created_at": timestamp, "agent_implementation": model_rel,

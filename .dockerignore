@@ -9,6 +9,8 @@ vendor/**/dist
 vendor/**/*.tsbuildinfo
 !runtime/
 !runtime/**
+!docs/
+!docs/사용자_매뉴얼.md
 runtime/**/__pycache__
 !config/
 !config/**

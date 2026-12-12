@@ -63,6 +63,8 @@ def validate_agent_once() -> str:
 
 def main():
     from idle import ActivityMiddleware, IdleTracker, TrackedExecutor, parse_idle_minutes, initialize_control_token
+    from model_loading import ModelWarmup, configure_cpu_threads
+    configure_cpu_threads()
     idle_minutes = parse_idle_minutes(os.environ.get("IDLE_SHUTDOWN_MINUTES", "30"))
     problems = verify_resources()
     if problems:
@@ -86,10 +88,23 @@ def main():
     idle = IdleTracker(minutes=idle_minutes)
     control_token = initialize_control_token()
     service.pool = TrackedExecutor(service.pool, idle)
+    warmup = ModelWarmup()
+    service.before_ask = warmup.wait_for_first_question
+    service.query_timeout_seconds = int(os.environ.get("ALGENT_QUERY_TIMEOUT_SECONDS", "420"))
+    service.timing_profile = warmup.timing_profile
+    warmup.start(service.pool)
     app.add_middleware(ActivityMiddleware, tracker=idle)
 
     def idle_status():
         return idle.status()
+
+    def loading_status():
+        return warmup.info
+
+    def deployment_help():
+        from fastapi.responses import PlainTextResponse
+        manual = Path(__file__).resolve().parents[1] / "docs/사용자_매뉴얼.md"
+        return PlainTextResponse(manual.read_text(encoding="utf-8"))
 
     from fastapi import Request
 
@@ -125,10 +140,12 @@ def main():
                 return JSONResponse(status_code=503, content={"ready": False, "error": "; ".join(errors)})
         except (OSError, ValueError) as exc:
             return JSONResponse(status_code=503, content={"ready": False, "error": str(exc)})
-        return {"ready": True, "engine": "MODEL_C4_V4", "sites": len(sites), "resources": "verified_at_startup", "models": "verified", "agent_validation": agent_validation, "inference_tested": False}
+        return {"ready": True, "engine": "MODEL_C4_V4", "sites": len(sites), "resources": "verified_at_startup", "models": "verified", "agent_validation": agent_validation, "warmup": warmup.info, "inference_tested": False}
 
     # app.main mounts / last; insert operational probe before that catch-all route.
     from fastapi.routing import APIRoute
+    app.router.routes.insert(0, APIRoute("/api/deployment/help", deployment_help, methods=["GET"]))
+    app.router.routes.insert(0, APIRoute("/api/deployment/warmup", loading_status, methods=["GET"]))
     app.router.routes.insert(0, APIRoute("/api/deployment/idle", idle_status, methods=["GET"]))
     app.router.routes.insert(0, APIRoute("/api/deployment/idle/claim", idle_claim, methods=["POST"]))
     app.router.routes.insert(0, APIRoute("/api/deployment/idle/activate", idle_activate, methods=["POST"]))

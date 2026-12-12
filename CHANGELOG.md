@@ -1,5 +1,17 @@
 # 변경 기록
 
+## 2026-12-11 — ALGENT 1.1.0 사용자 피드백 반영
+
+- 일반·인앱 채팅에 실제 엔진 단계, 경과 시간, 조건부 예상 시간, 답변 검증 상태와 재연결을 적용했다. 배포 설정은 질문 시간 예산과 16K 문맥을 지원하며, C4는 호출 실패 후 남은 근거를 보존한다.
+- 실행 전에 Docker와 GPU 자원을 검사한다. 신규 자동 모드는 NVIDIA 선택 후 모델이 실제 GPU를 사용하는지 확인하고 CPU 복구 시에도 자원을 재검사한다. 공통 CPU 추론 스레드 수에 할당 제한을 반영한다.
+- 모델 미리 로딩과 유휴 종료를 연동하고, 한글 실행 안내, Docker Desktop 설치 선택, 업데이트·복구 설명, 컨테이너·볼륨 선택 제거를 추가했다. 전체 배포본과 자료·소스 ZIP은 `dist/`에 둔다.
+- 모델 로딩 및 질문의 CPU 실측, 테스트 경로와 대상 운영체제에서 남은 확인 사항은 [검증 결과](docs/검증결과.md)에 기록했다.
+
+## 2026-12-11 — 인앱 그래프 글자 크기, 배포 ZIP 다시 만들기
+
+- `vendor/ui/frontend/src/components/Chart.tsx`, `vendor/ui/frontend/src/components/inapp/Bubbles.tsx`, `vendor/ui/frontend/src/inapp.css`, `SOURCE_MANIFEST.json`: 원본 앱의 인앱 그래프 수정(말풍선 실제 폭을 그림 좌표로 사용, 축 13px·수치 14px)을 같은 내용으로 옮기고 세 파일의 해시·크기와 `ui_git_revision`을 갱신했다. 자료 파일과 자료 목록(`config/resources-manifest.json`)은 바꾸지 않았다.
+- `dist/ALGENT-*.zip`: 투명 아이콘, 첫 실행 보안 경고 안내와 위 화면 수정을 넣어 다시 만들었다. 자료 ZIP은 이전과 해시가 같다. `ALGENT.exe`·`STOP.exe`는 12-09 빌드 그대로라 실행 파일 안에 든 아이콘은 이전(흰 배경) 것이다. 바탕화면 바로가기는 `assets/ALGENT.ico`를 쓰므로 투명 아이콘으로 보인다.
+
 ## 2026-12-11 — 바탕화면 아이콘 투명 배경·첫 실행 보안 경고 안내
 
 - `assets/ALGENT.ico`, `scripts/build_icon.py`: Windows 바탕화면 바로가기 아이콘의 흰 배경과 바닥 그림자를 투명하게 바꾸고, 여백을 그림 기준 2%로 줄였다. 테두리와 이어진 밝은·회색 픽셀만 흰색에서 분리(color to alpha)하므로 어두운 바탕화면에서도 가장자리에 흰 테두리가 남지 않고, 물결 안쪽의 흰 하이라이트는 그대로 둔다. macOS `ALGENT.icns`와 웹 아이콘은 바꾸지 않았다(재생성 후 바이트 동일 확인).

@@ -1,5 +1,7 @@
 services:
   ollama:
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_DEVICE_ID:-0}
     deploy:
       resources:
         reservations:

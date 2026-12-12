@@ -5,7 +5,7 @@
 """
 
 from collections.abc import Callable
-from typing import Any, Protocol, TypedDict
+from typing import Any, NotRequired, Protocol, TypedDict
 
 Progress = Callable[[str], None]
 
@@ -19,6 +19,9 @@ class EngineReply(TypedDict):
     record_status: str | None  # record.status: answered / partial / unavailable
     task_status: dict[str, str] | None
     final_validation_passed: bool | None
+    generation_status: NotRequired[str | None]
+    generation_reason: NotRequired[str | None]
+    evidence_available: NotRequired[bool]
     engine_request_id: str | None
     clarification_questions: list[str]
     reference_request_id: str | None
@@ -48,3 +51,7 @@ class Engine(Protocol):
     def close(self, session_id: str) -> None: ...
 
     def sites(self) -> list[dict[str, Any]]: ...
+
+
+class DeadlineEngine(Engine, Protocol):
+    def ask_with_deadline(self, session_id: str, message: str, progress: Progress, deadline: float) -> EngineReply: ...

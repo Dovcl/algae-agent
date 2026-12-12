@@ -33,6 +33,7 @@ class IdleAPITests(unittest.TestCase):
         started, finish = threading.Event(), threading.Event()
 
         class Engine:
+            name = "c4"
             proc = SimpleNamespace(poll=lambda: None)
 
             def sites(self):
@@ -44,7 +45,9 @@ class IdleAPITests(unittest.TestCase):
             def close(self, session):
                 pass
 
-            def ask(self, session, message, progress):
+            def ask_with_deadline(self, session, message, progress, deadline):
+                if deadline <= time.monotonic():
+                    raise AssertionError("Received a deadline that has already expired")
                 started.set()
                 if not finish.wait(5):
                     raise RuntimeError("Test job was not released")
@@ -84,6 +87,7 @@ class IdleAPITests(unittest.TestCase):
                 self.assertNotEqual(instance, original)
                 self.assertNotIn(token, json.dumps(activated))
                 self.assertEqual((await request(app, "GET", "/api/deployment/ready"))[0], 200)
+                self.assertEqual((await request(app, "GET", "/api/deployment/warmup"))[1]["status"], "disabled")
                 status, session = await request(app, "POST", "/api/sessions")
                 self.assertEqual(status, 201)
                 status, job = await request(app, "POST", f"/api/sessions/{session['session_id']}/messages",
@@ -121,7 +125,7 @@ class IdleAPITests(unittest.TestCase):
         app.deps.get_service.cache_clear()
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
             "ALGAE_IDLE_TOKEN_FILE": str(Path(temp) / "control.token"),
-            "IDLE_SHUTDOWN_MINUTES": "30", "C4_PYTHON": sys.executable,
+            "IDLE_SHUTDOWN_MINUTES": "30", "C4_PYTHON": sys.executable, "ALGENT_WARMUP": "0",
         }), patch("bootstrap.verify_resources", return_value=[]), patch("bootstrap.model_errors", return_value=[]), \
                 patch("serve.verify_resources", return_value=[]), patch("serve.model_errors", return_value=[]), \
                 patch("serve.subprocess.run"), patch("serve.wait_for_ollama", return_value={}), \

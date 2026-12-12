@@ -109,7 +109,7 @@ def download_archive(url: str, target: Path) -> None:
 def prepare_assets(root: Path = RESOURCES, config: Path = CONFIG) -> None:
     errors = verify_resources(root, config)
     if not errors:
-        print("Resources: all SHA256 checks passed.", flush=True)
+        print("설치 자료 확인 완료 · 모든 SHA-256이 일치합니다.", flush=True)
         return
     if any(not e.startswith("missing:") for e in errors):
         raise ValueError("Existing resources changed; back up/restore them before retrying: " + "; ".join(errors[:5]))
@@ -127,7 +127,7 @@ def prepare_assets(root: Path = RESOURCES, config: Path = CONFIG) -> None:
         with tempfile.TemporaryDirectory(prefix=".install-", dir=root) as directory:
             stage = Path(directory)
             archive = stage / "resources.zip"
-            print("Downloading resource archive...", flush=True)
+            print("설치 자료 압축 파일을 내려받고 있습니다.", flush=True)
             download_archive(settings["url"], archive)
             if sha256(archive) != settings["sha256"]:
                 raise ValueError("Resource archive SHA256 mismatch; nothing installed.")
@@ -147,12 +147,14 @@ def prepare_assets(root: Path = RESOURCES, config: Path = CONFIG) -> None:
         lock.unlink(missing_ok=True)
     if verify_resources(root, config):
         raise ValueError("Resource verification failed after installation")
-    print("Resources installed and verified.", flush=True)
+    print("설치 자료를 저장하고 검증했습니다.", flush=True)
 
 
-def ollama_json(route: str, *, timeout: float = 10) -> dict:
+def ollama_json(route: str, *, payload: dict | None = None, timeout: float = 10) -> dict:
     base = os.environ.get("OLLAMA_URL", "http://ollama:11434").rstrip("/")
-    with urllib.request.urlopen(base + route, timeout=timeout) as response:
+    request = urllib.request.Request(base + route, data=json.dumps(payload).encode() if payload is not None else None,
+                                     headers={"Content-Type": "application/json"} if payload is not None else {})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
 
@@ -194,9 +196,9 @@ def prepare_models(config: Path = CONFIG) -> None:
     base = os.environ.get("OLLAMA_URL", "http://ollama:11434").rstrip("/")
     for model in expected:
         if current.get(model["name"]) == model["digest"]:
-            print(f"Model already verified: {model['name']}", flush=True)
+            print(f"저장된 모델 재사용 · {model['name']} (추가 다운로드 0 B)", flush=True)
             continue
-        print(f"Pulling {model['name']} (first run can take several minutes)...", flush=True)
+        print(f"모델 다운로드 중 · {model['name']}", flush=True)
         request = urllib.request.Request(base + "/api/pull", data=json.dumps({"name": model["name"], "stream": True}).encode(), headers={"Content-Type": "application/json"})
         last_print = 0.0
         with urllib.request.urlopen(request, timeout=7200) as response:
@@ -205,17 +207,21 @@ def prepare_models(config: Path = CONFIG) -> None:
                 if event.get("error"):
                     raise RuntimeError(event["error"])
                 if time.monotonic() - last_print >= 3 or event.get("status") == "success":
-                    print(f"  {event.get('status', '')} {event.get('completed', '')}/{event.get('total', '')}", flush=True)
+                    total, completed = event.get("total"), event.get("completed", 0)
+                    if isinstance(total, int) and total > 0 and isinstance(completed, int):
+                        print(f"  현재 레이어 {completed / 2**20:.1f} / {total / 2**20:.1f} MiB ({100 * completed / total:.0f}%)", flush=True)
+                    else:
+                        print(f"  모델 확인 중 · {event.get('status', '')}", flush=True)
                     last_print = time.monotonic()
     errors = model_errors(config)
     if errors:
         raise ValueError("Model fingerprint mismatch. Publisher must review any upstream model change: " + "; ".join(errors))
-    print("Ollama models verified.", flush=True)
+    print("언어 모델과 임베딩 모델의 파일 검증을 완료했습니다.", flush=True)
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["prepare-assets", "prepare-models", "verify-assets"])
+    parser.add_argument("action", choices=["prepare-assets", "prepare-models", "verify-assets", "verify-accelerator"])
     # START measures container resources in the same container as asset
     # preparation, saving one container start per launch.
     parser.add_argument("--measure-resources", action="store_true")
@@ -227,6 +233,14 @@ def main(argv=None) -> int:
             prepare_assets()
         elif args.action == "prepare-models":
             prepare_models()
+        elif args.action == "verify-accelerator":
+            from model_loading import GpuUnavailable, verify_gpu
+            try:
+                processor = verify_gpu()
+            except GpuUnavailable as exc:
+                print(f"GPU 가속 확인 실패 · {exc}", file=sys.stderr)
+                return 42
+            print("EXAONE 추론 확인 · " + {"gpu": "GPU", "mixed": "CPU + GPU 혼합"}[processor], flush=True)
         else:
             errors = verify_resources()
             if errors:

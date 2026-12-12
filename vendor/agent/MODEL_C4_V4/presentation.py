@@ -3,8 +3,10 @@ import json,re
 from pathlib import Path
 from request_types import VARIABLES,context_text
 from observation_catalog import site_name
+import query_runtime as runtime
 
 RULE='─'*40
+EVIDENCE_LINK = '상세 근거' if runtime.web_interface() else '/근거'
 
 def plain(text):
     text=re.sub(r'\*\*(.*?)\*\*',r'\1',str(text))
@@ -50,13 +52,13 @@ def observation_lines(request,ev):
             table.append(f"| {stat['name']} | {VARIABLES[stat['variable']][0]} | {stat['period']} | {labels[stat['aggregate']]} | {value} | {stat['n_valid']} | [{stat['id']}] |")
         lines.append('\n'.join(table))
         if any(x['aggregate']=='mean' for x in result['summaries']):lines.append('평균은 소수점 여섯째 자리까지 반올림해 표시했습니다. 계산은 반올림 전 원본값을 사용했습니다.')
-        if len(result['summaries'])>40:lines.append('집계 결과 앞의 40건입니다. 전체 집계는 /근거에서 확인하세요.')
+        if len(result['summaries'])>40:lines.append(f'집계 결과 앞의 40건입니다. 전체 집계는 {EVIDENCE_LINK}에서 확인하세요.')
     else:
         valid=[o for o in selected if o['status']=='ok']
         if len(valid)>1:
             shown=valid[:40]
             lines.append('| 지점 | 관측일 | 항목 | 관측값 | 근거 |\n|---|---|---|---:|---|\n'+'\n'.join(f"| {site_name(o['site'])} | {o['date']} | {VARIABLES[o['variable']][0]} | {number(o['value'])} {o['unit']} | [{o['id']}] |" for o in shown))
-            if len(valid)>40:lines.append(f'유효 관측 {len(valid)}건 중 앞의 40건입니다. 전체 값은 /근거에서 확인하세요.')
+            if len(valid)>40:lines.append(f'유효 관측 {len(valid)}건 중 앞의 40건입니다. 전체 값은 {EVIDENCE_LINK}에서 확인하세요.')
             return lines
         for o in selected:
             if o['status']=='ok':lines.append(f"{site_name(o['site'])}의 {o['date']} {VARIABLES[o['variable']][0]} 관측값은 {number(o['value'])} {o['unit']}입니다. [{o['id']}]")
@@ -83,8 +85,8 @@ def material_notices(request,record):
     """These disclosures must survive collapsing the evidence and technical details."""
     ev=record['evidence'];lines=[];obs=ev.get('observation_result') or {}
     if record.get('agent_control',{}).get('status')=='workflow_fallback':
-        from agent_controller import FALLBACK_NOTICE as AGENT_NOTICE
-        lines.append(AGENT_NOTICE)
+        from agent_controller import fallback_notice
+        lines.append(fallback_notice(record['agent_control']))
     from parsed_retrieval import notices as parsed_notices
     lines.extend(parsed_notices(ev.get('documents',[])))
     lines.extend(obs.get('warnings',[]));lines.extend(f['message'] for f in obs.get('failures',[]))
@@ -105,9 +107,9 @@ def material_notices(request,record):
         lines.append('연구용 잠정 예측입니다. 예보 발행시각은 자료에서 확인되지 않았습니다.')
     for f in forecasts:
         if f.get('history_policy')=='training_replay':lines.append('학습 기간 재현 실험 모드입니다. 독립적인 과거 예측·성능 평가로 사용하지 않습니다.')
-        if f.get('imputed_input_cells'):lines.append(f"{site_name(f['site'])}: 입력 결측 {len(f['imputed_input_cells'])}개 셀을 보완했습니다. 위치와 값은 /근거에서 확인하세요.")
+        if f.get('imputed_input_cells'):lines.append(f"{site_name(f['site'])}: 입력 결측 {len(f['imputed_input_cells'])}개 셀을 보완했습니다. 위치와 값은 {EVIDENCE_LINK}에서 확인하세요.")
         if f.get('input_out_of_range') or f.get('scenario_out_of_range'):lines.append(f"{site_name(f['site'])}: 입력 일부가 학습 범위 밖입니다.")
-        if f.get('column_aliases'):lines.append(f"{site_name(f['site'])}: 등록된 동일 지점 열 이름 보정을 사용했습니다. 보정 내역은 /근거에서 확인하세요.")
+        if f.get('column_aliases'):lines.append(f"{site_name(f['site'])}: 등록된 동일 지점 열 이름 보정을 사용했습니다. 보정 내역은 {EVIDENCE_LINK}에서 확인하세요.")
     if ev.get('scenario_forecast') or ev.get('scenario_result'):
         lines.append('조건 변경 결과는 모델 민감도 실험이며 실제 환경의 인과효과를 뜻하지 않습니다.')
         lines.append('차이·변화율은 반올림 전 예측값으로 계산합니다. 표시값은 각각 반올림하므로 화면의 예측값끼리 뺀 값과 다를 수 있습니다.')
@@ -122,7 +124,7 @@ def material_notices(request,record):
         if missing:lines.append(plain(missing).replace('document_general','관련 관리문서'))
     for fail in json.loads(record['packet']).get('failures',[]):lines.append(fail.get('message') or fail['code'])
     for c in (ev.get('observation_analysis') or {}).get('coverage',[]):
-        if c['status']!='complete':lines.append('일부 관측 계산에 필요한 자료가 부족합니다. 완료하지 못한 계산은 /근거에서 확인하세요.');break
+        if c['status']!='complete':lines.append(f'일부 관측 계산에 필요한 자료가 부족합니다. 완료하지 못한 계산은 {EVIDENCE_LINK}에서 확인하세요.');break
     lines.extend(request.get('notices',[]))
     if any(s!='complete' for s in record.get('task_status',{}).values()):
         labels={'observation':'조회','forecast':'예측','scenario':'시나리오','management':'관리·문서'}
@@ -201,9 +203,9 @@ def sections(request,record,*,use_generated=True):
     if not answer:answer=['요청한 조건에 답할 유효 근거를 확보하지 못했습니다.']
     notices=material_notices(request,record)
     if len(answer)>12 and request['tasks']==['observation']:
-        notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 /근거에서 확인하세요.');answer=answer[:12]
+        notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 {EVIDENCE_LINK}에서 확인하세요.');answer=answer[:12]
     sources=unique(sources)
-    if len(sources)>8:sources=sources[:8]+[f'전체 출처는 /근거에서 확인하세요. (총 {len(sources)}개)']
+    if len(sources)>8:sources=sources[:8]+[f'전체 출처는 {EVIDENCE_LINK}에서 확인하세요. (총 {len(sources)}개)']
     if use_generated and record.get('answer_generation',{}).get('status')=='generated':
         answer=[record['grounded_answer']]
     if use_generated and record.get('answer_generation',{}).get('status') in ('unverified','partial_response','evidence_only'):
@@ -245,7 +247,8 @@ def build(response):
     if view['criteria']:blocks.append('['+title+']\n'+'\n'.join(view['criteria']))
     if view['notices']:blocks.append('[주의·자료 한계]\n'+'\n'.join('- '+plain(x) for x in view['notices']))
     blocks.append('[출처]\n'+'\n'.join(view['sources'] or ['사용 가능한 원본 근거 없음']))
-    blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
+    if not runtime.web_interface():
+        blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
     return {'text':RULE+'\n'+'\n\n'.join(blocks)+'\n'+RULE,'sections':view,'validation':check}
 
 def evidence_text(response):
@@ -276,7 +279,9 @@ def evidence_text(response):
     for f in forecasts:
         inputs=[f"{row['date']} · {column}: {number(value)}" for row in f.get('encoder_input_values',[]) for column,value in row['values'].items()]
         if inputs:lines.append(f"[실제 모델 입력 {f['id']}]\n"+'\n'.join(inputs))
-    lines.append('[전체 검증 답변]\n'+response.text)
+    incomplete = record.get('answer_generation', {}).get('status') in ('partial_response', 'unverified', 'evidence_only', 'failed')
+    heading = '[전체 답변]' if incomplete else '[전체 검증 답변]'
+    lines.append(heading+'\n'+response.text)
     if record.get('template_answer'):
         lines.append('[도구 결과 참고용 · 최종 생성 답변 아님]\n'+record['template_answer']['display_text'])
     if ev.get('documents'):

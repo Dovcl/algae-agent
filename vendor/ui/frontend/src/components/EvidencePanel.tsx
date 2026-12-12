@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type EngineResponse } from '../api'
+import { api, ApiError, type EngineResponse } from '../api'
 import { evidenceParts, splitEvidence } from '../evidence'
 import type { PanelTab } from './Answer'
 import { ChartView } from './Chart'
@@ -28,7 +28,9 @@ export function EvidencePanel({ response, tab: wanted, onTab, onClose }: Props) 
     api
       .evidence(id)
       .then((r) => alive && setState({ id, text: r.evidence_text }))
-      .catch((e: Error) => alive && setState({ id, error: e.message }))
+      .catch((e: unknown) => alive && setState({ id, error: e instanceof ApiError && e.status === 404
+        ? '이전 실행에서 받은 답변의 상세 근거가 서버에 남아 있지 않습니다.'
+        : '근거를 불러오지 못했습니다. 서버에 다시 연결한 뒤 패널을 다시 열어 주세요.' }))
     return () => {
       alive = false
     }
@@ -52,7 +54,7 @@ export function EvidencePanel({ response, tab: wanted, onTab, onClose }: Props) 
       <aside className="panel" aria-label={title}>
         <header className="panel-head">
           <span className="sheet-grip" aria-hidden />
-          {chart ? (
+          {chart && response.evidence_available ? (
             <div className="tabs" role="tablist" aria-label="패널 보기">
               {(['chart', 'evidence'] as const).map((t) => (
                 <button
@@ -68,7 +70,7 @@ export function EvidencePanel({ response, tab: wanted, onTab, onClose }: Props) 
               ))}
             </div>
           ) : (
-            <h2>상세 근거</h2>
+            <h2>{title}</h2>
           )}
           <span className="panel-head-space" />
           <button type="button" className="icon-btn" onClick={onClose} aria-label={`${title} 닫기`}>
@@ -84,7 +86,7 @@ export function EvidencePanel({ response, tab: wanted, onTab, onClose }: Props) 
           {!current && <p className="muted">근거를 불러오는 중…</p>}
           {current?.error && (
             <p className="error-text">
-              근거를 불러오지 못했습니다. 서버가 다시 시작되면 지난 답변의 근거는 남지 않습니다. ({current.error})
+              {current.error}
             </p>
           )}
           {current?.text &&

@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1 compatible host-side idle monitor. Docker is accessed
+﻿# Windows PowerShell 5.1 compatible host-side idle monitor. Docker is accessed
 # only through its CLI; no Docker socket is exposed to either container.
 function Get-IdleMutexName([string]$Root) {
     $normalized = [IO.Path]::GetFullPath($Root).TrimEnd([char[]]'\/').ToUpperInvariant()
@@ -193,5 +193,5 @@ function Start-IdleWatchdog([string]$Root, [string]$DockerExecutable, [string[]]
         if ((Get-Date) -ge $deadline) { throw "Automatic shutdown monitor did not start. See $prefix.err.log" }
         Start-Sleep -Milliseconds 100
     }
-    Write-Host "[ALGENT] Automatic shutdown after $IdleMinutes idle minutes is armed. Monitor log: $prefix.log"
+    Write-Host "[ALGENT] 사용하지 않으면 ${IdleMinutes}분 후 자동 종료합니다. 감시 로그: $prefix.log"
 }

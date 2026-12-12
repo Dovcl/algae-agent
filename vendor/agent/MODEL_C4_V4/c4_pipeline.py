@@ -5,6 +5,7 @@ import time
 import urllib.request
 from zoneinfo import ZoneInfo
 import config
+import query_runtime as runtime
 from query_router import build_plan
 from execution import Executor
 from answer_generation import generate
@@ -30,6 +31,7 @@ def write_log(record):
         f.write(json.dumps(record,ensure_ascii=False,allow_nan=False,default=str)+'\n')
 
 
+@runtime.budgeted_pipeline
 def execute(request,index=None,reference=None,truth=False,selector=structured,executor=None,answer_writer=_DEFAULT_WRITER,controller=_DEFAULT_CONTROLLER):
     started=time.monotonic();plan=build_plan(request)
     if plan['decision']!='planned':
@@ -41,6 +43,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
     else:
         execution=(executor or Executor(index)).run(plan,request,reference)
     evidence_seconds=time.monotonic()-started
+    runtime.stage('실행 결과와 근거를 정리하고 있습니다')
     generated=generate(request,execution,selector)
     from answer_validation import enforce
     generated['final_validation']=enforce(execution,generated)
@@ -61,13 +64,21 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
     writer=selector if answer_writer is _DEFAULT_WRITER else answer_writer
     # Final-answer repair already owns the retry budget. Tool control retains its policy.
     apply(record, structured_once if writer is structured else writer)
+    blocked = runtime.failure()
+    publication = record.get('answer_generation', {})
+    if blocked and publication.get('status') != 'generated':
+        publication['reason'] = blocked.kind
+        if not any(status in ('complete', 'partial') for status in record['task_status'].values()):
+            raise blocked
+    runtime.stage('표시할 결과를 최종 확인하고 있습니다')
     check=validate_published(record)
     if not check['passed']:
         from data_services import ServiceError
         raise ServiceError('GENERATED_ANSWER_VALIDATION_FAILED', '생성 답변 검증 실패: '+', '.join(check['issues']))
     if record['agent_control']['status']=='workflow_fallback' and record.get('answer_generation',{}).get('status')!='failed':
-        from agent_controller import FALLBACK_NOTICE
-        if FALLBACK_NOTICE not in record['display_text']:record['display_text']+='\n\n'+FALLBACK_NOTICE
+        from agent_controller import fallback_notice
+        notice = fallback_notice(record['agent_control'])
+        if notice not in record['display_text']:record['display_text']+='\n\n'+notice
     record['seconds']['llm']=round(time.monotonic()-started-evidence_seconds,2)
     if truth and 'scenario' not in request['tasks'] and record['evidence'].get('forecast'):
         # Evaluation occurs strictly after answer generation. It never enters the evidence packet.
@@ -77,6 +88,9 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
         truth_request['time'].update(observation_date=record['evidence']['forecast']['target_date'],lookup_mode='exact_date')
         o=observation(truth_request)
         record['ground_truth']={'cells_per_mL':o['value']} if o['status']=='ok' else None
+    metrics = runtime.profile()
+    if metrics is not None:
+        record['runtime_profile'] = metrics
     write_log(record)
     return record
 

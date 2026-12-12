@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1 compatible. Dot-sourcing defines functions only.
+﻿# Windows PowerShell 5.1 compatible. Dot-sourcing defines functions only.
 # WSL package installation does not require installing a user Linux distribution.
 $script:WslMinimumVersion = [version]'2.1.5'
 
@@ -110,7 +110,7 @@ function Invoke-WslElevatedInstaller([string]$InstallerPath) {
         $process = Start-Process @parameters
         return [int]$process.ExitCode
     } catch {
-        throw ('WSL administrator setup could not start or was canceled. Approve the Windows UAC prompt when running START again. ' + $_.Exception.Message)
+        throw ('WSL 관리자 설정을 시작하지 못했거나 취소했습니다. 시작 파일을 다시 실행해 Windows UAC 승인을 확인하세요. ' + $_.Exception.Message)
     }
 }
 
@@ -130,14 +130,14 @@ function Invoke-WslSetupCommand([string]$Executable, [string[]]$Arguments) {
 }
 
 function Install-WslPrerequisites {
-    if (-not (Test-WslAdministrator)) { throw 'WSL setup requires administrator access.' }
+    if (-not (Test-WslAdministrator)) { throw 'WSL 설정에 관리자 권한이 필요합니다.' }
     $restart = $false
     $feature = Get-WslFeatureState -Name 'VirtualMachinePlatform'
     if ($feature -like '*Pending') {
         return 3010
     }
     if ($feature -ne 'Enabled') {
-        Write-Host '[ALGENT] Enabling Virtual Machine Platform for WSL 2.' -ForegroundColor Cyan
+        Write-Host '[ALGENT] WSL 2를 위한 가상 머신 플랫폼을 활성화합니다.' -ForegroundColor Cyan
         $restart = Enable-WslFeature -Name 'VirtualMachinePlatform'
     }
     $executable = Get-WslExecutable
@@ -153,7 +153,7 @@ function Install-WslPrerequisites {
         $executable = Get-WslExecutable
         if (-not $executable) {
             if ($restart) { return 3010 }
-            throw 'wsl.exe is unavailable after enabling Windows features. Install Windows updates and check https://learn.microsoft.com/en-us/windows/wsl/install.'
+            throw 'Windows 기능을 켠 뒤에도 wsl.exe가 없습니다. Windows 업데이트와 https://learn.microsoft.com/ko-kr/windows/wsl/install 을 확인하세요.'
         }
     }
     $state = Get-WslState
@@ -170,11 +170,11 @@ function Install-WslPrerequisites {
     $code = Invoke-WslSetupCommand -Executable $executable -Arguments $arguments
     if ($code -eq 3010 -or $code -eq 1641) { return 3010 }
     if ($code -ne 0) {
-        throw "WSL setup failed (exit $code). Check the installer output and network/Windows Update settings, then run START again."
+        throw "WSL 설치에 실패했습니다 (종료 $code). 설치 로그·네트워크·Windows 업데이트 설정을 확인하고 다시 시작하세요."
     }
     if ($restart) { return 3010 }
     if (-not (Get-WslState).Ready) {
-        throw 'WSL setup finished but WSL 2 is not ready. Restart Windows and run START again. If it still fails, check hardware virtualization in BIOS/UEFI and Windows updates. Run wsl --status for details.'
+        throw 'WSL 2가 아직 준비되지 않았습니다. Windows 재시작 후 시작 파일을 다시 실행하세요. 계속 실패하면 wsl --status, BIOS/UEFI 가상화와 Windows 업데이트를 확인하세요.'
     }
     return 0
 }
@@ -185,17 +185,17 @@ function Ensure-WSL([string]$Root) {
     if (Test-Path -LiteralPath $marker) {
         $pending = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
         if ($bootId -and $pending.boot_id -eq $bootId) {
-            Write-Host '[ALGENT] WSL setup is waiting for a Windows restart; installation will not be repeated in this boot.' -ForegroundColor Yellow
+            Write-Host '[ALGENT] WSL 설치를 마치려면 Windows를 재시작하세요.' -ForegroundColor Yellow
             return 3010
         }
         Remove-Item -LiteralPath $marker
     }
     $state = Get-WslState
     if ($state.Ready) {
-        Write-Host "[ALGENT] WSL $($state.Version) is ready." -ForegroundColor Cyan
+        Write-Host "[ALGENT] WSL $($state.Version) 준비 완료." -ForegroundColor Cyan
         return 0
     }
-    Write-Host '[ALGENT] Preparing WSL 2 before Docker. Approve the Windows administrator prompt. No Ubuntu distribution will be installed.' -ForegroundColor Cyan
+    Write-Host '[ALGENT] Docker 실행에 필요한 WSL 2를 준비합니다. Windows 관리자 승인 창을 확인하세요.' -ForegroundColor Cyan
     $installer = Join-Path $Root 'scripts\install-wsl.ps1'
     $code = Invoke-WslElevatedInstaller -InstallerPath $installer
     if ($code -eq 3010 -or $code -eq 1641) {
@@ -206,10 +206,10 @@ function Ensure-WSL([string]$Root) {
         }
         return 3010
     }
-    if ($code -ne 0) { throw "WSL automatic setup failed (exit $code). Docker has not been started. Run START again after resolving the installer message." }
+    if ($code -ne 0) { throw "WSL 자동 설정 실패 (종료 $code). 설치기의 오류를 확인하고 시작 파일을 다시 실행하세요." }
     if (-not (Get-WslState).Ready) {
-        throw 'WSL installer returned success, but WSL 2 is not ready. Restart Windows and run START again; check BIOS/UEFI virtualization if the problem remains.'
+        throw '설치 후 WSL 2가 준비되지 않았습니다. Windows 재시작 후 다시 실행하세요. 계속 실패하면 BIOS/UEFI 가상화를 확인하세요.'
     }
-    Write-Host '[ALGENT] WSL 2 is ready. Continuing with Docker.' -ForegroundColor Cyan
+    Write-Host '[ALGENT] WSL 2가 준비되었습니다. Docker 확인을 시작합니다.' -ForegroundColor Cyan
     return 0
 }

@@ -96,6 +96,8 @@ requirements_intro() {
     fi
     requirements_record 'accelerator=nvidia'
     requirements_record "selected_gpu_vram_bytes=${gpu_memory:-unknown}"
+  elif [ "${ACCELERATOR:-cpu}" = auto ]; then
+    printf '[GPU] Docker가 준비되면 NVIDIA 장치와 컨테이너 접근 상태를 검사합니다.\n'
   else
     printf '[GPU] CPU 모드: NVIDIA GPU가 없어도 실행할 수 있습니다.\n'
     requirements_record 'accelerator=cpu'
@@ -111,6 +113,7 @@ requirements_docker() {
 $info
 EOF
   requirements_number "${memory:-}" || memory=''
+  DOCKER_RAM_BYTES="$memory"
   requirements_number "${cpus:-}" || cpus=''
   printf '[Docker/WSL VM] 메모리 %s / 논리 CPU %s개 (PC 전체 RAM과 별도)\n' "$(requirements_gib "$memory")" "${cpus:-확인 불가}"
   printf '[Docker 저장공간] docker info는 디스크 여유를 알려주지 않습니다. 앱 컨테이너 점검에서 별도로 확인합니다.\n'

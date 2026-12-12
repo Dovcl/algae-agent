@@ -22,6 +22,8 @@ export interface EngineResponse {
   response_id: string
   engine_request_id: string | null
   intent: string
+  generation_status?: string | null
+  generation_reason?: string | null
   result_status: ResultStatus
   message: string
   screen_text: string
@@ -66,6 +68,11 @@ export interface Job {
   job_id: string
   session_id: string
   client_message_id: string
+  started_at?: string | null
+  stage_started_at?: string | null
+  last_activity_at?: string | null
+  expected_seconds?: [number, number] | null
+  model_cold_at_start?: boolean | null
   job_status: 'queued' | 'running' | 'completed' | 'failed'
   progress: string | null
   error: { kind: string; message: string; detail?: string } | null
@@ -108,7 +115,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; engine: string }>('/health'),
+  health: () => request<{ status: string; engine: string; instance_id?: string }>('/health', {
+    cache: 'no-store', signal: AbortSignal.timeout(5000),
+  }),
+  warmup: () => request<Warmup>('/deployment/warmup', {
+    cache: 'no-store', signal: AbortSignal.timeout(5000),
+  }),
   createSession: () => request<{ session_id: string }>('/sessions', { method: 'POST' }),
   deleteSession: (id: string) => request<void>(`/sessions/${id}`, { method: 'DELETE' }),
   postMessage: (id: string, message: string, clientMessageId: string) =>
@@ -116,7 +128,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ message, client_message_id: clientMessageId }),
     }),
-  job: (id: string) => request<Job>(`/jobs/${id}`),
+  job: (id: string) => request<Job>(`/jobs/${id}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) }),
   evidence: (responseId: string) =>
     request<{ response_id: string; evidence_text: string }>(`/responses/${responseId}/evidence`),
   sites: () => request<{ sites: Site[] }>('/catalog/sites'),
@@ -125,11 +137,19 @@ export const api = {
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** 작업이 끝날 때까지 상태를 조회한다. 진행 메시지는 onProgress로 넘긴다. */
-export async function waitForJob(jobId: string, onProgress: (msg: string | null) => void): Promise<Job> {
+export async function waitForJob(jobId: string, onProgress: (job: Job) => void): Promise<Job> {
   for (;;) {
     const job = await api.job(jobId)
     if (job.job_status === 'completed' || job.job_status === 'failed') return job
-    onProgress(job.progress)
+    onProgress(job)
     await sleep(500)
   }
+}
+
+
+export interface Warmup {
+  status: 'disabled' | 'loading' | 'ready' | 'failed'
+  detail?: string
+  device?: string
+  processor?: 'gpu' | 'cpu' | 'mixed' | null
 }

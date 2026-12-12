@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, type EngineResponse, type Site } from './api'
 import type { PanelTab } from './components/Answer'
 import { ExamplesDialog, SitesDialog } from './components/Dialogs'
+import { ConnectionNotice } from './components/ConnectionNotice'
 import { EvidencePanel } from './components/EvidencePanel'
 import { ChatList } from './components/inapp/ChatList'
 import { ExampleChips, InAppComposer } from './components/inapp/Composer'
@@ -16,8 +17,8 @@ import { useChat } from './useChat'
  * 디자인: Figma "03 인앱 시안 (Figure)" — 넓으면 I01(대화 기록 + 채팅), 767px 이하는 M01~M03(채팅 하나).
  */
 export default function InApp() {
-  const { chats, activeId, setActiveId, turns, busy, resumed, context, send, retry } = useChat()
-  const [engine, setEngine] = useState<string | null>(null)
+  const { connection, chats, activeId, setActiveId, turns, busy, resumed, context, send, retry } = useChat()
+  const { engine } = connection
   const [sites, setSites] = useState<Site[] | null>(null)
   const [sitesError, setSitesError] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -28,15 +29,12 @@ export default function InApp() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    api.health().then(
-      (h) => setEngine(h.engine),
-      () => setEngine(null),
-    )
+    if (connection.offline) return
     api.sites().then(
-      (r) => setSites(r.sites),
-      (e: Error) => setSitesError(e.message),
+      (r) => { setSites(r.sites); setSitesError(null) },
+      () => setSitesError('지점 목록을 불러오지 못했습니다. 서버 연결을 확인해 주세요.'),
     )
-  }, [])
+  }, [connection.offline])
 
   // 상단 문서 아이콘: 이 대화에서 근거를 볼 수 있는 가장 최근 답
   const latest = useMemo(() => {
@@ -117,12 +115,13 @@ export default function InApp() {
           onSites={() => setDialog('sites')}
           onExamples={() => setDialog('examples')}
         />
+        <ConnectionNotice connection={connection} />
         <Thread
           turns={turns}
           busy={busy}
           resumed={resumed}
           onRetry={retry}
-          onChart={(response) => setSheet({ response, tab: 'chart' })}
+          onPanel={(response, tab) => setSheet({ response, tab })}
         />
         <div className="inapp-dock">
           {turns.length === 0 && <ExampleChips onPick={fill} />}

@@ -1,7 +1,7 @@
 name: algae-agent
 services:
   app:
-    image: algae-agent-app:1.0.0
+    image: algae-agent-app:1.1.0
     build:
       context: .
     init: true
@@ -20,6 +20,15 @@ services:
       LLM_MODEL: exaone3.5:7.8b
       EMBED_MODEL: bge-m3
       WORKERS: "4"
+      ACCELERATOR: ${ACCELERATOR:-cpu}
+      NVIDIA_DEVICE_ID: ${NVIDIA_DEVICE_ID:-0}
+      ALGENT_GPU_NAME: ${ALGENT_GPU_NAME:-}
+      ALGENT_NUM_CTX: ${ALGENT_NUM_CTX:-32768}
+      ALGENT_CPU_THREADS: ${ALGENT_CPU_THREADS:-auto}
+      ALGENT_QUERY_TIMEOUT_SECONDS: ${ALGENT_QUERY_TIMEOUT_SECONDS:-420}
+      ALGENT_LLM_CALL_TIMEOUT_SECONDS: ${ALGENT_LLM_CALL_TIMEOUT_SECONDS:-180}
+      ALGENT_WARMUP: ${ALGENT_WARMUP:-auto}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
       IDLE_SHUTDOWN_MINUTES: ${IDLE_SHUTDOWN_MINUTES:-30}
     volumes:
       - ./resources:/opt/resources
@@ -44,6 +53,7 @@ services:
     restart: unless-stopped
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
+      NVIDIA_VISIBLE_DEVICES: void
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
       OLLAMA_NUM_PARALLEL: "1"
       SSL_CERT_DIR: /etc/ssl/certs:/run/algae-ca/generated:/run/algae-ca/custom

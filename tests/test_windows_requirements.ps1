@@ -23,6 +23,7 @@ function Run-Test([string]$Name, [scriptblock]$Body) {
     try {
         & {
             . $Library
+            $Root = Split-Path -Parent $PSScriptRoot
             function Invoke-RequirementsNative { throw 'Unmocked native command is forbidden.' }
             function Get-CimInstance { throw 'Unmocked Windows hardware query is forbidden.' }
             function Show-RequirementsFailureDialog { $script:DialogCount++ }
@@ -37,6 +38,125 @@ function Run-Test([string]$Name, [scriptblock]$Body) {
 }
 
 try {
+    Run-Test 'Engine setting failures identify the offending value before installation' {
+        . (Join-Path (Split-Path -Parent $Library) 'windows-preflight.ps1')
+        function Read-Setting([string]$Key, [string]$Default) {
+            if ($Key -ceq $script:InvalidKey) { return 'invalid' }
+            return $Default
+        }
+        foreach ($script:InvalidKey in @('ALGENT_NUM_CTX', 'ALGENT_QUERY_TIMEOUT_SECONDS', 'ALGENT_LLM_CALL_TIMEOUT_SECONDS', 'ALGENT_CPU_THREADS', 'ALGENT_WARMUP')) {
+            $errorText = ''
+            try { Confirm-EngineSettings } catch { $errorText = $_.Exception.Message }
+            Assert-True ($errorText -match $script:InvalidKey) 'Invalid engine setting reached installation.'
+        }
+    }
+    Run-Test 'Eight GiB CPU and unknown Docker RAM stop before any pull' {
+        . (Join-Path (Split-Path -Parent $Library) 'windows-preflight.ps1')
+        $script:CpuRamMin = 12
+        $script:SkipPreflight = '0'
+        function Read-Setting([string]$Key, [string]$Default) { return $Default }
+        foreach ($bytes in @((8GB), $null)) {
+            $script:RequirementsReport = [pscustomobject]@{ Docker = [pscustomobject]@{ MemoryBytes = $bytes } }
+            $errorText = ''
+            try { Test-DeploymentCapacity cpu } catch { $errorText = $_.Exception.Message }
+            Assert-True ($errorText -match 'DEPLOY_SKIP_PREFLIGHT') 'Low or unknown RAM bypassed the preflight stop.'
+        }
+    }
+    Run-Test 'GPU probe failure in auto mode rechecks CPU capacity' {
+        . (Join-Path (Split-Path -Parent $Library) 'windows-preflight.ps1')
+        $script:RequirementsReport = [pscustomobject]@{
+            Host = [pscustomobject]@{ Gpu = [pscustomobject]@{ Selected = [pscustomobject]@{ Name = 'test GPU'; FreeGiB = 16 } } }
+        }
+        function Read-Setting([string]$Key, [string]$Default) { return $Default }
+        function Say([string]$Message) {}
+        function Invoke-RequirementsNative { return [pscustomobject]@{ ExitCode = 1; Output = 'device access failed' } }
+        $script:CheckedModes = @()
+        function Test-DeploymentCapacity([string]$Mode) { $script:CheckedModes += $Mode }
+        Assert-Equal (Initialize-Hardware auto) 'cpu' 'Auto mode did not recover.'
+        Assert-Equal ($script:CheckedModes -join ',') 'nvidia,cpu' 'CPU resources were not checked before fallback.'
+        $errorText = ''
+        try { Initialize-Hardware nvidia | Out-Null } catch { $errorText = $_.Exception.Message }
+        Assert-True ($errorText -match 'NVIDIA') 'Explicit GPU request silently downgraded.'
+    }
+    Run-Test 'GPU model failure downgrades once and unrelated errors propagate' {
+        . (Join-Path (Split-Path -Parent $Library) 'windows-preflight.ps1')
+        function Say([string]$Message) {}
+        $env:ACCELERATOR = 'nvidia'
+        $script:FallbackCount = 0
+        function Switch-ToCpu { $script:FallbackCount++ }
+        function Invoke-Compose {
+            $failure = New-Object InvalidOperationException('test')
+            $failure.Data['NativeExitCode'] = $script:ProbeCode
+            throw $failure
+        }
+        $script:ProbeCode = 42
+        Confirm-DeploymentAccelerator auto
+        Assert-Equal $script:FallbackCount 1 'No automatic fallback after model GPU failure.'
+        $script:ProbeCode = 1
+        $errorText = ''
+        try { Confirm-DeploymentAccelerator auto } catch { $errorText = $_.Exception.Message }
+        Assert-Equal $errorText 'test' 'Original non-GPU failure was lost.'
+        Assert-Equal $script:FallbackCount 1 'Non-GPU failure must not trigger a retry.'
+    }
+    Run-Test 'CPU archive integrity, one-time loading and cached selection' {
+        . (Join-Path (Split-Path -Parent $Library) 'windows-preflight.ps1')
+        $Root = $script:CaseRoot
+        $cfg = Join-Path $Root 'config'
+        [void](New-Item -ItemType Directory $cfg)
+        $name = 'ALGENT-ollama-cpu-linux-amd64.tar.gz'
+        $tag = 'algent/ollama-cpu:0.40.7-amd64'
+        $file = Join-Path $Root $name
+        [IO.File]::WriteAllText($file, 'valid test archive')
+        $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+        $id = 'b' * 64
+        [IO.File]::WriteAllText((Join-Path $cfg 'cpu-image.sha256'), "$hash  $name`n$id  $tag`n")
+        $script:LocalId = ''
+        $script:Imports = 0
+        function Read-Setting([string]$Key, [string]$Default) { return $Default }
+        function Say([string]$Message) {}
+        function Invoke-Docker { $script:Imports++; $script:LocalId = 'sha256:' + $id }
+        function Invoke-RequirementsNative([string]$Executable, [string[]]$Arguments) {
+            if ($Arguments[0] -eq 'info') { return [pscustomobject]@{ ExitCode = 0; Output = 'linux/x86_64' } }
+            if ($script:LocalId) { return [pscustomobject]@{ ExitCode = 0; Output = $script:LocalId } }
+            return [pscustomobject]@{ ExitCode = 1; Output = 'missing' }
+        }
+        Set-OllamaImage cpu
+        Assert-Equal $env:OLLAMA_IMAGE $tag 'Included archive was not selected.'
+        [IO.File]::AppendAllText($file, 'damaged')
+        $errorText = ''
+        try { Import-LocalCpuArchive } catch { $errorText = $_.Exception.Message }
+        Assert-True ($errorText -match 'SHA-256' -and $script:Imports -eq 0) 'Damaged archive was imported.'
+        [IO.File]::WriteAllText($file, 'valid test archive')
+        Import-LocalCpuArchive
+        Set-OllamaImage cpu
+        Import-LocalCpuArchive
+        Assert-Equal $script:Imports 1 'Cached archive was loaded more than once.'
+    }
+    Run-Test 'Cold start preflight probes model volume and honors low disk' {
+        . (Join-Path (Split-Path -Parent $Library) 'windows-preflight.ps1')
+        $script:RequirementsReport = [pscustomobject]@{ Docker = [pscustomobject]@{ MemoryBytes = 32GB } }
+        $script:CpuRamMin = 12; $script:DiskMin = 12; $script:SkipPreflight = '0'
+        $script:MountChecked = $false
+        function Select-LocalCpuArchive {}
+        function Read-Setting([string]$Key, [string]$Default) { return $Default }
+        function Say([string]$Message) {}
+        function Invoke-RequirementsNative([string]$Executable, [string[]]$Arguments, [string]$InputText) {
+            switch ($Arguments[0]) {
+                compose { return [pscustomobject]@{ ExitCode = 0; Output = '{"services":{"app":{},"ollama":{}}}' } }
+                image { return [pscustomobject]@{ ExitCode = 1; Output = '' } }
+                volume { return [pscustomobject]@{ ExitCode = 0; Output = "unrelated`nalgae-agent_ollama-models" } }
+                run {
+                    $script:MountChecked = ($Arguments -contains 'algae-agent_ollama-models:/models:ro' -and $InputText -match 'MemAvailable:')
+                    return [pscustomobject]@{ ExitCode = 22; Output = 'DISK=3.00GiB' }
+                }
+                default { throw "Unexpected command: $Arguments" }
+            }
+        }
+        $errorText = ''
+        try { Test-DeploymentCapacity cpu } catch { $errorText = $_.Exception.Message }
+        Assert-True $script:MountChecked "Existing Docker model volume was not inspected: $errorText"
+        Assert-True ($errorText -match '디스크') "Incorrect disk error: $errorText"
+    }
     Run-Test 'Korean helper has UTF8 BOM and valid PowerShell syntax' {
         $bytes = [IO.File]::ReadAllBytes($Library)
         Assert-Equal ($bytes[0..2] -join ',') '239,187,191' 'Windows PowerShell 5.1 requires BOM for Korean script text.'

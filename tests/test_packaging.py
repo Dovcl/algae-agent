@@ -13,6 +13,19 @@ SPEC.loader.exec_module(package)
 
 
 class PackagingTests(unittest.TestCase):
+    def test_portable_only_accepts_the_reviewed_cpu_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "dist").mkdir()
+            (root / "config").mkdir()
+            archive = root / "dist" / package.CPU_ARCHIVE
+            archive.write_bytes(b"example cpu image")
+            (root / "config/cpu-image.sha256").write_text(f"{package.sha256(archive)}  {archive.name}\n")
+            self.assertEqual(package.verified_cpu_archive(root), archive)
+            archive.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "differs"):
+                package.verified_cpu_archive(root)
+
     def test_allowlist_excludes_env_resources_and_unlisted_vendor_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

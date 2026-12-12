@@ -33,6 +33,7 @@ COPY vendor/ui/backend/app /opt/ui/backend/app
 COPY vendor/agent /opt/agent
 COPY --from=frontend /build/dist /opt/ui/frontend/dist
 COPY runtime /opt/deploy
+COPY docs/사용자_매뉴얼.md /opt/docs/사용자_매뉴얼.md
 COPY config /opt/deploy-config
 RUN mkdir -p /opt/resources /var/log/algae-agent
 ENV PYTHONPATH=/opt/ui/backend:/opt/deploy \

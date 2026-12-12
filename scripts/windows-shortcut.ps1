@@ -27,7 +27,7 @@ function Sync-DesktopShortcut([string]$Root, [string]$Setting = '1') {
     try {
         $desktop = Get-AlgaeDesktopDirectory
         if ([string]::IsNullOrWhiteSpace($desktop) -or -not (Test-Path -LiteralPath $desktop -PathType Container)) {
-            Write-Host "`n[ALGENT] Desktop folder was not found; skipped the desktop shortcut." -ForegroundColor Yellow
+            Write-Host "`n[ALGENT] 바탕화면 폴더를 찾지 못했습니다. 배포 폴더의 시작 파일을 사용하세요." -ForegroundColor Yellow
             return 'no-desktop'
         }
         $link = Join-Path $desktop $script:AlgaeShortcutFileName
@@ -52,10 +52,10 @@ function Sync-DesktopShortcut([string]$Root, [string]$Setting = '1') {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $marker) -Force)
         [IO.File]::WriteAllText($marker, $link)
         if ($existing) { return 'updated' }
-        Write-Host "`n[ALGENT] Desktop shortcut created: $link" -ForegroundColor Cyan
+        Write-Host "`n[ALGENT] 바탕화면 바로가기 생성: $link" -ForegroundColor Cyan
         return 'created'
     } catch {
-        Write-Host "`n[ALGENT] Desktop shortcut was not created: $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host "`n[ALGENT] 바탕화면 바로가기를 만들지 못했습니다: $($_.Exception.Message)" -ForegroundColor Yellow
         return 'failed'
     }
 }

@@ -46,8 +46,8 @@ function chartSummary(c: Chart) {
 
 type Box = { x0: number; x1: number; y0: number; y1: number }
 
-/** 날짜·값을 그림 좌표로 바꾼다. 예측이 있으면 오른쪽에 수치 글자 자리를 남긴다. */
-function scales(c: Chart, box: Box) {
+/** 날짜·값을 그림 좌표로 바꾼다. 예측이 있으면 오른쪽에 수치 글자 자리(기간의 reserve배)를 남긴다. */
+function scales(c: Chart, box: Box, reserve = 0.4) {
   const dates = [...c.observed.map((p) => p.date), ...c.forecasts.map((p) => p.date)].map(day)
   const values = [...c.observed.map((p) => p.value), ...c.forecasts.map((p) => p.value)].filter(
     (v): v is number => v !== null,
@@ -55,7 +55,7 @@ function scales(c: Chart, box: Box) {
   const t0 = Math.min(...dates)
   const t1 = Math.max(...dates)
   const span = Math.max(t1 - t0, 86_400_000)
-  const right = c.forecasts.length ? span * 0.4 : 0
+  const right = c.forecasts.length ? span * reserve : 0
   const lo = values.length ? Math.min(2, Math.floor(lg(Math.min(...values)))) : 2
   const hi = values.length ? Math.max(5, Math.ceil(lg(Math.max(...values)))) : 5
   const x = (date: string) => box.x0 + ((day(date) - t0) / (span + right)) * (box.x1 - box.x0)
@@ -138,13 +138,31 @@ export function ChartCard({ chart, open, onOpen }: { chart: Chart; open: boolean
   )
 }
 
-const W = 400
-const H = 250
+/**
+ * 그림 좌표계. 패널은 400×250을 화면 폭에 맞춰 늘이거나 줄인다.
+ * width(px)를 주면 그 폭을 그대로 좌표로 써서 글자가 CSS 크기대로 보인다 (인앱 말풍선). 높이 비율은 패널과 같다.
+ * 이때 좁은 폭에서도 예측 수치 글자(시나리오 약 75px, 예측 약 45px)가 들어오게 오른쪽 자리를 잡고,
+ * 관측일 글자는 서로 겹치지 않을 만큼(약 50px 간격)만 쓴다.
+ */
+function frame(kind: Chart['kind'], width?: number) {
+  if (!width) return { W: 400, H: 250, reserve: 0.4, most: 5, pad: 16 }
+  const W = Math.round(Math.min(Math.max(width, 200), 400))
+  const plot = W - 52
+  const label = kind === 'scenario' ? 75 : kind === 'forecast' ? 45 : 0
+  return {
+    W,
+    H: Math.round(W * 0.625),
+    reserve: Math.max(0.4, label / (plot - label)),
+    most: Math.max(2, Math.floor((plot - label) / 50) + 1),
+    pad: 4,
+  }
+}
 
 /** 패널의 큰 그래프 (Figma TimeseriesChart) */
-export function ChartView({ chart }: { chart: Chart }) {
+export function ChartView({ chart, width }: { chart: Chart; width?: number }) {
+  const { W, H, reserve, most, pad } = frame(chart.kind, width)
   const box = { x0: 44, x1: W - 8, y0: 8, y1: H - 28 }
-  const { x, y, yk, lo, hi } = scales(chart, box)
+  const { x, y, yk, lo, hi } = scales(chart, box, reserve)
   const forecastKind = chart.kind !== 'observation'
   const from = lastObserved(chart)
   const base = chart.forecasts.find((f) => f.role === 'base')
@@ -164,11 +182,11 @@ export function ChartView({ chart }: { chart: Chart }) {
     return [{ i, top: yk(b), bottom: yk(a), label: band ? `${band.label} ${kor(band.from)} 이상` : null }]
   })
 
-  // 가로축 글자: 관측일은 많으면 4~5개만, 예측일은 따로 표시한다.
+  // 가로축 글자: 관측일은 많으면 most개 안팎만, 예측일은 따로 표시한다.
   const obsDates = chart.observed.map((p) => p.date)
-  const step = obsDates.length <= 5 ? 1 : Math.ceil((obsDates.length - 1) / 4)
+  const step = obsDates.length <= most ? 1 : Math.ceil((obsDates.length - 1) / (most - 1))
   const ticks = obsDates.filter((_, i) => i % step === 0 || (!forecastKind && i === obsDates.length - 1))
-  const clampX = (v: number) => Math.min(Math.max(v, box.x0 + 16), box.x1 - 16)
+  const clampX = (v: number) => Math.min(Math.max(v, box.x0 + pad), box.x1 - pad)
 
   const refs = chart.forecasts.map((f) => f.ref).filter(Boolean).join('·')
   const firstRef = chart.observed[0]?.ref

@@ -2,6 +2,7 @@
 import time
 from copy import deepcopy
 import config
+import query_runtime as runtime
 import data_services as data
 from query_router import validate_plan
 from request_types import VARIABLES
@@ -101,12 +102,18 @@ class Executor:
         return {'nodes':public,'task_status':task_status,'packet':packet}
 
     def call(self,op,r,deps,results,reference):
+        # Keep the results already acquired when time expires. Packet assembly
+        # and publication remain available without another model/data call.
+        if op != 'packet_assemble':
+            runtime.remaining(self.deadline_seconds)
+        if op in runtime.TOOL_STAGES:
+            runtime.stage(runtime.TOOL_STAGES[op])
         if op=='scenario_query':
             from scenario_batch import run
-            return run(r,self.deadline_seconds)
+            return run(r,runtime.remaining(self.deadline_seconds))
         if op=='forecast_query':
             from forecast_batch import run_query
-            return run_query(r,self.deadline_seconds)
+            return run_query(r,runtime.remaining(self.deadline_seconds))
         if op=='observation_query':
             from observation_service import run_query
             return run_query(r)

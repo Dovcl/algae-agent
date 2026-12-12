@@ -18,7 +18,7 @@ class WindowsLauncher
         string name = Path.GetFileNameWithoutExtension(Environment.GetCommandLineArgs()[0]);
         string action = name.Equals("STOP", StringComparison.OrdinalIgnoreCase) ? "stop" : "start";
         if (!File.Exists(script)) {
-            Console.Error.WriteLine("Extract the entire release ZIP before starting this application.");
+            Console.Error.WriteLine("배포 ZIP 전체를 먼저 압축 해제한 뒤 다시 실행하세요.");
             Console.ReadLine();
             return 1;
         }
@@ -30,9 +30,9 @@ class WindowsLauncher
                 process.WaitForExit();
                 int code = process.ExitCode;
                 if (code == 3010) {
-                    Console.WriteLine("Restart Windows, then run ALGENT.exe again. Press Enter to close.");
+                    Console.WriteLine("Windows를 다시 시작하고 ALGENT.exe를 실행하세요. Enter를 누르면 닫힙니다.");
                     Console.ReadLine();
-                } else if (code != 0) { Console.Error.WriteLine("Launch failed. Press Enter to close."); Console.ReadLine(); }
+                } else if (code != 0) { Console.Error.WriteLine("실행에 실패했습니다. 위의 원인과 조치 방법을 확인하세요. Enter를 누르면 닫힙니다."); Console.ReadLine(); }
                 return code;
             }
         } catch (Exception error) {

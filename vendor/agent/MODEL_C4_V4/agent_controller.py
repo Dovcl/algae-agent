@@ -11,6 +11,7 @@ import json
 import time
 import jsonschema
 import config
+import query_runtime as runtime
 from execution import Executor, packet_from
 from query_router import validate_plan
 
@@ -54,8 +55,18 @@ SYSTEM = """당신은 녹조관리 Agent의 도구 실행 제어자다. 질문�
 - 규정 검토가 끝났고 답변에 필요한 근거가 확보됐다면 즉시 finish한다. 공식 측정 이력 부족, 과거 적용 문서 없음 등 도구가 명시한 자료 한계 자체는 전체 문서 읽기나 같은 내용 재검색의 이유가 아니다.
 - finish는 최종 답변 작성 요청이다. 여기서 답변 수치나 본문을 직접 만들지 않는다.
 JSON 예: {"tool":"forecast","arguments":{},"purpose":"요청한 기준일의 예측값 확보"}"""
-FALLBACK_NOTICE = 'EXAONE의 도구 선택을 완료하지 못해, 남은 작업을 기존 검증 절차로 실행했습니다. 상세 제어 기록은 /debug에서 확인할 수 있습니다.'
+FALLBACK_NOTICE = 'EXAONE의 도구 선택을 완료하지 못해, 남은 작업을 기존 검증 절차로 실행했습니다.'
+if not runtime.web_interface():
+    FALLBACK_NOTICE += ' 상세 제어 기록은 /debug에서 확인할 수 있습니다.'
+RESERVE_NOTICE = '답변 작성과 검증 시간을 확보하기 위해 남은 필수 도구를 기본 실행 순서로 처리했습니다.'
+
+
+def fallback_notice(audit):
+    return RESERVE_NOTICE if audit.get('termination') == 'answer_time_reserved' else FALLBACK_NOTICE
+
+
 INTERNAL_RESULTS = {'prepared','changed','site','obs_check','forecast_check','query','history_requirement','history'}
+
 
 
 def public_value(value):
@@ -180,6 +191,8 @@ class AgentExecutor:
             from retrieval_service import search
             old=(results.get('documents') or {}).get('artifact') or {}
             vals=((results.get('query') or {}).get('artifact') or {}).get('values',[])
+            runtime.stage(runtime.TOOL_STAGES['document_search'])
+            runtime.remaining(self.deadline)
             found=search(request,vals,self.backend.index,search_terms=terms)
             docs=deepcopy(old.get('documents',[]));keys={(d['doc'],d.get('page'),d.get('part'),d['text']) for d in docs}
             for d in found['documents']:
@@ -198,10 +211,34 @@ class AgentExecutor:
                 reads.difference_update({page for page in reads if page[0] in changed_ids})
             return {'added_documents':added,'evidence_changed':evidence_changed,'new_search_status':found['status'],'documents':compact(public_value(docs))}
 
+        budget = runtime.controller_budget()
+        cutoff, reserved = budget if budget else (None, None)
+        longest_decision = 0.
+        if budget:
+            audit['reserved_answer_seconds'] = reserved
+
+        def hand_off(reason):
+            pending = remaining()
+            audit['handoff'] = {'reason': reason, 'required_remaining': pending,
+                                'estimated_next_decision_seconds': round(longest_decision, 2)}
+            if pending:
+                runtime.stage('답변 작성 시간을 확보하고 남은 필수 자료를 조회하고 있습니다')
+            else:
+                audit.update(status='completed', termination=reason)
+                runtime.stage('필수 자료 확인을 마치고 답변 작성을 준비하고 있습니다')
+
         failure='STEP_LIMIT'
         for step in range(self.max_steps):
             if time.monotonic()-started>self.deadline:failure='DEADLINE';break
             offered=available()
+            if cutoff is not None:
+                if longest_decision >= cutoff - time.monotonic():
+                    failure = 'answer_time_reserved'
+                    hand_off(failure)
+                    break
+                if set(offered) == {'finish'}:
+                    hand_off('required_tools_complete')
+                    break
             budget_finish=step==self.max_steps-1 and not remaining()
             if budget_finish:offered={'finish':offered['finish']}
             # Request fields contain user inputs only. Prior evaluation truth is
@@ -249,7 +286,15 @@ class AgentExecutor:
                     variant['properties']['arguments']=args_schema
                     variants.append(variant)
                 decision_schema={'oneOf':variants}
-                choice,meta=self.controller(SYSTEM,serialized,decision_schema,config.AGENT_MAX_DECISION_TOKENS)
+                runtime.stage('다음 작업을 선택하고 있습니다')
+                selection_started = time.monotonic()
+                try:
+                    with runtime.decision_window(cutoff):
+                        choice,meta=self.controller(SYSTEM,serialized,decision_schema,config.AGENT_MAX_DECISION_TOKENS)
+                finally:
+                    duration = time.monotonic() - selection_started
+                    longest_decision = max(longest_decision, duration)
+                    entry['selection_seconds'] = round(duration, 2)
                 entry.update(decision=deepcopy(choice),metadata=meta)
                 jsonschema.validate(choice,decision_schema)
                 tool=choice['tool'];args=choice['arguments']
@@ -285,9 +330,16 @@ class AgentExecutor:
                     for nid in groups[tool]:execute_node(nid,tool)
                     feedback={'tool':tool,'results':{n:compact(exposed(n)) for n in groups[tool] if n not in ('prepared','changed')}}
                 entry['result']=deepcopy(feedback)
+            except runtime.AnswerTimeReserved:
+                failure = 'answer_time_reserved'
+                entry['result'] = {'status': 'interrupted', 'code': failure}
+                hand_off(failure)
+                break
             except Exception as exc:
                 feedback={'status':'rejected','code':type(exc).__name__,'message':str(exc)[:350]}
                 entry['result']=feedback
+                if isinstance(exc, OSError):
+                    failure=getattr(exc, 'kind', 'MODEL_UNAVAILABLE');break
                 if sum(x.get('result',{}).get('status')=='rejected' for x in trace)>=3:
                     failure='CONTROLLER_ERRORS';break
         if audit['status']!='completed':

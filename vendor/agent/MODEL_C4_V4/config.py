@@ -134,3 +134,22 @@ LLM_MODEL = _deploy_os.environ.get("LLM_MODEL", "exaone3.5:7.8b")
 if _deploy_os.environ.get("EMBED_MODEL", "bge-m3") not in {"bge-m3", "bge-m3:latest"}:
     raise ValueError("This verified index requires bge-m3; rebuild the index before changing embeddings.")
 EMBED_MODEL = _deploy_os.environ.get("EMBED_MODEL", "bge-m3")
+
+# Keep the original context by default. The 16K comparison profile is opt-in.
+def _deploy_int(name, default, low, high):
+    value = int(_deploy_os.environ.get(name, default))
+    if not low <= value <= high:
+        raise ValueError(f"{name} must be in {low}..{high}")
+    return value
+
+_deploy_ctx = _deploy_int("ALGENT_NUM_CTX", 32768, 16384, 32768)
+if _deploy_ctx not in (16384, 32768):
+    raise ValueError("ALGENT_NUM_CTX must be 16384 or 32768")
+LLM_OPTIONS = dict(LLM_OPTIONS, num_ctx=_deploy_ctx)
+_deploy_threads = _deploy_os.environ.get("ALGENT_CPU_THREADS", "auto")
+if _deploy_os.environ.get("ACCELERATOR", "cpu") == "cpu" and _deploy_threads != "auto":
+    if not _deploy_threads.isdecimal() or not 1 <= int(_deploy_threads) <= 1024:
+        raise ValueError("ALGENT_CPU_THREADS에는 auto 또는 1~1024의 정수를 입력하세요.")
+    LLM_OPTIONS["num_thread"] = int(_deploy_threads)
+LLM_CALL_TIMEOUT_SECONDS = _deploy_int("ALGENT_LLM_CALL_TIMEOUT_SECONDS", 180, 1, 7200)
+QUERY_TIMEOUT_SECONDS = _deploy_int("ALGENT_QUERY_TIMEOUT_SECONDS", 420, 1, 7200)

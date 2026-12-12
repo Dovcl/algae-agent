@@ -35,6 +35,11 @@ def reply_of(bot, response):
     request = data.get("request") or {}
     record = data.get("record") or {}
     presentation = data.get("presentation") or {}
+    generation = record.get("answer_generation") or {}
+    evidence = generation.get("context") or {}
+    has_evidence = bool(record.get("evidence") or data.get("reference_request_id"))
+    if generation.get("status") in ("partial_response", "unverified", "evidence_only"):
+        has_evidence = bool(evidence.get("facts") or evidence.get("documents"))
     return {
         "intent": response.intent,
         "text": response.text,
@@ -43,6 +48,9 @@ def reply_of(bot, response):
         "validation": presentation.get("validation") or {},
         "record_status": record.get("status"),
         "task_status": record.get("task_status"),
+        "generation_status": generation.get("status"),
+        "generation_reason": generation.get("reason"),
+        "evidence_available": has_evidence,
         "final_validation_passed": (record.get("final_validation") or {}).get("passed") if record else None,
         "engine_request_id": request.get("request_id"),
         "clarification_questions": list(request.get("clarification_questions") or []),
@@ -204,6 +212,7 @@ def sites_of():
 
 def main():
     model_dir = os.path.abspath(sys.argv[1])
+    os.environ["ALGENT_INTERFACE"] = "web"
     os.chdir(model_dir)
     sys.path.insert(0, model_dir)
     import warnings
@@ -247,12 +256,21 @@ def main():
                 def progress(msg, _rid=rid):
                     send({"id": _rid, "type": "progress", "message": str(msg)})
 
-                data = reply_of(bot, bot.ask(req["message"], progress=progress))
+                if "deadline" in req:
+                    response = bot.ask(req["message"], progress=progress, deadline=req["deadline"])
+                else:
+                    response = bot.ask(req["message"], progress=progress)
+                data = reply_of(bot, response)
             else:
                 raise ValueError(f"알 수 없는 작업: {op}")
             send({"id": rid, "type": "result", "ok": True, "data": data})
+        except TimeoutError as exc:
+            send({"id": rid, "type": "result", "ok": False, "kind": "llm_timeout", "error": str(exc)})
         except urllib.error.URLError as exc:
             send({"id": rid, "type": "result", "ok": False, "kind": "llm_unavailable", "error": str(exc)})
+        except OSError as exc:
+            kind = getattr(exc, "kind", "engine_error")
+            send({"id": rid, "type": "result", "ok": False, "kind": kind, "error": str(exc)})
         except Exception as exc:  # noqa: BLE001 - 작업자는 죽지 않고 오류를 돌려준다.
             traceback.print_exc()
             send({"id": rid, "type": "result", "ok": False, "kind": "engine_error", "error": str(exc)})

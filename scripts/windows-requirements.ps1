@@ -1,12 +1,16 @@
 ﻿# Windows PowerShell 5.1 compatible. Measurements and diagnostics are read-only.
-function Invoke-RequirementsNative([string]$Executable, [string[]]$Arguments) {
+function Invoke-RequirementsNative([string]$Executable, [string[]]$Arguments, [string]$InputText) {
     $previousPreference = $ErrorActionPreference
     $previousExit = $global:LASTEXITCODE
     $ErrorActionPreference = 'Continue'
     $PSNativeCommandUseErrorActionPreference = $false
     try {
         $global:LASTEXITCODE = $null
-        $output = @(& $Executable @Arguments 2>&1 | ForEach-Object { $_.ToString() })
+        if ($PSBoundParameters.ContainsKey('InputText')) {
+            $output = @($InputText | & $Executable @Arguments 2>&1 | ForEach-Object { $_.ToString() })
+        } else {
+            $output = @(& $Executable @Arguments 2>&1 | ForEach-Object { $_.ToString() })
+        }
         $code = $global:LASTEXITCODE
         if ($null -eq $code) { $code = -1 }
         return [pscustomobject]@{ ExitCode = [int]$code; Output = ($output -join "`n").Trim() }
@@ -86,7 +90,7 @@ function Get-WindowsHostResources([string]$Root, [string]$Accelerator, [string]$
         $driveInfo = New-Object IO.DriveInfo($drive)
         if ($driveInfo.IsReady) { $hostInfo.DeploymentDriveFreeGiB = Convert-RequirementNumber $driveInfo.AvailableFreeSpace 1GB }
     } catch {}
-    if ($Accelerator -eq 'nvidia') { $hostInfo.Gpu = Get-WindowsGpuResources -SelectedGpuId $SelectedGpuId }
+    if ($Accelerator -in @('auto', 'nvidia')) { $hostInfo.Gpu = Get-WindowsGpuResources -SelectedGpuId $SelectedGpuId }
     return $hostInfo
 }
 
@@ -102,7 +106,7 @@ function Show-WindowsRequirements([string]$Root, [string]$Accelerator, [string]$
     $report = [pscustomobject]@{
         SchemaVersion = 1; StartedAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); Accelerator = $Accelerator
         Host = Get-WindowsHostResources -Root $Root -Accelerator $Accelerator -SelectedGpuId $SelectedGpuId
-        Docker = [pscustomobject]@{ Available = $false; MemoryGiB = $null; LogicalProcessors = $null; OSType = $null; DiskFreeGiB = $null }
+        Docker = [pscustomobject]@{ Available = $false; MemoryGiB = $null; MemoryBytes = $null; LogicalProcessors = $null; OSType = $null; DiskFreeGiB = $null }
         Warnings = @(); CurrentBuildLogPath = $null; Failure = $null
         ReportPath = Join-Path $Root ('.runtime/requirements-report-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.json')
     }
@@ -118,11 +122,11 @@ function Show-WindowsRequirements([string]$Root, [string]$Accelerator, [string]$
     Write-Host ('배포 폴더 드라이브 {0} 여유: {1} (SSD 여부는 별도 확인)' -f $report.Host.DeploymentDrive, (Format-RequirementValue $report.Host.DeploymentDriveFreeGiB 'GiB'))
     Write-Host 'Docker 데이터 디스크/WSL 가상 디스크 여유: 확인 불가. 배포 폴더 드라이브의 여유와 다를 수 있습니다.'
     # Leave a margin for OS-reserved memory on nominal 32GB machines.
-    if ($null -ne $report.Host.TotalMemoryGiB -and $report.Host.TotalMemoryGiB -lt 30) { $report.Warnings += 'PC 메모리가 32GB 권장 구성보다 적습니다. 설치와 실행은 계속하며 실제 부족 여부는 오류 발생 시 확인합니다.' }
+    if ($null -ne $report.Host.TotalMemoryGiB -and $report.Host.TotalMemoryGiB -lt 30) { $report.Warnings += 'PC 메모리가 32GB 권장 구성보다 적습니다. Docker 실할당을 확인한 뒤 설치 가능 여부를 판단합니다.' }
     if ($null -ne $report.Host.AvailableMemoryGiB -and $report.Host.AvailableMemoryGiB -lt 4) { $report.Warnings += '현재 여유 메모리가 4GiB 미만입니다. 다른 프로그램을 종료하면 도움이 될 수 있습니다.' }
     if ($null -ne $report.Host.PhysicalCores -and $report.Host.PhysicalCores -lt 6) { $report.Warnings += 'CPU 물리 코어 수가 권장 구성보다 적어 첫 설치와 CPU 추론이 느릴 수 있습니다.' }
     if ($null -ne $report.Host.DeploymentDriveFreeGiB -and $report.Host.DeploymentDriveFreeGiB -lt 50) { $report.Warnings += '배포 폴더 드라이브 여유가 50GiB 미만입니다. Docker가 저장되는 드라이브의 여유도 별도로 확인해 주세요.' }
-    if ($Accelerator -eq 'nvidia') {
+    if ($Accelerator -in @('auto', 'nvidia')) {
         $gpu = $report.Host.Gpu
         foreach ($device in $gpu.Devices) {
             if ($null -ne $device.Index) {
@@ -147,6 +151,7 @@ function Add-DockerRequirements($Report, [string]$DockerExecutable) {
         if ($result.ExitCode -ne 0) { throw 'Docker information unavailable.' }
         $info = $result.Output | ConvertFrom-Json
         $Report.Docker.Available = $true
+        $Report.Docker.MemoryBytes = $info.MemTotal
         $Report.Docker.MemoryGiB = Convert-RequirementNumber $info.MemTotal 1GB
         $Report.Docker.LogicalProcessors = Convert-RequirementNumber $info.NCPU
         $Report.Docker.OSType = [string]$info.OSType
