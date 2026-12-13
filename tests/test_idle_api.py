@@ -71,9 +71,11 @@ class IdleAPITests(unittest.TestCase):
                 events.append(event)
 
             await app(scope, receive, send)
-            status = next(e["status"] for e in events if e["type"] == "http.response.start")
+            start = next(e for e in events if e["type"] == "http.response.start")
             payload = b"".join(e.get("body", b"") for e in events if e["type"] == "http.response.body")
-            return status, json.loads(payload) if payload else None
+            if dict(start["headers"]).get(b"content-type", b"").startswith(b"text/html"):
+                return start["status"], payload.decode("utf-8")
+            return start["status"], json.loads(payload) if payload else None
 
         def exercise(app, **kwargs):
             async def sequence():
@@ -88,6 +90,10 @@ class IdleAPITests(unittest.TestCase):
                 self.assertNotIn(token, json.dumps(activated))
                 self.assertEqual((await request(app, "GET", "/api/deployment/ready"))[0], 200)
                 self.assertEqual((await request(app, "GET", "/api/deployment/warmup"))[1]["status"], "disabled")
+                status, manual = await request(app, "GET", "/api/deployment/help")
+                self.assertEqual(status, 200)
+                self.assertIn("<h1>사용자 매뉴얼</h1>", manual)
+                self.assertNotIn("\n## ", manual)
                 status, session = await request(app, "POST", "/api/sessions")
                 self.assertEqual(status, 201)
                 status, job = await request(app, "POST", f"/api/sessions/{session['session_id']}/messages",

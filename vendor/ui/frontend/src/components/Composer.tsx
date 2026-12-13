@@ -44,9 +44,9 @@ export function Composer({ value, onChange, onSend, busy, placeholder, inputRef 
         aria-label="질문 입력"
       />
       {busy ? (
-        // 엔진에 강제 취소 기능이 없어서 멈춤 버튼은 상태 표시로만 쓴다.
+        // 엔진에 취소 기능이 없어 멈춤 버튼처럼 보이지 않게 진행 표시만 둔다.
         <span className="send is-busy" role="status" aria-label="답변을 만드는 중" title="엔진에는 취소 기능이 없어 끝날 때까지 기다립니다">
-          <span className="stop-square" aria-hidden />
+          <span className="send-spinner" aria-hidden />
         </span>
       ) : (
         <button type="submit" className="send" disabled={!canSend} aria-label="보내기">

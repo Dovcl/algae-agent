@@ -1,5 +1,16 @@
 # 변경 기록
 
+## 2026-12-13 — 1.1.1: 예상 시간 기준, 처리 중 표시, 도움말 페이지
+
+- `vendor/ui/backend/app/service.py`, `vendor/ui/backend/app/timing.py`: 예상 시간 기록에 미검증 초안·부분 응답을 넣고, 같은 장치·작업 조합에서 3건부터 범위를 표시한다. 근거만 보인 빠른 종료와 생성 실패는 기록하지 않는다. 이전에는 검증된 답변 10건이 필요해 사실상 표시되지 않았다.
+- `vendor/ui/frontend/src/components/Composer.tsx`, `vendor/ui/frontend/src/index.css`: 처리 중 보내기 자리의 정지(■) 모양을 회전하는 진행 표시로 바꿨다. 엔진에 취소 기능이 없으므로 누를 수 있는 버튼처럼 보이지 않게 했다.
+- `SOURCE_MANIFEST.json`: 네 파일의 해시·크기와 `ui_git_revision`을 원본 앱 커밋으로 갱신했다.
+- `runtime/help_page.py`, `runtime/serve.py`: 화면의 "설치·업데이트·삭제 안내"가 매뉴얼 Markdown 원문 대신 HTML 페이지를 보여 준다. 새 패키지 없이 매뉴얼이 쓰는 제목·목록·표·코드·인용·링크만 변환한다. 다른 저장소 문서로 가는 링크는 배포 폴더의 파일 이름으로 표시한다. `tests/test_help_page.py`를 추가하고 `tests/test_idle_api.py`에서 실제 경로의 HTML 응답을 확인한다.
+- `docs/사용자_매뉴얼.md`: 예상 시간 표시 조건을 바꾸고, 처리 중인 질문은 취소할 수 없다고 적었다.
+- `README.md`, `docs/GitHub_배포.md`: 저장소 공개 상태에 맞게 "초대받은 계정으로 로그인" 등 비공개 전제 설명을 고쳤다. 생성 결과에 online ZIP을 넣고 GitHub Release에 올릴 10개 파일을 적었다.
+- `VERSION`, `compose.yaml`(앱 이미지 태그), `README.md`, `docs/사용자_매뉴얼.md`, `ALGENT.app/Contents/Info.plist`: 버전을 1.1.1로 올렸다. `NOTICE.md`의 CPU 이미지 설명은 "1.1.0부터"로 고쳤다.
+- `dist/ALGENT-*` ZIP을 1.1.1로 다시 만들었다. 자료 ZIP과 CPU Ollama 이미지는 1.1.0과 같다.
+
 ## 2026-12-12 — 1.1.0 화면 수정: 새로고침 이어받기, 인앱 안내, 다시 시도
 
 - `vendor/ui/frontend/src/chat.ts`, `vendor/ui/frontend/src/useChat.ts`: 처리 중에 새로고침하면 저장해 둔 엔진 세션·요청 번호로 같은 작업을 다시 조회하고 그 대화를 연다. 대화를 시작한 질문의 "다시 시도"는 새 엔진 세션에서 실행한다.

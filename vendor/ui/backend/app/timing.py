@@ -1,4 +1,4 @@
-"""성공한 질문의 실행 시간만 보관해 같은 장치·작업의 소요 범위를 추정한다."""
+"""모델이 답변을 쓴 질문의 실행 시간을 보관해 같은 장치·작업의 소요 범위를 추정한다."""
 
 import json
 import math
@@ -7,6 +7,8 @@ import tempfile
 import threading
 from contextlib import suppress
 from pathlib import Path
+
+MIN_SAMPLES = 3  # 같은 장치·작업 조합에서 이만큼 쌓이면 범위를 보인다.
 
 
 class TimingHistory:
@@ -45,7 +47,7 @@ class TimingHistory:
     def bounds(self, key: str) -> tuple[int, int] | None:
         with self.lock:
             values = sorted(self.samples.get(key, []))
-        if len(values) < 10:
+        if len(values) < MIN_SAMPLES:
             return None
         end = len(values) - 1
         return math.floor(values[math.floor(end * 0.1)]), math.ceil(values[math.ceil(end * 0.9)])

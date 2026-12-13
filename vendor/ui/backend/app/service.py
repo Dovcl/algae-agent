@@ -67,6 +67,9 @@ class Job:
     finished_at: str | None = None
 
 
+TIMED_GENERATION = ("generated", "unverified", "partial_response")
+
+
 def result_status(reply: EngineReply) -> str:
     """엔진 응답을 화면이 구분할 결과 상태 하나로 정한다.
 
@@ -193,7 +196,8 @@ class Service:
                 self.responses[rid] = {"session_id": s.id, "job_id": job.id, "created_at": now(), "reply": reply}
                 job.response_id = rid
                 job.status = "completed"
-                if timing_key and reply.get("generation_status") == "generated" and result_status(reply) == "answered":
+                # 모델이 답변을 써서 화면에 나온 질문만 기록한다. 근거만 보인 빠른 종료(모델 장애 등)는 뺀다.
+                if timing_key and reply.get("generation_status") in TIMED_GENERATION:
                     self.timings.record(timing_key, time.monotonic() - started)
             job.finished_at = now()
 

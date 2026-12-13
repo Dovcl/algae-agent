@@ -40,7 +40,8 @@ python3 scripts/package_release.py
 
 - `dist/ALGENT-source.zip`: 코드·실행기·매뉴얼. 실행 자료는 제외
 - `dist/ALGENT-resources.zip`: 같은 버전의 관측·TFT·문서·검색 인덱스 자료
-- `dist/ALGENT-portable.zip`: 실행기·코드·설정 예시·매뉴얼·자료를 포함한 전체 배포본
+- `dist/ALGENT-portable.zip`: 실행기·코드·설정 예시·매뉴얼·자료와 CPU Ollama 이미지를 포함한 전체 배포본
+- `dist/ALGENT-portable-online.zip`: CPU Ollama 이미지를 뺀 전체 배포본
 - 각 ZIP의 `.sha256` 기록 파일
 
 소스만 패키징하려면 `python3 scripts/package_release.py --source-only`를 실행합니다. 소스·전체 ZIP은 최상위 `ALGENT/` 폴더를 포함하고, 자료 ZIP은 자료 폴더들이 ZIP 루트에 있습니다. 자료 ZIP을 임의로 다른 디렉터리 구조로 다시 압축하지 마세요.
@@ -49,9 +50,20 @@ python3 scripts/package_release.py
 
 전체 ZIP에는 개인 `.env`, Git 이력, 실행 로그와 기존 가상환경을 포함하지 않습니다. 압축 안의 내용과 공개할 자료를 검토한 뒤 전달하세요. 소스 ZIP만 전달한다면 다음 절차가 필수입니다.
 
+### GitHub Release에 올릴 파일
+
+Release는 push나 태그로 자동 생성되지 않습니다. 버전 태그를 올린 뒤 GitHub의 **Releases → Draft a new release**에서 그 태그를 고르고 `dist/`의 다음 10개 파일을 첨부합니다.
+
+- `ALGENT-portable.zip`, `ALGENT-portable-online.zip`, `ALGENT-ollama-cpu-linux-amd64.tar.gz`, `ALGENT-source.zip`, `ALGENT-resources.zip`
+- 위 5개 파일 각각의 `.sha256`
+
+같은 폴더에 남은 이전 버전 파일(1.0.0의 `algae-agent-*` 등)과 릴리스 노트 파일은 첨부하지 않습니다. 게시한 뒤 Release 주소에서 파일을 다시 받아 `.sha256`과 대조합니다.
+
 ## 4. GitHub 소스에서도 원클릭 자료 준비하기
 
 > 2026-12-08 결정: 배포 저장소는 비공개(`Dovcl/algae-agent`)로 운영하고 `config/assets.json`은 비워 둡니다. 비공개 Release 파일은 인증이 필요해 실행기의 토큰 없는 자동 다운로드가 동작하지 않습니다. 배포자가 새 전체 배포본을 게시하면 사용자는 해당 Release에서 `ALGENT-portable.zip`을 받을 수 있습니다. 아래 절차는 저장소를 공개로 바꾸고 자료 재배포 권한을 확인한 경우에만 적용합니다.
+>
+> 2026-12-13 갱신: 저장소는 현재 공개 상태이며 v1.1.0 Release에 `ALGENT-*` 파일을 게시했습니다. 사용자는 자료가 들어 있는 `ALGENT-portable.zip`을 받으므로 `config/assets.json`은 계속 비워 둡니다.
 
 1. 같은 버전의 `ALGENT-resources.zip`을 GitHub Release 또는 사용자가 접근할 수 있는 저장소에 올립니다.
 2. `config/assets.json`에 실제 HTTPS 다운로드 URL과 자료 ZIP의 SHA-256을 적습니다. 키 이름은 `url`, `sha256`입니다.

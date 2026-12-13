@@ -102,9 +102,10 @@ def main():
         return warmup.info
 
     def deployment_help():
-        from fastapi.responses import PlainTextResponse
+        from fastapi.responses import HTMLResponse
+        from help_page import manual_page
         manual = Path(__file__).resolve().parents[1] / "docs/사용자_매뉴얼.md"
-        return PlainTextResponse(manual.read_text(encoding="utf-8"))
+        return HTMLResponse(manual_page(manual.read_text(encoding="utf-8")))
 
     from fastapi import Request
 

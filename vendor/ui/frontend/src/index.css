@@ -742,11 +742,26 @@ ul {
 .send:disabled {
   opacity: 0.4;
 }
-.stop-square {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--text-on-brand);
+.send.is-busy {
+  cursor: progress;
+}
+.send-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-top-color: var(--text-on-brand);
+  border-radius: 50%;
+  animation: send-spin 0.9s linear infinite;
+}
+@keyframes send-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .send-spinner {
+    animation-duration: 2.4s;
+  }
 }
 
 /* ── 상세 근거 패널 ─────────────────────────────── */

@@ -1,4 +1,4 @@
-# ALGENT 1.1.0 배포 프레임워크
+# ALGENT 1.1.1 배포 프레임워크
 
 ALGENT UI와 C4 V4 에이전트를 한 폴더에서 설치·실행하는 배포본입니다. 실행기는 Docker를 준비하고, UI·Python 환경을 빌드하고, Ollama 모델을 내려받은 뒤 브라우저를 엽니다. Python, Node.js, Ollama를 호스트에 각각 설치할 필요가 없습니다.
 
@@ -12,7 +12,7 @@ ALGENT UI와 C4 V4 에이전트를 한 폴더에서 설치·실행하는 배포�
 
 GPU PC에서 초기 ZIP 용량을 줄이려면 `dist/ALGENT-portable-online.zip`을 선택할 수 있습니다. UI·엔진·자료는 같고 Ollama 이미지를 필요할 때 받습니다. 별도 배포된 `ALGENT-ollama-cpu-linux-amd64.tar.gz`를 `compose.yaml` 옆에 두면 온라인판도 같은 CPU 이미지를 사용할 수 있습니다. 운영체제 이름과 별개로 **Docker 엔진의 아키텍처**가 linux/amd64여야 합니다. 각 파일은 같은 이름의 `.sha256`으로 확인합니다.
 
-배포자가 GitHub Release에 이 버전을 게시하면 초대받은 계정으로 로그인해 해당 Release의 `ALGENT-portable.zip`을 받을 수 있습니다. GitHub가 자동 생성하는 “Source code” 압축을 사용할 경우 같은 버전의 `ALGENT-resources.zip`도 받아 배포 폴더의 `resources/` 안에 풉니다.
+배포자가 GitHub Release에 게시한 버전은 [Release 페이지](https://github.com/Dovcl/algae-agent/releases)에서 `ALGENT-portable.zip`을 받을 수 있습니다. GitHub가 자동 생성하는 “Source code” 압축을 사용할 경우 같은 버전의 `ALGENT-resources.zip`도 받아 배포 폴더의 `resources/` 안에 풉니다.
 
 ## 바로 실행
 
@@ -62,7 +62,7 @@ PyTorch 다운로드에서 `CERTIFICATE_VERIFY_FAILED`가 발생하는 환경을
 
 현재 작업 폴더와 `ALGENT-portable.zip`에는 실행용 `resources/`가 들어갑니다. GitHub 소스에는 이 폴더를 커밋하지 않습니다. 자료에는 관측 CSV, TFT 체크포인트, 파싱된 문서, 검증에 필요한 원본 PDF, 검색 인덱스가 포함됩니다.
 
-현재 저장소는 비공개이므로 `config/assets.json`을 비워 둡니다. 비공개 Release 파일은 로그인해야 받을 수 있어, 실행기의 자동 다운로드가 동작하지 않기 때문입니다. 저장소를 공개로 바꾸는 경우, GitHub 소스만 내려받는 사용자도 원클릭으로 시작하게 하려면 배포자가 자료 ZIP을 배포하고 `config/assets.json`에 **실제 다운로드 URL과 SHA-256**을 설정해야 합니다. 빈 설정을 둔 채 소스만 배포하면 자료 준비 단계에서 명확한 오류와 함께 멈춥니다. [배포 절차](docs/GitHub_배포.md)를 먼저 확인하세요.
+`config/assets.json`은 비워 둡니다. 일반 사용자는 실행 자료가 들어 있는 `ALGENT-portable.zip`을 받으므로 자동 다운로드가 필요하지 않습니다. GitHub 소스만 내려받는 사용자도 원클릭으로 시작하게 하려면 배포자가 자료 ZIP을 배포하고 `config/assets.json`에 **실제 다운로드 URL과 SHA-256**을 설정해야 합니다. 빈 설정을 둔 채 소스만 배포하면 자료 준비 단계에서 명확한 오류와 함께 멈춥니다. [배포 절차](docs/GitHub_배포.md)를 먼저 확인하세요.
 
 ## 문서
 
