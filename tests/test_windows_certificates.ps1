@@ -22,9 +22,10 @@ function Hash-Bytes([byte[]]$Bytes) {
     finally { $sha.Dispose() }
 }
 function New-TestCertificate([string]$Name, [bool]$IsCA = $true, [bool]$Expired = $false) {
-    $key = [Security.Cryptography.RSA]::Create()
+    # RSA.Create() is a CSP key on Windows PowerShell 5.1, whose KeySize is
+    # read-only there. RSACng is an in-memory key on both 5.1 and 7.
+    $key = New-Object Security.Cryptography.RSACng 2048
     try {
-        $key.KeySize = 2048
         $request = New-Object Security.Cryptography.X509Certificates.CertificateRequest(
             "CN=$Name", $key, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)
         $constraints = New-Object Security.Cryptography.X509Certificates.X509BasicConstraintsExtension($IsCA, $false, 0, $true)

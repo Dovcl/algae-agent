@@ -126,3 +126,5 @@ jobs:
             exit 1
           fi
           cat "$log"
+          arch=$(docker image inspect algae-agent:ci --format '{{.Os}}/{{.Architecture}}')
+          echo "::notice title=Engine validation ${{ matrix.platform }}::image $arch; $(tail -n 1 "$log")"
