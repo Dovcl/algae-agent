@@ -437,7 +437,10 @@ function Test-Ready { return $true }
 function Start-Process { throw 'External processes are forbidden in this launcher test.' }
 '@
         $child = Join-Path $script:CaseRoot 'launcher-test.ps1'
-        [IO.File]::WriteAllText($child, ($prelude + [Environment]::NewLine + $main[0].Extent.Text))
+        # The copied launcher text contains Korean. Windows PowerShell 5.1 reads a
+        # BOM-less file as ANSI, where those bytes become quote characters, so keep
+        # the BOM that the real launch.ps1 has.
+        [IO.File]::WriteAllText($child, ($prelude + [Environment]::NewLine + $main[0].Extent.Text), (New-Object Text.UTF8Encoding $true))
         [IO.File]::WriteAllText((Join-Path $script:CaseRoot '.env'), '')
         $hostExecutable = (Get-Process -Id $PID).Path
         $scenarios = @(
