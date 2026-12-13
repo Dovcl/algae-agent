@@ -1,5 +1,26 @@
 # 변경 기록
 
+## 2026-12-13 — CI: macOS 실행기, Apple Silicon 이미지, Windows PowerShell 5.1 시험
+
+제품 파일(실행기·앱·자료)은 바꾸지 않았다. 시험과 GitHub Actions만 바꿨다.
+
+- `.github/workflows/ci.yml`
+  - `macos-shell` 작업을 추가했다. GitHub macOS(Apple Silicon) 러너에서 macOS 기본 bash 3.2와 BSD 도구로 셸 문법 검사와 배포 Python 시험 전체를 돌린다. 실행기·요구 사항·유휴 감시·삭제 시험의 통과 수는 공개 요약(notice)으로 남긴다.
+  - `image` 작업은 linux/amd64(Ubuntu)와 linux/arm64(Ubuntu ARM) 러너에서 각각 이미지를 빌드한다. v1.1.1 Release의 자료 ZIP을 받아 해시를 확인하고, 네트워크를 끈 컨테이너 안에서 자료 검사와 관측 자료·RAG 인덱스·TFT 체크포인트 로딩(`runtime/validate_agent.py`)을 실행한다. LLM 답변 생성은 포함하지 않는다.
+- `.github/workflows/windows-wsl-tests.yml`, `.github/scripts/run-windows-tests.ps1`, `.github/scripts/annotate_failure.py`
+  - Windows 시험 출력을 파일로 받는다. 실패하면 마지막 부분을 GitHub 주석(annotation)으로 남긴다. 작업 로그는 로그인해야 보이지만 주석은 공개 API로 읽을 수 있다.
+  - Windows PowerShell 5.1과 PowerShell 7에서 같은 시험을 각각 돌린다.
+- `tests/test_windows_wsl.ps1`
+  - 실행기 순서 시험은 `launch.ps1`의 본문을 임시 스크립트로 복사해 실행한다. 이 임시 스크립트를 이제 BOM 있는 UTF-8로 쓴다.
+  - 원인: BOM이 없으면 Windows PowerShell 5.1이 한글이 든 파일을 ANSI(cp1252)로 읽는다. 이때 한글 일부 바이트가 따옴표(‘ ’ “ ”)로 바뀌어 구문 오류가 났다. `launch.ps1` 42줄이 해당한다.
+  - 실제 `scripts/launch.ps1`과 한글이 든 다른 PowerShell 스크립트에는 BOM이 있고, 나머지는 ASCII라 사용자 실행에는 영향이 없다. 1.1.1 portable ZIP 안의 파일도 같다.
+- `tests/test_windows_certificates.ps1`
+  - 시험용 인증서 키를 `RSACng(2048)`로 만든다. 5.1에서 `RSA.Create()`는 CSP 키라 `KeySize`를 바꿀 수 없고, 키가 디스크의 키 컨테이너에 생긴다.
+  - 확인한 TLS 호스트 이름 목록을 기대값과 같은 방식으로 정렬해 비교한다. 5.1은 문자열을 정렬할 때 `-`를 무시해 순서가 7과 달랐다.
+- `tests/test_idle.py`, `tests/test_install_ca.py`, `tests/test_remove.py`
+  - macOS 임시 폴더(`/var` → `/private/var`)를 실제 경로로 바꿔 비교한다.
+  - macOS pip의 인증서 오류 문구("certificate is not trusted")도 받아들인다.
+
 ## 2026-12-13 — 1.1.1: 예상 시간 기준, 처리 중 표시, 도움말 페이지
 
 - `vendor/ui/backend/app/service.py`, `vendor/ui/backend/app/timing.py`: 예상 시간 기록에 미검증 초안·부분 응답을 넣고, 같은 장치·작업 조합에서 3건부터 범위를 표시한다. 근거만 보인 빠른 종료와 생성 실패는 기록하지 않는다. 이전에는 검증된 답변 10건이 필요해 사실상 표시되지 않았다.
