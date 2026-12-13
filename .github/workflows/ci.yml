@@ -80,6 +80,12 @@ jobs:
             exit 1
           fi
           tail -n 5 "$log"
+          for module in test_launchers test_requirements test_idle_watch test_remove; do
+            passed="$(grep -cE "\($module\..*\) \.\.\. ok$" "$log" || true)"
+            skipped="$(grep -cE "\($module\..*\) \.\.\. skipped" "$log" || true)"
+            echo "::notice title=macOS $module::passed $passed, skipped $skipped"
+          done
+          echo "::notice title=macOS skipped tests::$(grep -E ' \.\.\. skipped' "$log" | sed 's/%/%25/g' | tr '\n' ';')"
 
   image:
     # Apple Silicon Docker Desktop runs linux/arm64 images; Intel/AMD PCs and

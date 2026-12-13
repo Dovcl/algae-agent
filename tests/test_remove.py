@@ -75,7 +75,7 @@ class RemoveTests(unittest.TestCase):
         )
         for name, answers, owner, down, success, removed in scenarios:
             with self.subTest(shell=shell, scenario=name), tempfile.TemporaryDirectory() as directory:
-                folder = Path(directory)
+                folder = Path(directory).resolve()  # macOS: /var -> /private/var
                 root = folder / "app root"
                 scripts = root / "scripts"
                 scripts.mkdir(parents=True)

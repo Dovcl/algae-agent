@@ -13,10 +13,27 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      # Run each test like START.bat runs the launcher (-ExecutionPolicy Bypass
+      # -File) and capture the whole output from cmd, so a failure is visible
+      # even if PowerShell exits abruptly; job logs need a signed-in account.
       - name: Test with Windows PowerShell 5.1
-        shell: powershell
-        run: ./.github/scripts/run-windows-tests.ps1 -Label 'Windows PowerShell 5.1'
+        id: ps51
+        shell: cmd
+        run: chcp 65001 >nul & powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .github\scripts\run-windows-tests.ps1 -Label "Windows PowerShell 5.1" > "%RUNNER_TEMP%\windows-ps51.log" 2>&1
+      - name: Report Windows PowerShell 5.1 failure
+        if: ${{ failure() && steps.ps51.outcome == 'failure' }}
+        shell: cmd
+        run: |
+          type "%RUNNER_TEMP%\windows-ps51.log"
+          python .github\scripts\annotate_failure.py "%RUNNER_TEMP%\windows-ps51.log" "Windows PowerShell 5.1"
       - name: Test with PowerShell 7
+        id: ps7
         if: ${{ !cancelled() }}
-        shell: pwsh
-        run: ./.github/scripts/run-windows-tests.ps1 -Label 'PowerShell 7'
+        shell: cmd
+        run: chcp 65001 >nul & pwsh.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .github\scripts\run-windows-tests.ps1 -Label "PowerShell 7" > "%RUNNER_TEMP%\windows-ps7.log" 2>&1
+      - name: Report PowerShell 7 failure
+        if: ${{ failure() && steps.ps7.outcome == 'failure' }}
+        shell: cmd
+        run: |
+          type "%RUNNER_TEMP%\windows-ps7.log"
+          python .github\scripts\annotate_failure.py "%RUNNER_TEMP%\windows-ps7.log" "PowerShell 7"

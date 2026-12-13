@@ -27,7 +27,7 @@ class InstallCATests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.fixture_dir = tempfile.TemporaryDirectory()
-        cls.fixture = Path(cls.fixture_dir.name)
+        cls.fixture = Path(cls.fixture_dir.name).resolve()  # macOS: /var -> /private/var
         cls.run_openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
                         "-subj", "/CN=Algae Deployment Test CA", "-keyout", "root.key", "-out", "root.crt",
                         "-addext", "basicConstraints=critical,CA:TRUE",
@@ -54,7 +54,7 @@ class InstallCATests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.base = Path(self.temp.name)
+        self.base = Path(self.temp.name).resolve()  # the installer rejects symlinked paths
         self.source = self.base / "source"
         (self.source / "generated").mkdir(parents=True)
         (self.source / "custom").mkdir()
