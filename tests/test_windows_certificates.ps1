@@ -105,7 +105,9 @@ try {
         Assert-Equal ((Read-BundleFingerprints $bundle) -join ',') ($expected -join ',') 'PEM certificates must be sorted by SHA256.'
         Assert-Equal $result.BundleSha256 (Hash-Bytes ([IO.File]::ReadAllBytes($bundle))) 'Bundle fingerprint does not match its contents.'
         Assert-Equal $script:ProbeCalls.Count 2 'Expected only the two fixed PyTorch TLS probes.'
-        Assert-Equal ((@($script:ProbeCalls | ForEach-Object { ([uri]$_).DnsSafeHost } | Sort-Object)) -join ',') 'download-r2.pytorch.org,download.pytorch.org' 'Unexpected TLS hosts.'
+        # Sort both sides the same way: Windows PowerShell 5.1 ignores '-' when sorting text.
+        $expectedHosts = @('download.pytorch.org', 'download-r2.pytorch.org') | Sort-Object
+        Assert-Equal ((@($script:ProbeCalls | ForEach-Object { ([uri]$_).DnsSafeHost } | Sort-Object)) -join ',') ($expectedHosts -join ',') 'Unexpected TLS hosts.'
         Assert-Equal ((@($script:StoreCalls | Sort-Object -Unique)) -join ',') 'CurrentUser/Disallowed,CurrentUser/Root,LocalMachine/Disallowed,LocalMachine/Root' 'Both trust and distrust locations must be checked.'
         Assert-Equal @(Get-ChildItem -LiteralPath $script:OutputDirectory -Filter '*.crt').Count 2 'Individual public CRT files are missing.'
         Assert-True (Test-Path -LiteralPath (Join-Path $script:OutputDirectory 'manifest.json')) 'Certificate manifest is missing.'
