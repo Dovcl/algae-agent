@@ -48,15 +48,75 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-  image:
-    runs-on: ubuntu-latest
+  macos-shell:
+    # START.command runs the shared Bash launcher with macOS's own Bash 3.2
+    # and BSD tools. Docker is not available on hosted macOS runners, so this
+    # covers the launcher scripts, not the containers.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/setup-python@v5
         with:
-          context: .
-          push: false
-          tags: algae-agent:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          python-version: '3.12'
+      - name: Use the macOS system Bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/system-bash"
+          ln -s /bin/bash "$RUNNER_TEMP/system-bash/bash"
+          echo "$RUNNER_TEMP/system-bash" >> "$GITHUB_PATH"
+      - name: Validate shell syntax with Bash 3.2
+        shell: bash
+        run: |
+          bash --version | head -n 1
+          for script in start.sh stop.sh START.command STOP.command REMOVE.command scripts/*.sh ALGENT.app/Contents/MacOS/ALGENT; do
+            bash -n "$script"
+          done
+      - name: Test deployment tools on macOS
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/macos-tests.log"
+          if ! python -m unittest discover -s tests -v > "$log" 2>&1; then
+            tail -n 60 "$log"
+            python .github/scripts/annotate_failure.py "$log" "macOS tests"
+            exit 1
+          fi
+          tail -n 5 "$log"
+
+  image:
+    # Apple Silicon Docker Desktop runs linux/arm64 images; Intel/AMD PCs and
+    # WSL 2 run linux/amd64. Build natively on each and load the real engine
+    # resources from the published release without an LLM.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app image (${{ matrix.platform }})
+        run: |
+          log="$RUNNER_TEMP/image-build.log"
+          if ! docker build --progress plain -t algae-agent:ci . > "$log" 2>&1; then
+            tail -n 80 "$log"
+            python3 .github/scripts/annotate_failure.py "$log" "Image build ${{ matrix.platform }}"
+            exit 1
+          fi
+          docker image inspect algae-agent:ci --format '{{.Os}}/{{.Architecture}}'
+      - name: Validate engine resources and models in the image (${{ matrix.platform }})
+        run: |
+          release=https://github.com/Dovcl/algae-agent/releases/download/v1.1.1
+          curl -fsSL -o resources.zip "$release/ALGENT-resources.zip"
+          curl -fsSL -o resources.zip.sha256 "$release/ALGENT-resources.zip.sha256"
+          sed 's/ALGENT-resources.zip/resources.zip/' resources.zip.sha256 | sha256sum -c -
+          mkdir resources-ci && unzip -q resources.zip -d resources-ci
+          log="$RUNNER_TEMP/image-validate.log"
+          if ! docker run --rm --network none -v "$PWD/resources-ci:/opt/resources:ro" algae-agent:ci \
+              sh -ec 'python /opt/deploy/bootstrap.py verify-assets; /opt/agent-venv/bin/python /opt/deploy/validate_agent.py' > "$log" 2>&1; then
+            tail -n 80 "$log"
+            python3 .github/scripts/annotate_failure.py "$log" "Engine validation ${{ matrix.platform }}"
+            exit 1
+          fi
+          cat "$log"
