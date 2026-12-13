@@ -318,7 +318,7 @@ class IdleTests(unittest.TestCase):
 
     def test_control_token_is_private_atomic_and_not_in_status(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "control.token"
+            path = Path(directory).resolve() / "control.token"  # macOS: /var -> /private/var
             with patch.dict(os.environ, {"ALGAE_IDLE_TOKEN_FILE": str(path)}):
                 first = idle.initialize_control_token()
                 self.assertRegex(first, r"^[a-f0-9]{64}$")
@@ -332,7 +332,7 @@ class IdleTests(unittest.TestCase):
 
     def test_control_token_rejects_symlink_and_open_permissions(self):
         with tempfile.TemporaryDirectory() as directory:
-            parent = Path(directory)
+            parent = Path(directory).resolve()  # macOS: /var -> /private/var
             outside = parent / "outside"
             outside.write_text("preserve", encoding="ascii")
             path = parent / "control.token"
@@ -354,7 +354,7 @@ class IdleTests(unittest.TestCase):
 
     def test_post_requests_use_private_token_and_local_proxy_bypass(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "control.token"
+            path = Path(directory).resolve() / "control.token"  # macOS: /var -> /private/var
             with patch.dict(os.environ, {"ALGAE_IDLE_TOKEN_FILE": str(path)}):
                 token = idle.initialize_control_token()
                 with patch.object(idle.urllib.request, "build_opener") as build:

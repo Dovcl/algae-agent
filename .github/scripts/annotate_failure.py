@@ -30,6 +30,8 @@ def escape_property(text: str) -> str:
 
 
 def main() -> int:
+    # Windows runners pipe stdout in the ANSI code page; logs hold Korean text.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     path, title = sys.argv[1], sys.argv[2]
     try:
         lines = read(path).splitlines()[-MAX_LINES:]

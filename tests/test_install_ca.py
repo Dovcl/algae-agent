@@ -254,7 +254,8 @@ class InstallCATests(unittest.TestCase):
             untrusted = subprocess.run(arguments, capture_output=True, text=True,
                                        env=environment, timeout=30)
             self.assertNotEqual(untrusted.returncode, 0)
-            self.assertIn("CERTIFICATE_VERIFY_FAILED", untrusted.stdout + untrusted.stderr)
+            # OpenSSL reports CERTIFICATE_VERIFY_FAILED; pip on macOS uses the system trust store.
+            self.assertRegex(untrusted.stdout + untrusted.stderr, "CERTIFICATE_VERIFY_FAILED|certificate is not trusted")
             environment["PIP_CERT"] = str(bundle)
             trusted = subprocess.run(arguments, capture_output=True, text=True,
                                      env=environment, timeout=30)
