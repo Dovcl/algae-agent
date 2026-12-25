@@ -1,4 +1,4 @@
-# ALGENT 1.1.1 배포 프레임워크
+# ALGENT 1.2.0 배포 프레임워크
 
 ALGENT UI와 C4 V4 에이전트를 한 폴더에서 설치·실행하는 배포본입니다. 실행기는 Docker를 준비하고, UI·Python 환경을 빌드하고, Ollama 모델을 내려받은 뒤 브라우저를 엽니다. Python, Node.js, Ollama를 호스트에 각각 설치할 필요가 없습니다.
 

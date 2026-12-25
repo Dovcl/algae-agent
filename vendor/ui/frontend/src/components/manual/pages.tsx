@@ -254,7 +254,7 @@ export function GuidePage() {
       </div>
       <div className="manual-intro is-second">
         <h2>사용한 자료</h2>
-        <p className="manual-lead">ALGent 1.1.1, 예측 모델 C4 V4 기준입니다.</p>
+        <p className="manual-lead">ALGent 1.2.0, 예측 모델 C4 V4 기준입니다.</p>
       </div>
       <div className="manual-rows">
         <Row title="관리 문서">

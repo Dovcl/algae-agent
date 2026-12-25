@@ -1,7 +1,7 @@
 name: algae-agent
 services:
   app:
-    image: algae-agent-app:1.1.1
+    image: algae-agent-app:1.2.0
     build:
       context: .
     init: true

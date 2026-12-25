@@ -2053,8 +2053,8 @@
       "source": "ui",
       "source_path": "frontend/src/components/manual/pages.tsx",
       "destination": "vendor/ui/frontend/src/components/manual/pages.tsx",
-      "source_sha256": "2ac1ada724650278aa2f3d3ad11148308cea04577ee1380073a8bf6c7b8e9fbe",
-      "deployed_sha256": "2ac1ada724650278aa2f3d3ad11148308cea04577ee1380073a8bf6c7b8e9fbe",
+      "source_sha256": "7827507ccfd29929b8bd1c772efb13e805bd1a392109faa6338508ad247c7280",
+      "deployed_sha256": "7827507ccfd29929b8bd1c772efb13e805bd1a392109faa6338508ad247c7280",
       "size": 11674
     },
     {
