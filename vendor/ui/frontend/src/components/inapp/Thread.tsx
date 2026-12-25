@@ -11,6 +11,7 @@ interface Props {
   /** 지난 대화를 다시 연 경우: 이어서 물으면 새 엔진 세션으로 시작한다는 안내 */
   resumed: boolean
   onRetry: (botId: string, question: string) => void
+  onManual: () => void
   onPanel: (response: EngineResponse, tab: 'chart' | 'evidence') => void
 }
 
@@ -24,7 +25,7 @@ function BotRow({ children }: { children: ReactNode }) {
 }
 
 /** 1:1 채팅 메시지 목록. 메시지가 적으면 입력창 쪽(아래)에 붙는다. */
-export function Thread({ turns, busy, resumed, onRetry, onPanel }: Props) {
+export function Thread({ turns, busy, resumed, onRetry, onManual, onPanel }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export function Thread({ turns, busy, resumed, onRetry, onPanel }: Props) {
       <div className="inapp-thread">
         {turns.length === 0 && (
           <BotRow>
-            <GreetingBubble />
+            <GreetingBubble onManual={onManual} />
           </BotRow>
         )}
         {rows.map(({ t, at, chip }) => {

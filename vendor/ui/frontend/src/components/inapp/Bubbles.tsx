@@ -231,13 +231,16 @@ export function FailedBubble({ error, jobId, onRetry, disabled }: { error?: stri
 }
 
 /** 새 대화의 첫 인사. 문구는 기본 화면 첫 화면과 같다. */
-export function GreetingBubble() {
+export function GreetingBubble({ onManual }: { onManual: () => void }) {
   return (
     <div className="inapp-bubble is-bot">
       <p className="inapp-line">
         <strong>어느 지점의 녹조가 궁금하세요?</strong>
       </p>
       <p className="inapp-line">등록 관측 자료, 지점별 TFT 예측, 조류경보제 운영 매뉴얼을 근거로 답합니다.</p>
+      <button type="button" className="inapp-manual-btn" onClick={onManual}>
+        매뉴얼 보기
+      </button>
     </div>
   )
 }

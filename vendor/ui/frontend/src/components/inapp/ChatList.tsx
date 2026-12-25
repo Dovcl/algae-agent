@@ -14,12 +14,13 @@ interface Props {
   mock: boolean
   onNew: () => void
   onOpen: (id: string) => void
+  onManual: () => void
   onSites: () => void
   onExamples: () => void
 }
 
 /** 왼쪽 대화 기록 (Figma I01 ChatList, InApp/ListItem). 모바일에서는 이 목록만 보이는 화면이 된다. */
-export function ChatList({ chats, activeId, sites, busy, mock, onNew, onOpen, onSites, onExamples }: Props) {
+export function ChatList({ chats, activeId, sites, busy, mock, onNew, onOpen, onManual, onSites, onExamples }: Props) {
   const [query, setQuery] = useState('')
   const rows = useMemo(() => {
     const term = query.trim()
@@ -33,7 +34,7 @@ export function ChatList({ chats, activeId, sites, busy, mock, onNew, onOpen, on
       <header className="inapp-list-head">
         <div className="inapp-list-brand">
           <BotAvatar size={32} />
-          <h1>ALGENT 대화</h1>
+          <h1>ALGent 대화</h1>
         </div>
         <button type="button" className="inapp-icon-btn" onClick={onNew} disabled={busy} aria-label="새 대화">
           <img src={iconEdit} alt="" />
@@ -75,6 +76,9 @@ export function ChatList({ chats, activeId, sites, busy, mock, onNew, onOpen, on
       </ul>
 
       <footer className="inapp-list-foot">
+        <button type="button" className="inapp-link" onClick={onManual}>
+          매뉴얼
+        </button>
         <button type="button" className="inapp-link" onClick={onSites}>
           {sites ? `지원 지점 ${sites.length}곳` : '지원 지점'}
         </button>

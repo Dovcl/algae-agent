@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { api, type EngineResponse, type Site } from './api'
 import { Answer, Failed, Pending, type PanelTab } from './components/Answer'
 import { Composer } from './components/Composer'
 import { ExamplesDialog, SitesDialog, Suggestions } from './components/Dialogs'
 import { ConnectionNotice } from './components/ConnectionNotice'
 import { EvidencePanel } from './components/EvidencePanel'
-import { IconEdit, IconMenu, IconPanel, Logo } from './components/Icons'
+import { IconBook, IconChevron, IconEdit, IconMenu, IconPanel, Logo } from './components/Icons'
 import { Sidebar } from './components/Sidebar'
 import { useChat } from './useChat'
+
+// 지도 자료가 커서 매뉴얼을 처음 열 때 불러온다.
+const Manual = lazy(() => import('./components/manual/Manual'))
 
 export default function App() {
   const { connection, chats, active, activeId, setActiveId, turns, busy, resumed, context, send: sendChat, retry } = useChat()
@@ -20,6 +23,7 @@ export default function App() {
   const [dialog, setDialog] = useState<'sites' | 'examples' | null>(null)
   const [collapsed, setCollapsed] = useState(false) // 데스크톱 사이드바 접기
   const [drawer, setDrawer] = useState(false) // 모바일 메뉴
+  const [manual, setManual] = useState(false) // 본문 자리에 매뉴얼을 보일 때
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
@@ -33,7 +37,7 @@ export default function App() {
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
-  }, [turns])
+  }, [turns, manual])
 
   function send(text: string) {
     if (sendChat(text)) setDraft('')
@@ -45,11 +49,25 @@ export default function App() {
     setPanel(null)
     setDraft('')
     setDrawer(false)
+    setManual(false)
     requestAnimationFrame(() => inputRef.current?.focus())
   }
 
+  function openManual() {
+    setManual(true)
+    setPanel(null)
+    setDrawer(false)
+  }
+
   function openChat(id: string) {
+    // 매뉴얼을 보다가 하던 대화로 돌아갈 때는 답변을 만드는 중이어도 된다.
+    if (manual && id === activeId) {
+      setManual(false)
+      setDrawer(false)
+      return
+    }
     if (busy) return
+    setManual(false)
     setActiveId(id)
     setPanel(null)
     setDrawer(false)
@@ -59,11 +77,14 @@ export default function App() {
     setDraft(text)
     setDialog(null)
     setDrawer(false)
+    setManual(false)
     requestAnimationFrame(() => {
       inputRef.current?.focus()
       inputRef.current?.setSelectionRange(text.length, text.length)
     })
   }
+
+  const fillSite = (name: string) => fill(draft.trim() ? `${draft.trim()} ${name}` : `${name}의 `)
 
   const closePanel = useCallback(() => setPanel(null), [])
   const switchTab = useCallback((tab: PanelTab) => setPanel((cur) => (cur ? { ...cur, tab } : cur)), [])
@@ -81,7 +102,9 @@ export default function App() {
         activeId={activeId}
         mock={mock}
         busy={busy}
+        manual={manual}
         onNew={newChat}
+        onManual={openManual}
         onSites={() => {
           setDialog('sites')
           setDrawer(false)
@@ -97,19 +120,25 @@ export default function App() {
 
       <main className="main">
         <header className="topbar">
-          <button type="button" className="icon-btn only-mobile" onClick={() => setDrawer(true)} aria-label="메뉴 열기">
-            <IconMenu />
-          </button>
+          {manual ? (
+            <button type="button" className="icon-btn only-mobile topbar-back" onClick={() => setManual(false)} aria-label="대화로 돌아가기">
+              <IconChevron />
+            </button>
+          ) : (
+            <button type="button" className="icon-btn only-mobile" onClick={() => setDrawer(true)} aria-label="메뉴 열기">
+              <IconMenu />
+            </button>
+          )}
           {collapsed && (
             <button type="button" className="icon-btn only-desktop" onClick={() => setCollapsed(false)} aria-label="메뉴 열기">
               <IconPanel />
             </button>
           )}
-          <Logo size={30} className="topbar-logo" alt={active ? 'ALGENT' : ''} />
+          {!manual && <Logo size={30} className="topbar-logo" alt={active ? 'ALGent' : ''} />}
           <h1 className="topbar-title">
-            {active?.title ?? (
+            {manual ? '매뉴얼' : active?.title ?? (
               <>
-                <span className="topbar-brand">ALGENT</span>
+                <span className="topbar-brand">ALGent</span>
                 <span className="topbar-new-title">새 대화</span>
               </>
             )}
@@ -119,13 +148,19 @@ export default function App() {
               개발용 mock
             </span>
           )}
-          <button type="button" className="icon-btn only-mobile" onClick={newChat} disabled={busy} aria-label="새 대화">
-            <IconEdit />
-          </button>
+          {!manual && (
+            <button type="button" className="icon-btn only-mobile" onClick={newChat} disabled={busy} aria-label="새 대화">
+              <IconEdit />
+            </button>
+          )}
         </header>
 
         <ConnectionNotice connection={connection} />
-        {home ? (
+        {manual ? (
+          <Suspense fallback={<p className="manual-loading muted">매뉴얼을 불러오는 중…</p>}>
+            <Manual onExample={fill} onSite={fillSite} />
+          </Suspense>
+        ) : home ? (
           <div className="home">
             <Logo size={84} className="home-logo" />
             <h2>어느 지점의 녹조가 궁금하세요?</h2>
@@ -139,6 +174,10 @@ export default function App() {
               placeholder="지점과 날짜를 함께 적어 주세요. 예: 칠서 2023-06-12 기준 7일 후 예측값"
             />
             <Suggestions onPick={fill} />
+            <button type="button" className="home-manual" onClick={openManual}>
+              <IconBook size={18} />
+              매뉴얼 보기
+            </button>
           </div>
         ) : (
           <>
@@ -202,7 +241,7 @@ export default function App() {
           sites={sites}
           error={sitesError}
           onClose={closeDialog}
-          onPick={(name) => fill(draft.trim() ? `${draft.trim()} ${name}` : `${name}의 `)}
+          onPick={fillSite}
         />
       )}
       {dialog === 'examples' && <ExamplesDialog onPick={fill} onClose={closeDialog} />}

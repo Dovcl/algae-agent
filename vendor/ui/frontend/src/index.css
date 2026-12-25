@@ -1,4 +1,4 @@
-/* ALGENT 아이콘에서 가져온 청록 계열. 실제 경보 단계는 아래의 전용 색을 쓴다. */
+/* ALGent 아이콘에서 가져온 청록 계열. 실제 경보 단계는 아래의 전용 색을 쓴다. */
 :root {
   --bg-page: #f7fbfa;
   --bg-surface: #ffffff;
@@ -349,6 +349,32 @@ ul {
 }
 .suggestion-text {
   color: var(--text-secondary);
+}
+
+.home-manual {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.home-manual:hover {
+  background: var(--bg-sunken);
+}
+.topbar-back svg {
+  transform: scaleX(-1);
+}
+.manual-loading {
+  padding: 32px 24px;
 }
 
 /* 대화 */

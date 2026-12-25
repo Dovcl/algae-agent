@@ -144,6 +144,6 @@ def manual_page(markdown: str) -> str:
     return (
         '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>ALGENT 사용자 매뉴얼</title><style>{STYLE}</style></head>"
+        f"<title>ALGent 사용자 매뉴얼</title><style>{STYLE}</style></head>"
         f"<body><main>\n{render_markdown(markdown)}\n</main></body></html>\n"
     )

@@ -3,8 +3,8 @@ import type { useConnection } from '../useConnection'
 function startHint() {
   if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return '관리자에게 서버 실행 상태를 확인해 주세요.'
   const ua = navigator.userAgent
-  if (/Windows/i.test(ua)) return '바탕화면의 ALGENT 또는 배포 폴더의 START.bat를 실행해 주세요.'
-  if (/Macintosh/i.test(ua)) return '배포 폴더의 ALGENT.app 또는 START.command를 실행해 주세요.'
+  if (/Windows/i.test(ua)) return '바탕화면의 ALGent 바로가기 또는 배포 폴더의 START.bat를 실행해 주세요.'
+  if (/Macintosh/i.test(ua)) return '배포 폴더에서 START.command를 실행해 주세요.'
   return '배포 폴더에서 bash start.sh를 실행해 주세요.'
 }
 
@@ -12,7 +12,7 @@ export function ConnectionNotice({ connection }: { connection: ReturnType<typeof
   const { offline, warmup, checking, reconnect } = connection
   if (offline) return (
     <div className="connection-notice" role="status">
-      <span>ALGENT와 연결이 끊겼습니다. 한동안 사용하지 않았다면 자동 종료되었을 수 있습니다. {startHint()}</span>
+      <span>ALGent와 연결이 끊겼습니다. 한동안 사용하지 않았다면 자동 종료되었을 수 있습니다. {startHint()}</span>
       <button type="button" className="action" disabled={checking} onClick={() => void reconnect()}>
         {checking ? '연결 확인 중…' : '다시 연결'}
       </button>

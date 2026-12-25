@@ -1,0 +1,119 @@
+{
+  "questions": [
+    {
+      "key": "obs",
+      "title": "관측 조회",
+      "template": "[지점]의 [조회일] [변수]를 알려줘.",
+      "tip": "날짜를 모르면 “가장 최근”이라고 물어보세요. 값이 비어 있으면 다른 월요일을 넣거나 “2023년 6월 평균”처럼 기간으로 물어보세요.",
+      "typeEn": "Observation retrieval",
+      "taskEn": "Retrieval of observed values"
+    },
+    {
+      "key": "fc",
+      "title": "예측",
+      "template": "[기준일] 기준 [지점]의 7일 후 유해남조류 세포수 예측값을 알려줘.",
+      "tip": "2021년까지의 날짜는 “학습 기간 내 재현 실험으로”라고 함께 적어 주세요.",
+      "typeEn": "Prediction",
+      "taskEn": "Prediction of harmful cyanobacterial cell counts"
+    },
+    {
+      "key": "mg",
+      "title": "관리 대응",
+      "template": "[지점]에서 [관측 상황]일 때, 필요한 대응 조치를 알려줘.",
+      "tip": "날짜 없이 물어도 됩니다. 여러 번 측정했다면 세포수와 단위를 측정 순서대로 적고, 이미 발령된 단계도 적어 주세요.",
+      "typeEn": "Management guidance",
+      "taskEn": "Recommendation of response actions based on observed conditions"
+    },
+    {
+      "key": "sc",
+      "title": "시나리오 분석",
+      "template": "[기준일] 기준 [지점]의 최근 2주간 [변경 변수]를 각각 [변경률]% [증가·감소]시키면 7일 후 유해남조류 세포수 예측값을 알려줘.",
+      "tip": "“총인을 10% 감소”처럼 변수마다 변경량을 적어 주세요. 수위와 방류량은 지점 자체, 상류, 상류와 지점 중 어디를 바꾸는지도 적어 주세요.",
+      "typeEn": "Scenario analysis",
+      "taskEn": "Prediction of harmful cyanobacterial cell counts under modified input conditions"
+    }
+  ],
+  "dates": {
+    "weekday": "월요일",
+    "observation": {
+      "earliest": "2012-01-09",
+      "last": "2023-12-25",
+      "startsPerSite": true
+    },
+    "base": {
+      "first": "2022-01-03",
+      "last": "2023-12-18",
+      "count": 103,
+      "onlyForecastSites": true
+    }
+  },
+  "variables": [
+    {
+      "name": "유해남조류 세포수",
+      "unit": "cells/mL",
+      "missing": []
+    },
+    {
+      "name": "수온",
+      "unit": "°C",
+      "missing": []
+    },
+    {
+      "name": "클로로필-a",
+      "unit": "mg/m³",
+      "missing": []
+    },
+    {
+      "name": "총질소(TN)",
+      "unit": "mg/L",
+      "missing": []
+    },
+    {
+      "name": "총인(TP)",
+      "unit": "mg/L",
+      "missing": [
+        "성산대교"
+      ]
+    },
+    {
+      "name": "기온",
+      "unit": "°C",
+      "missing": [
+        "강정·고령"
+      ]
+    },
+    {
+      "name": "강수량",
+      "unit": "mm",
+      "missing": [
+        "강정·고령",
+        "잠실철교"
+      ]
+    },
+    {
+      "name": "수위",
+      "unit": "m",
+      "missing": [
+        "칠서",
+        "해평",
+        "강정·고령",
+        "한강 이천"
+      ]
+    },
+    {
+      "name": "방류량",
+      "unit": "m³/s",
+      "missing": [
+        "칠서",
+        "해평",
+        "강정·고령"
+      ]
+    }
+  ],
+  "scenarioOnly": [
+    {
+      "name": "예보 최고기온",
+      "unit": "°C"
+    }
+  ]
+}

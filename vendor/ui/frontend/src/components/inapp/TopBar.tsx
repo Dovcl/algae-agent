@@ -15,12 +15,13 @@ interface Props {
   /** 이 대화에서 근거를 볼 답이 없으면 null */
   onEvidence: (() => void) | null
   onNew: () => void
+  onManual: () => void
   onSites: () => void
   onExamples: () => void
 }
 
 /** Figma I01·M01 TopBar: 반투명 흰 알약 두 개(봇 이름·맥락 줄 / 상세 근거·더보기). 좁은 화면은 왼쪽에 < 버튼. */
-export function TopBar({ status, statusSuffix, mock, busy, onBack, onEvidence, onNew, onSites, onExamples }: Props) {
+export function TopBar({ status, statusSuffix, mock, busy, onBack, onEvidence, onNew, onManual, onSites, onExamples }: Props) {
   const [menu, setMenu] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -49,7 +50,7 @@ export function TopBar({ status, statusSuffix, mock, busy, onBack, onEvidence, o
       <div className="inapp-pill inapp-peer">
         <BotAvatar size={40} />
         <div className="inapp-peer-name">
-          <strong>ALGENT</strong>
+          <strong>ALGent</strong>
           <span>
             {status}
             {statusSuffix && <span className="inapp-only-desk">{statusSuffix}</span>}
@@ -82,6 +83,9 @@ export function TopBar({ status, statusSuffix, mock, busy, onBack, onEvidence, o
           <div className="inapp-menu" role="menu">
             <button type="button" role="menuitem" onClick={pick(onNew)} disabled={busy}>
               새 대화
+            </button>
+            <button type="button" role="menuitem" onClick={pick(onManual)}>
+              매뉴얼
             </button>
             <button type="button" role="menuitem" onClick={onEvidence ? pick(onEvidence) : undefined} disabled={!onEvidence}>
               상세 근거

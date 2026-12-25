@@ -78,6 +78,11 @@ export const IconCode = (p: P) => (
     <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />
   </Base>
 )
+export const IconBook = (p: P) => (
+  <Base {...p}>
+    <path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+  </Base>
+)
 export const IconSearch = (p: P) => (
   <Base {...p}>
     <circle cx="11" cy="11" r="6.5" />

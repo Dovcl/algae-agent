@@ -1,32 +1,44 @@
 import type { Chat } from '../chat'
-import { IconEdit, IconList, IconPanel, IconPin, Logo } from './Icons'
+import { IconBook, IconEdit, IconList, IconPanel, IconPin, Logo } from './Icons'
 
 interface Props {
   chats: Chat[]
   activeId: string | null
   mock: boolean
   busy: boolean
+  /** 매뉴얼을 보는 중인지 */
+  manual: boolean
   onNew: () => void
+  onManual: () => void
   onSites: () => void
   onExamples: () => void
   onOpen: (id: string) => void
   onCollapse: () => void
 }
 
-export function Sidebar({ chats, activeId, mock, busy, onNew, onSites, onExamples, onOpen, onCollapse }: Props) {
+export function Sidebar({ chats, activeId, mock, busy, manual, onNew, onManual, onSites, onExamples, onOpen, onCollapse }: Props) {
   return (
     <nav className="sidebar" aria-label="메뉴">
       <div className="side-head">
         <Logo />
-        <span className="side-brand">ALGENT</span>
+        <span className="side-brand">ALGent</span>
         <button type="button" className="icon-btn side-collapse" onClick={onCollapse} aria-label="메뉴 닫기">
           <IconPanel />
         </button>
       </div>
 
-      <button type="button" className={`side-item ${activeId === null ? 'is-active' : ''}`} onClick={onNew} disabled={busy}>
+      <button type="button" className={`side-item ${activeId === null && !manual ? 'is-active' : ''}`} onClick={onNew} disabled={busy}>
         <IconEdit />
         새 대화
+      </button>
+      <button
+        type="button"
+        className={`side-item ${manual ? 'is-active' : ''}`}
+        aria-current={manual ? 'page' : undefined}
+        onClick={onManual}
+      >
+        <IconBook />
+        매뉴얼
       </button>
       <button type="button" className="side-item" onClick={onSites}>
         <IconPin />
@@ -45,10 +57,10 @@ export function Sidebar({ chats, activeId, mock, busy, onNew, onSites, onExample
               <li key={c.id}>
                 <button
                   type="button"
-                  className={`side-item ${c.id === activeId ? 'is-active' : ''}`}
-                  aria-current={c.id === activeId ? 'page' : undefined}
+                  className={`side-item ${c.id === activeId && !manual ? 'is-active' : ''}`}
+                  aria-current={c.id === activeId && !manual ? 'page' : undefined}
                   onClick={() => onOpen(c.id)}
-                  disabled={busy}
+                  disabled={busy && !(manual && c.id === activeId)}
                   title={c.title}
                 >
                   <span className="side-ellipsis">{c.title}</span>
