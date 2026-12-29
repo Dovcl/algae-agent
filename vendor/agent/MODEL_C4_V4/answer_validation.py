@@ -66,7 +66,9 @@ def validate(execution,generated):
         parents=[byid.get(id) for id in c['source_ids']]
         if len(parents)!=2 or not all(parents):fail('FORECAST_COMPARISON_PARENT_MISSING');continue
         o,f=parents
-        if o.get('status')!='ok' or o['site']!=f['site'] or o['date']!=f['asof'] or o['variable']!='Cyanocell':fail('FORECAST_COMPARISON_SCOPE_MISMATCH')
+        from forecast_context import comparison_day
+        day=comparison_day(request.get('forecast_query') or {},f['asof'],f['target_date'])
+        if o.get('status')!='ok' or o['site']!=f['site'] or o['date']!=day or c.get('observation_date',day)!=day or o['variable']!='Cyanocell':fail('FORECAST_COMPARISON_SCOPE_MISMATCH')
         before=o['value'];after=f['q_cells']['q0.5'];percent=100*(after-before)/before if before else None
         if c['before']!=before or c['after']!=after or not math.isclose(c['delta'],after-before,rel_tol=1e-9,abs_tol=1e-9) or c['percent']!=percent:fail('FORECAST_COMPARISON_ARITHMETIC_MISMATCH')
     if (request.get('forecast_query') or {}).get('compare_observation') and execution.get('task_status',{}).get('forecast')=='complete' and len(ev.get('forecast_calculations',[]))!=len(forecasts):fail('FORECAST_COMPARISON_WORK_MISSING')

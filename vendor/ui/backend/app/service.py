@@ -67,7 +67,13 @@ class Job:
     finished_at: str | None = None
 
 
-TIMED_GENERATION = ("generated", "unverified", "partial_response")
+TIMED_GENERATION = (
+    "generated",
+    "constrained_generation",
+    "reviewed_structured",
+    "unverified",
+    "partial_response",
+)
 
 
 def result_status(reply: EngineReply) -> str:

@@ -38,6 +38,8 @@ def annotate(r,text=None):
 def special(text,state,clock,default_asof):
     from question_understanding import parse_changes,FUTURE,_dates
     from forecast_understanding import parse_forecast
+    from management_understanding import stated_pair,parse_management
+    if stated_pair(text):return parse_management(text,state,clock)
     if re.search(r'(?:향후|앞으로).*7\s*일\s*중|일별.*(?:최고|최대)|어느\s*날짜.*(?:가장|최고)',text) and re.search(r'예상|예측|향후|앞으로',text):
         r=new_request(text);r.update(intent='forecast',tasks=['forecast'])
         issue(r,'DAILY_FORECAST_UNAVAILABLE','/time','현재 TFT는 기준일의 정확히 7일 뒤 한 시점만 예측합니다. 향후 일별 예측이 없어 7일 중 최고 발생일을 판단할 수 없습니다.','unsupported');return r

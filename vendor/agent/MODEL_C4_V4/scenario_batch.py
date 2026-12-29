@@ -11,7 +11,8 @@ def parse(text,state,clock,default_asof=None,scope_resolver=None):
     prior=state.pending_request or state.last_completed_request
     prior_q=(prior or {}).get('scenario_query')
     if prior_q and prior.get('intent')!='scenario':prior_q=None
-    names=site_mentions(text);changes=parse_changes(text)
+    from scenario_language import prediction_sites
+    names=prediction_sites(text);changes=parse_changes(text)
     repeat=bool(changes and len({c['variable'] for c in changes})<len(changes))
     comparison_text=re.sub(r'(?:기존|기본|원래|변경\s*전)\s*(?:조건|가정)(?:과|와)','BASELINE',text)
     alternatives=bool(re.search(r'(?:경우|가정|조건)(?:와|과)|대안|각\s*조건|각\s*경우',comparison_text) or repeat and re.search(r'각각.*(?:비교|어느)',text))
@@ -28,6 +29,8 @@ def parse(text,state,clock,default_asof=None,scope_resolver=None):
                     if c['variable'] in seen:groups.append(current);current=[];seen=set()
                     current.append(c);seen.add(c['variable'])
                 if current:groups.append(current)
+            elif re.search(r'(?:경우|가정|조건)(?:와|과)\s*(?:여기에|이에|거기에|위\s*조건에)',text):
+                groups=[deepcopy(changes[:1]),deepcopy(changes)]
             else:groups=[[c] for c in changes]
         else:groups=[changes]
     elif prior_q:groups=[deepcopy(c['changes']) for c in prior_q['cases']]
@@ -106,15 +109,17 @@ def render(result):
     from answer_generation import fmt,fmt_delta
     from observation_catalog import site_name
     from scenario_conditions import applied_conditions
+    from answer_generation import scenario_value,scenario_percent
+    peers=[f["q_cells"]["q0.5"] for f in result["forecasts"]]
     lines=[];sources=[];byid={f['id']:f for f in result['forecasts']}
     lines.append('조건별 실험은 동일한 기본 입력에서 각각 시작하며, 다른 조건의 변경을 누적하지 않습니다.')
     for f in result['forecasts']:
         label='기본 조건' if f['case_id']=='baseline' else f['case_id']+' · '+f['case_label']
-        lines.append(f"{site_name(f['site'])} · {f['asof']} 기준 → {f['target_date']} · {label}: 예측값 {fmt(f['q_cells']['q0.5'])} cells/mL. [{f['id']}]")
+        lines.append(f"{site_name(f['site'])} · {f['asof']} 기준 → {f['target_date']} · {label}: 예측값 {scenario_value(f['q_cells']['q0.5'],peers)} cells/mL. [{f['id']}]")
         sources.append((f['id'],'조건별 TFT 예측',str(f['q_cells']['q0.5'])))
         if f['case_id']!='baseline':lines.append(applied_conditions(f))
     for c in result['comparisons']:
-        ratio=f" ({fmt(c['relative_percent'],2)}%)" if c['relative_percent'] is not None else ' (기본 예측값 0: 변화율 정의 불가)'
+        ratio=f" ({scenario_percent(c['relative_percent'],2)}%)" if c['relative_percent'] is not None else ' (기본 예측값 0: 변화율 정의 불가)'
         lines.append(f"{site_name(c['site'])} · {c['case_id']}: 기본 예측 대비 차이 {fmt_delta(c['delta'])} cells/mL{ratio}. [{c['id']}]")
         sources.append((c['id'],'같은 지점·기준일의 조건 변경 비교',str(c)))
     from comparison_contract import calculate,render as render_derived

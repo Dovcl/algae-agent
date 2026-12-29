@@ -66,7 +66,10 @@ def calculate(request,result):
                     left={c['date']:c for c in groups[(a,var)] if c['status']=='ok'};right={c['date']:c for c in groups[(b,var)] if c['status']=='ok'};common=sorted(set(left)&set(right))
                     if not common:add(op,'empty',f'{a}와 {b}의 {VARIABLES[var][0]}를 비교할 동일 날짜의 유효 관측이 없습니다.');continue
                     for day in common:
-                        x,y=left[day],right[day];delta=x['value']-y['value'];add(op,'ok',f'{day} {x["name"]} {number(x["value"])} − {y["name"]} {number(y["value"])} = {number(delta)} {x["unit"]}입니다.',[x['id'],y['id']],variable=var,date=day,site_a=a,site_b=b,delta=delta)
+                        x,y=left[day],right[day]
+                        if x['unit']!=y['unit']:
+                            add(op,'empty',f"{day} 단위가 달라 두 관측값의 차이를 계산하지 않았습니다.",[x['id'],y['id']]);continue
+                        delta=x['value']-y['value'];add(op,'ok',f'{day} {x["name"]} {number(x["value"])} − {y["name"]} {number(y["value"])} = {number(delta)} {x["unit"]}입니다. '+((x if delta>0 else y)['name']+'의 값이 더 높습니다.' if delta else '두 값이 같습니다.'),[x['id'],y['id']],variable=var,date=day,site_a=a,site_b=b,delta=delta)
         elif op=='rank':
             if len(q['variables'])!=1:add(op,'empty','순위에 사용할 변수 하나를 지정해 주세요.')
             else:

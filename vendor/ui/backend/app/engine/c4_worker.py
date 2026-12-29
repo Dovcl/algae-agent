@@ -16,6 +16,7 @@
 
 import json
 import os
+import re
 import sys
 import traceback
 import urllib.error
@@ -81,6 +82,7 @@ def chart_of(record):
 
     예측·조건 변경: 모델 입력 관측 2주 + 예측 중앙값(q0.5). 분위수 띠(q0.2/q0.8)는 보내지 않는다.
     관측 조회: 한 지점·유해남조류 세포수·날짜 2개 이상인 관측 행.
+    관리지침: 질문에서 제시한 연속 측정값이 미발령 상태에서 한 단계의 발령 요건을 채운 때.
     """
     ev = (record or {}).get("evidence") or {}
     try:
@@ -88,6 +90,8 @@ def chart_of(record):
             return forecast_chart(ev)
         if ev.get("observation_result"):
             return observation_chart(ev["observation_result"])
+        if ev.get("rule"):
+            return guidance_chart(record.get("site"), ev["rule"])
     except Exception:  # noqa: BLE001 - 그래프는 부가 정보다. 모양이 달라도 답변은 그대로 보낸다.
         traceback.print_exc()
     return None
@@ -186,6 +190,31 @@ def observation_chart(result):
         "observed": observed,
         "forecasts": [],
         "condition": None,
+    }
+
+
+def guidance_chart(site, rule):
+    """질문에서 제시한 연속 측정값과 엔진 규칙이 정한 단계. 발령 여부는 판단하지 않는다."""
+    seq = rule.get("reported_sequence") or {}
+    values = seq.get("values") or []
+    band = rule.get("band")
+    if len(values) < 2 or len(values) != seq.get("consecutive_count") or seq.get("current_stage") != "없음":
+        return None
+    if rule.get("threshold_result") != "met" or set(seq.get("last_bands") or []) != {band}:
+        return None
+    base = chart_base(site)
+    if not base["site_alert"] or band not in {b["label"] for b in base["bands"]}:
+        return None  # 배경 범위는 상수원 구간 기준이라 다른 구간에는 쓰지 않는다.
+    table = re.search(r"표 ?\d+", (rule.get("reference") or {}).get("text") or "")
+    return {
+        **base,
+        "kind": "guidance",
+        "asof": None,
+        "input_ref": None,
+        "observed": [],
+        "forecasts": [],
+        "condition": None,
+        "reported": {"values": values, "band": band, "table": table.group() if table else None},
     }
 
 

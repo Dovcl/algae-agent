@@ -675,6 +675,20 @@
   display: none; /* 설명 문단은 크게 보기(시트)에서 보인다 */
 }
 
+/* 관리지침 답변의 근거: 조치 바로 아래 */
+.inapp-guide-src {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.inapp-guide-src strong {
+  font-weight: 600;
+}
+.inapp-bubble .inapp-guide-src .cite {
+  margin: 0 3px 0 0;
+}
+
 /* 처리 중 (InApp/Typing) */
 .inapp-bubble.is-typing {
   flex-direction: row;
@@ -973,6 +987,13 @@
   }
   .inapp-chip {
     max-width: 260px;
+  }
+}
+
+/* 휴대폰보다 넓은 채팅 하나짜리 화면: 긴 질문을 말풍선 폭까지 편다 */
+@media (min-width: 480px) and (max-width: 767px) {
+  .inapp-user-text {
+    max-width: none;
   }
 }
 

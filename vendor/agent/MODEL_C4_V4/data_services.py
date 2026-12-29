@@ -136,6 +136,10 @@ def apply_scenario(prepared,changes):
         if c['column_scope']!='all_matching':
             site=prepared['preflight']['site'];own=prefix+site
             cols=[col for col in cols if col==own] if c['column_scope']=='site' else [col for col in cols if col.startswith(prefix+'UP_')]
+            if c['column_scope']=='upstream':
+                from scenario_language import spatial_sources
+                sources={s for a,b,s in spatial_sources(c.get('raw_text',''))}
+                if sources:cols=[k for k in cols if k.rsplit('_',1)[-1] in sources]
             if not cols:raise ServiceError('SCENARIO_VARIABLE_MISSING','요청한 지점/상류 범위의 입력 열이 없습니다.')
         if c['operation']!='mul' and c['unit']!=VARIABLES[var][1]:raise ServiceError('SCENARIO_UNIT','시나리오 변수와 단위가 맞지 않습니다.')
         idx=X.index[2:] if expected=='target_week' else X.index[:2]
@@ -151,6 +155,9 @@ def apply_scenario(prepared,changes):
 
 def predict(prepared,scenario=None):
     p=prepared['preflight'];feat=prepared['features'];X=scenario['X'] if scenario else prepared['X']
+    # Compare original and actual pre-transform frame, including unrequested columns.
+    from input_audit import changes_at_scale
+    audit=changes_at_scale(prepared['X'],X,(scenario or {}).get('changes',[]),p['site'])
     window=fs.scale(feat,X)
     if not np.isfinite(window.values).all():raise ServiceError('INVALID_MODEL_INPUT','전처리한 입력에 결측 또는 무한값이 남았습니다.')
     raw=fs.predict_one(prepared['model'],window.values)
@@ -164,7 +171,7 @@ def predict(prepared,scenario=None):
     for col in (scenario or {}).get('changed_columns',[]):
         values=window[col].iloc[2:] if col.startswith('Forecast_') else window[col].iloc[:2]
         if ((values<0)|(values>1)).any():out.append(col)
-    return dict(p,id='F2' if scenario else 'F1',kind='scenario' if scenario else 'forecast',status='ok',
+    return dict(p,matrix_changes=audit,id='F2' if scenario else 'F1',kind='scenario' if scenario else 'forecast',status='ok',
                 river=fs.river_of(p['site']),last_obs_week=p['asof'],unit='cells/mL',variable='Cyanocell',
                 q_cells=dict(zip(['q0.2','q0.5','q0.8'],[float(x) for x in cells])),
                 q_log10=dict(zip(['q0.2','q0.5','q0.8'],[float(x) for x in q])),stage=fs.classify_stage(q[1]),

@@ -1,0 +1,326 @@
+{
+  "edition": "조류경보제 운영 매뉴얼(2025년 8월판)",
+  "pdf": "조류경보제 운영 메뉴얼2025.pdf",
+  "document": "DOC02.json",
+  "available": "2025-08-31",
+  "effective_from": null,
+  "pdf_sha256": "fd1ccf1f60b9ab09ecf697c4f6c0e4766eb0feb33b035ae0a9145dc3f5dcb999",
+  "parsed_sha256": "a2adbe98ad87a67b2b42da4eb39bab2650ea8d4e9af9db2a3862f9e2d258e8ca",
+  "sections": {
+    "sites": {
+      "locator": "표4",
+      "row_column": "수계별_운영지점과_관리기관·서울시청_병합셀",
+      "block_ids": [
+        "DOC02-p031-b07",
+        "DOC02-p032-b03"
+      ],
+      "pdf": [
+        31,
+        32
+      ],
+      "printed": [
+        27,
+        28
+      ]
+    },
+    "agency": {
+      "locator": "표2(계속)",
+      "row_column": "한강·낙동강_관리기관·조사기관·측정결과입력보고",
+      "block_ids": [
+        "DOC02-p023-b03",
+        "DOC02-p026-b02"
+      ],
+      "pdf": [
+        23,
+        26
+      ],
+      "printed": [
+        19,
+        22
+      ]
+    },
+    "weir": {
+      "locator": "표5",
+      "row_column": "조류관찰지점_운영지점·발령미실시",
+      "block_ids": [
+        "DOC02-p031-b07",
+        "DOC02-p033-b03"
+      ],
+      "pdf": [
+        31,
+        33
+      ],
+      "printed": [
+        27,
+        29
+      ]
+    },
+    "fast": {
+      "locator": "연혁20",
+      "row_column": "신속분석체계_시행지점",
+      "block_ids": [
+        "DOC02-p009-b21"
+      ],
+      "pdf": [
+        9
+      ],
+      "printed": [
+        5
+      ]
+    },
+    "bands": {
+      "locator": "표6",
+      "row_column": "상수원_단계별_발령·해제기준_및_기상재량_비고1",
+      "block_ids": [
+        "DOC02-p034-b06",
+        "DOC02-p034-b08",
+        "DOC02-p034-b09"
+      ],
+      "pdf": [
+        34
+      ],
+      "printed": [
+        30
+      ]
+    },
+    "normal": {
+      "locator": "§1.4",
+      "row_column": "미발령시_주기",
+      "block_ids": [
+        "DOC02-p035-b10"
+      ],
+      "pdf": [
+        35
+      ],
+      "printed": [
+        31
+      ]
+    },
+    "owner": {
+      "locator": "§1.1",
+      "row_column": "환경부_원수·시도_담당기관별_보고구분",
+      "block_ids": [
+        "DOC02-p021-b07",
+        "DOC02-p021-b08"
+      ],
+      "pdf": [
+        21
+      ],
+      "printed": [
+        17
+      ]
+    },
+    "watch": {
+      "locator": "표7",
+      "row_column": "관심_조사기관·수면관리자·취정수장·발령권자_조치사항",
+      "block_ids": [
+        "DOC02-p036-b05",
+        "DOC02-p036-b06",
+        "DOC02-p036-b08"
+      ],
+      "pdf": [
+        36
+      ],
+      "printed": [
+        32
+      ]
+    },
+    "sample": {
+      "locator": "표8",
+      "row_column": "경계_조사기관_조치사항1~2_괄호주석",
+      "block_ids": [
+        "DOC02-p037-b04",
+        "DOC02-p037-b06",
+        "DOC02-p038-b03"
+      ],
+      "pdf": [
+        37,
+        38
+      ],
+      "printed": [
+        33,
+        34
+      ]
+    },
+    "plant": {
+      "locator": "표8",
+      "row_column": "경계_취정수장관리자_조치사항1~3_괄호주석",
+      "block_ids": [
+        "DOC02-p037-b06",
+        "DOC02-p038-b03"
+      ],
+      "pdf": [
+        37,
+        38
+      ],
+      "printed": [
+        33,
+        34
+      ]
+    },
+    "surface": {
+      "locator": "표8",
+      "row_column": "경계_수면관리자_조치사항",
+      "block_ids": [
+        "DOC02-p037-b06",
+        "DOC02-p038-b03"
+      ],
+      "pdf": [
+        37,
+        38
+      ],
+      "printed": [
+        33,
+        34
+      ]
+    },
+    "issuer": {
+      "locator": "표8(계속)",
+      "row_column": "경계_유역지방환경청장_시도지사_조치사항",
+      "block_ids": [
+        "DOC02-p038-b02",
+        "DOC02-p038-b03"
+      ],
+      "pdf": [
+        38
+      ],
+      "printed": [
+        34
+      ]
+    },
+    "release": {
+      "locator": "표10",
+      "row_column": "해제_조사기관과_발령권자_조치사항",
+      "block_ids": [
+        "DOC02-p040-b03"
+      ],
+      "pdf": [
+        40
+      ],
+      "printed": [
+        36
+      ]
+    },
+    "timing": {
+      "locator": "§2.3",
+      "row_column": "조사주기와_예외",
+      "block_ids": [
+        "DOC02-p044-b03",
+        "DOC02-p044-b04"
+      ],
+      "pdf": [
+        44
+      ],
+      "printed": [
+        40
+      ]
+    },
+    "river": {
+      "locator": "§2.5.1.1.1",
+      "row_column": "일반하천_경계이상과_평상시",
+      "block_ids": [
+        "DOC02-p047-b05",
+        "DOC02-p047-b08"
+      ],
+      "pdf": [
+        47
+      ],
+      "printed": [
+        43
+      ]
+    },
+    "intake": {
+      "locator": "§2.5.1.1.2",
+      "row_column": "신속분석_채수위치·수심예외",
+      "block_ids": [
+        "DOC02-p048-b05"
+      ],
+      "pdf": [
+        48
+      ],
+      "printed": [
+        44
+      ]
+    },
+    "mix": {
+      "locator": "§2.5.1.3",
+      "row_column": "관찰지점_좌중우_혼합",
+      "block_ids": [
+        "DOC02-p050-b05"
+      ],
+      "pdf": [
+        50
+      ],
+      "printed": [
+        46
+      ]
+    },
+    "notice": {
+      "locator": "§4.1",
+      "row_column": "입력기한·당일메모보고_주석",
+      "block_ids": [
+        "DOC02-p109-b04",
+        "DOC02-p109-b05"
+      ],
+      "pdf": [
+        109
+      ],
+      "printed": [
+        105
+      ]
+    },
+    "fields": {
+      "locator": "§4.1",
+      "row_column": "필수항목·권고항목_관찰지점_주석",
+      "block_ids": [
+        "DOC02-p110-b03",
+        "DOC02-p110-b04"
+      ],
+      "pdf": [
+        110
+      ],
+      "printed": [
+        106
+      ]
+    },
+    "report": {
+      "locator": "§4.3",
+      "row_column": "공문시행과_수신처",
+      "block_ids": [
+        "DOC02-p111-b09",
+        "DOC02-p111-b11"
+      ],
+      "pdf": [
+        111
+      ],
+      "printed": [
+        107
+      ]
+    },
+    "publish": {
+      "locator": "§4.2",
+      "row_column": "신속분석_당일공개",
+      "block_ids": [
+        "DOC02-p110-b08"
+      ],
+      "pdf": [
+        110
+      ],
+      "printed": [
+        106
+      ]
+    }
+  },
+  "rapid": [
+    "HP",
+    "CS",
+    "GJGR",
+    "MGMR"
+  ],
+  "municipal": [
+    "MSDG",
+    "GDDG",
+    "JSCG",
+    "GJG"
+  ]
+}

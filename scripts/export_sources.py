@@ -90,7 +90,9 @@ def write_json(path: Path, value) -> None:
 def within(root: Path, relative: str) -> Path:
     """Reject symlinks or metadata that refer outside the declared source tree."""
     candidate = root / relative
-    if candidate.is_symlink() or not candidate.resolve().is_relative_to(root.resolve()):
+    # A renamed document may keep its old name as an alias to a file beside it.
+    alias = candidate.is_symlink() and candidate.resolve().parent == candidate.parent.resolve()
+    if (candidate.is_symlink() and not alias) or not candidate.resolve().is_relative_to(root.resolve()):
         raise ValueError(f"Unsafe source path: {relative}")
     if not candidate.is_file():
         raise FileNotFoundError(f"Required source is missing: {relative}")
@@ -143,7 +145,18 @@ def git_revision(root: Path) -> str | None:
         return None
 
 
-def export(ui: Path, agent: Path, replace: bool = False) -> dict:
+def check_release(engine: Path, version: str) -> str:
+    """The engine folder must be exactly the build its own release manifest describes."""
+    release = read_json(within(engine, "release_manifest.json"))
+    if release["version"] != version:
+        raise ValueError(f"Engine version {version} differs from its release manifest {release['version']}.")
+    for relative, expected in release["source_sha256"].items():
+        if sha256(within(engine, relative).read_bytes()) != expected:
+            raise ValueError(f"Engine source differs from its release manifest: {relative}")
+    return release["bundle_sha256"]
+
+
+def export(ui: Path, agent: Path, engine: Path, replace: bool = False) -> dict:
     outputs = [DEPLOY_ROOT / name for name in ("vendor", "resources", "SOURCE_MANIFEST.json")]
     if any(p.exists() for p in outputs) and not replace:
         raise ValueError("Snapshot already exists. Use --replace to refresh generated vendor/resources files.")
@@ -153,7 +166,7 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
     if committed_manifest.is_symlink():
         raise ValueError("The committed resource manifest must not be a symlink.")
     model_rel = "MODEL_C4_V4"
-    model = agent / model_rel
+    model = engine
     active = read_json(within(model, "active_document_index.json"))["directory"]
     if Path(active).name != active or active in {".", ".."}:
         raise ValueError("The active index must be one local directory name.")
@@ -167,6 +180,7 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
                 and isinstance(value, ast.Constant) and isinstance(value.value, str)}
     if len(versions) != 1:
         raise ValueError("Cannot identify a unique agent runtime version; review source before export.")
+    bundle = check_release(engine, next(iter(versions)))
     timestamp = datetime.now(timezone.utc).isoformat()
     entries = []
     resources = []
@@ -208,8 +222,7 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
             copy(ui, f"frontend/{name}", f"vendor/ui/frontend/{name}", "ui")
         for src in sorted(model.glob("*.py")):
             patch = {"config.py": "config_environment", "chat.py": "external_ollama_lifecycle"}.get(src.name)
-            rel = f"{model_rel}/{src.name}"
-            copy(agent, rel, "vendor/agent/" + rel, "agent", patch)
+            copy(engine, src.name, f"vendor/agent/{model_rel}/{src.name}", "engine", patch)
         # This patch is also reviewed as ordinary Python in the vendor tree.
         # Applying it to the staged copy keeps deployment changes out of research runs.
         applied = subprocess.run(
@@ -220,7 +233,7 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
         if applied.returncode:
             raise ValueError(f"Deployment engine patch no longer applies: {applied.stderr.strip()}")
         for entry in entries:
-            if entry["source"] != "agent":
+            if entry["source"] != "engine":
                 continue
             deployed = (stage / entry["destination"]).read_bytes()
             if sha256(deployed) != entry["deployed_sha256"]:
@@ -229,13 +242,13 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
              f"vendor/agent/{model_rel}/query_runtime.py", "deployment")
         for subdir in ("specs", "tests"):
             for src in files_in(model / subdir):
-                rel = src.relative_to(agent).as_posix()
+                rel = src.relative_to(engine).as_posix()
                 patch = "portable_test_fixture" if subdir == "tests" and src.name == "test_runtime.py" else None
-                copy(agent, rel, "vendor/agent/" + rel, "agent", patch)
+                copy(engine, rel, f"vendor/agent/{model_rel}/" + rel, "engine", patch)
         copy(agent, TEST_FIXTURE,
              f"vendor/agent/{model_rel}/tests/fixtures/{Path(TEST_FIXTURE).name}", "agent")
-        copy(agent, f"{model_rel}/active_document_index.json",
-             f"vendor/agent/{model_rel}/active_document_index.json", "agent")
+        copy(engine, "active_document_index.json",
+             f"vendor/agent/{model_rel}/active_document_index.json", "engine")
 
         catalog = read_json(within(model, "specs/observation_catalog.json"))["sites"]
         for rel in sorted({x["path"] for x in catalog.values()}):
@@ -262,11 +275,24 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
             rel = "관리문서/" + name
             copy(agent, rel, "resources/" + rel, "agent")
         for src in files_in(model / active):
-            rel = src.relative_to(agent).as_posix()
-            copy(agent, rel, "resources/index/" + src.relative_to(model / active).as_posix(), "agent")
+            copy(engine, src.relative_to(engine).as_posix(),
+                 "resources/index/" + src.relative_to(model / active).as_posix(), "engine")
+        # The engine withholds every alert decision unless it finds this exact manual.
+        # The verified index ships it under an older file name, so point at that one.
+        sections = stage / "vendor/agent" / model_rel / "specs/manual_sections.json"
+        manual = read_json(sections)
+        shipped = [name for name, digest in index_meta.get("original_pdfs", {}).items() if digest == manual["pdf_sha256"]]
+        if len(shipped) != 1 or index_meta["documents"].get(manual["document"]) != manual["parsed_sha256"]:
+            raise ValueError("The alert manual used by the engine is not the one in the verified index.")
+        if manual["pdf"] != shipped[0]:
+            data = sections.read_text(encoding="utf-8").replace(json.dumps(manual["pdf"]), json.dumps(shipped[0], ensure_ascii=False))
+            sections.write_text(data, encoding="utf-8")
+            deployed = sections.read_bytes()
+            entry = next(e for e in entries if e["destination"] == sections.relative_to(stage).as_posix())
+            entry.update(patch="shipped_manual_name", deployed_sha256=sha256(deployed), size=len(deployed))
         # Fail before publishing if any source has changed during this export.
         for entry in entries:
-            root = {"ui": ui, "agent": agent, "deployment": DEPLOY_ROOT}[entry["source"]]
+            root = {"ui": ui, "agent": agent, "engine": engine, "deployment": DEPLOY_ROOT}[entry["source"]]
             if sha256(within(root, entry["source_path"]).read_bytes()) != entry["source_sha256"]:
                 raise ValueError("Source changed during export; retry with a stable working tree.")
         for group, folder in (("documents", "PARSED_DATA"), ("original_pdfs", "관리문서"), ("index", "index")):
@@ -287,7 +313,7 @@ def export(ui: Path, agent: Path, replace: bool = False) -> dict:
         write_json(stage / "resources/manifest.json", resource_manifest)
         (stage / "resources/.gitkeep").write_text("", encoding="utf-8")
         manifest = {"schema_version": 1, "created_at": timestamp, "agent_implementation": model_rel,
-                    "agent_runtime_version": versions.pop(), "active_index": active,
+                    "agent_runtime_version": versions.pop(), "engine_bundle_sha256": bundle, "active_index": active,
                     "ui_git_revision": git_revision(ui),
                     "source_policy": "Current working-tree files; source_sha256 is authoritative, including uncommitted changes.",
                     "excluded": EXCLUDED, "files": sorted(entries, key=lambda e: e["destination"]),
@@ -309,10 +335,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ui-root", type=Path, default=DEPLOY_ROOT.parent.parent / "Algae_Agent_App")
     parser.add_argument("--agent-root", type=Path, default=DEPLOY_ROOT.parent)
+    parser.add_argument("--engine-root", type=Path, default=DEPLOY_ROOT.parent / "최종에이전트/ALGent",
+                        help="ALGent release folder containing release_manifest.json")
     parser.add_argument("--replace", action="store_true", help="Refresh only generated vendor/, resources/ and source manifest")
     args = parser.parse_args()
     try:
-        manifest = export(args.ui_root.resolve(), args.agent_root.resolve(), args.replace)
+        manifest = export(args.ui_root.resolve(), args.agent_root.resolve(), args.engine_root.resolve(), args.replace)
     except (OSError, ValueError, KeyError, StopIteration) as exc:
         parser.exit(1, f"Snapshot export failed: {exc}\n")
     resources = read_json(DEPLOY_ROOT / "resources/manifest.json")

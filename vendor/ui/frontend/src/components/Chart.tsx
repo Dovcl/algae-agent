@@ -1,4 +1,5 @@
 import type { Chart } from '../api'
+import { GuidanceChart } from './GuidanceChart'
 import { IconChevron } from './Icons'
 
 /*
@@ -33,6 +34,7 @@ function forecastDays(c: Chart) {
 }
 
 function chartSummary(c: Chart) {
+  if (c.kind === 'guidance') return `질문에서 제시한 값 ${c.reported?.values.length ?? 0}개와 ${c.reported?.band ?? ''} 범위`
   const n = c.observed.length
   if (c.kind === 'observation') {
     const first = c.observed[0].date
@@ -91,7 +93,22 @@ function lastObserved(c: Chart) {
   return last && last.value !== null ? { date: last.date, value: last.value } : null
 }
 
+/** 관리지침 그래프의 작은 그림: 제시한 값의 점만 순서대로 */
+function GuidanceSpark({ values }: { values: number[] }) {
+  const x = (i: number) => 6 + ((i + 0.5) / values.length) * 84
+  const y = (v: number) => 30 - ((Math.min(Math.max(lg(v), 2), 5) - 2) / 3) * 24
+  return (
+    <svg className="spark" viewBox="0 0 96 36" aria-hidden>
+      <path d={values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('')} className="spark-line" />
+      {values.map((v, i) => (
+        <circle key={i} cx={x(i)} cy={y(v)} r={2.6} className="spark-dot" />
+      ))}
+    </svg>
+  )
+}
+
 export function Sparkline({ chart }: { chart: Chart }) {
+  if (chart.kind === 'guidance') return <GuidanceSpark values={chart.reported?.values ?? []} />
   const box = { x0: 6, x1: 90, y0: 6, y1: 30 }
   const { x, y } = scales(chart, box)
   const from = lastObserved(chart)
@@ -158,8 +175,12 @@ function frame(kind: Chart['kind'], width?: number) {
   }
 }
 
-/** 패널의 큰 그래프 (Figma TimeseriesChart) */
+/** 패널의 큰 그래프 (Figma TimeseriesChart). 관리지침은 날짜 축이 없어 따로 그린다. */
 export function ChartView({ chart, width }: { chart: Chart; width?: number }) {
+  return chart.kind === 'guidance' ? <GuidanceChart chart={chart} width={width} /> : <TimeseriesChart chart={chart} width={width} />
+}
+
+function TimeseriesChart({ chart, width }: { chart: Chart; width?: number }) {
   const { W, H, reserve, most, pad } = frame(chart.kind, width)
   const box = { x0: 44, x1: W - 8, y0: 8, y1: H - 28 }
   const { x, y, yk, lo, hi } = scales(chart, box, reserve)

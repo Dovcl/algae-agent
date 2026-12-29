@@ -283,13 +283,34 @@ print(json.dumps([transport.call_count, record['answer_generation']['status'],
                    "AGENT_LOG_DIR":logs, "ALGAE_RESOURCE_ROOT":str(ROOT / "resources")}
             result = subprocess.check_output([sys.executable, "-c", snippet], env=env, text=True)
         calls, status, reason, answer, evidence, stages = json.loads(result)
-        self.assertEqual((calls, status, reason), (1, "evidence_only", "llm_timeout"))
+        self.assertEqual((calls, status, reason), (1, "verified_structured", "llm_timeout"))
+        self.assertIn("33,499 cells/mL", answer)  # The looked-up value still reaches the person.
         self.assertNotIn("/debug", answer)
         self.assertNotIn("/근거", answer)
         self.assertNotIn("[전체 검증 답변]", evidence)
         self.assertIn("[전체 답변]", evidence)
         self.assertIn("관측 자료를 조회하고 있습니다", stages)
         self.assertIn("요청 작업: observation", stages)
+
+    @unittest.skipUnless(all(importlib.util.find_spec(x) for x in ("torch", "pandas", "jsonschema", "pykalman", "sklearn")) and
+                         (ROOT / "resources/DATA").is_dir(), "requires the release's full V4 environment")
+    def test_alert_decision_finds_the_shipped_manual(self):
+        # The engine withholds the decision when the manual file is missing or different.
+        snippet = """
+import json
+from unittest.mock import patch
+from assistant import Assistant
+with patch('urllib.request.urlopen', side_effect=TimeoutError('slow')):
+    answer = Assistant(classifier=None).ask('강동대교에 발령 중인 조류경보가 없고 유해남조류 세포수가 2회 연속 '
+        '2,600 cells/mL와 3,100 cells/mL로 측정됐다면, 필요한 대응 조치는 무엇인가?')
+print(json.dumps(answer.screen_text, ensure_ascii=False))
+"""
+        with tempfile.TemporaryDirectory() as logs:
+            env = {**os.environ, "PYTHONPATH":str(ENGINE), "ALGENT_INTERFACE":"web",
+                   "AGENT_LOG_DIR":logs, "ALGAE_RESOURCE_ROOT":str(ROOT / "resources")}
+            answer = json.loads(subprocess.check_output([sys.executable, "-c", snippet], env=env, text=True))
+        self.assertNotIn("판정을 보류", answer)
+        self.assertIn("관심 신규 발령의 수치 요건을 충족합니다", answer)
 
 
 if __name__ == "__main__":

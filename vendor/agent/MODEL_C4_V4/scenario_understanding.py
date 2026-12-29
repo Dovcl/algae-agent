@@ -20,7 +20,8 @@ def parse_scenario(text,state,clock,default_asof=None,scope_resolver=None):
     if re.search(r'새\s*질문|다른\s*질문|별개로',text):prior=None
     is_prior=bool(prior and prior['intent']=='scenario')
     changes=parse_changes(text);mg=bool(re.search(MANAGEMENT,text));future=bool(re.search(FUTURE,text))
-    names=site_mentions(text);vars_=variable_names(text)
+    from scenario_language import prediction_sites
+    names=prediction_sites(text);vars_=variable_names(text)
     edit=bool(re.search(r'바꿔|수정|추가|제외|빼|취소|다시.*(?:계산|예측)|재계산|재예측',text))
     baseline=bool(is_prior and re.search(r'변경\s*없이|조건.*(?:빼|제외|취소)|기본\s*예측|원래.*예측|시나리오\s*말고',text))
     follow=bool(is_prior and (slot_only(text) or canonical_unit(text.strip()) or changes or edit or names or DATE_RE.search(text) or re.search(r'\d{1,2}\s*월\s*\d{1,2}\s*일|그럼|같은|그날|재현|독립|기준|최근|입력|전체|모두|전부',text) or time_change_requested(text) or (prior.get('scenario_context') or {}).get('pending_month_day') and re.search(r'20\d{2}\s*년',text)))
@@ -129,6 +130,8 @@ def parse_scenario(text,state,clock,default_asof=None,scope_resolver=None):
         r['notices'].append('조건 변경을 해제하고 동일 지점·기준일의 기본 예측을 요청했습니다.')
     elif not r['scenario_changes']:issue(r,'MISSING_SCENARIO_VALUE','/scenario_changes','변경할 변수와 값, 단위와 적용 기간을 알려주세요.')
     for change in r['scenario_changes']:
+        if change['variable']=='Forecast_Temp' and not re.search(r'최고\s*기온|Forecast_Temp',text,re.I):
+            issue(r,'AMBIGUOUS_VARIABLE','/scenario_changes','예보 최고기온을 변경할까요?')
         if change['variable']=='Temp' and '예보' in text and not any(x['variable']=='Forecast_Temp' for x in r['scenario_changes']):issue(r,'AMBIGUOUS_VARIABLE','/scenario_changes','예측 대상 주의 예보 최고기온을 뜻하나요? “예보 최고기온”으로 알려주세요.')
         if change['value'] is None or not math.isfinite(change['value']):issue(r,'INVALID_VALUE','/scenario_changes','유한한 변경값을 알려주세요.')
         if change['operation'] is None:issue(r,'AMBIGUOUS_SCENARIO_OPERATION','/scenario_changes','증가·감소·설정 중 어떤 변경인가요? 변수와 변경값을 함께 알려주세요.')

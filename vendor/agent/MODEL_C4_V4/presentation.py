@@ -18,9 +18,10 @@ def number(value):
     from answer_generation import quantity
     return quantity(value,None)
 
-def forecast_line(f,label=''):
-    from answer_generation import fmt,fmt_delta
+def forecast_line(f,label='',peers=()):
+    from answer_generation import fmt,scenario_value
     q=f['q_cells']
+    if peers:fmt=lambda n:scenario_value(n,peers)
     return f"{site_name(f['site'])}의 {f['target_date']} {label}예측값은 {fmt(q['q0.5'])} cells/mL입니다. [{f['id']}]"
 
 def observation_lines(request,ev):
@@ -62,6 +63,12 @@ def observation_lines(request,ev):
             return lines
         for o in selected:
             if o['status']=='ok':lines.append(f"{site_name(o['site'])}의 {o['date']} {VARIABLES[o['variable']][0]} 관측값은 {number(o['value'])} {o['unit']}입니다. [{o['id']}]")
+    for fail in result.get('failures',[]):
+        lines.append(fail['message'])
+    for row in result["rows"]:
+        if row.get('code') in ('DATE_ABSENT','OBSERVATION_MISSING'):
+            reason='날짜 행이 없습니다' if row['code']=='DATE_ABSENT' else '측정값이 결측입니다'
+            lines.append(f"{site_name(row['site'])} {row['date']} {VARIABLES[row['variable']][0]}의 {reason}. [{row['id']}]")
     return lines or ['요청한 조건의 유효 관측값을 확인하지 못했습니다.']
 
 def observation_criteria(result):
@@ -76,8 +83,9 @@ def observation_criteria(result):
     else:lines.append('요청일: '+', '.join(q['dates']))
     periods=(q.get('analysis') or {}).get('comparison_periods')
     if periods:lines.append('비교 기간: '+' / '.join(p['start']+' ~ '+p['end'] for p in periods))
-    days={r['date'] for r in rows if r.get('date')}
-    if rows:lines.append(f"비교 자료: 원본 관측 {len(days)}회 · 유효 관측값 {result['n_valid']}건")
+    seen={(r['site'],r['date']) for r in rows if r.get('date') and r.get('row_present',r['code'] not in ('DATE_ABSENT','FUTURE_OBSERVATION'))}
+    seen.update((f['site'],d) for f in result.get('failures',[]) for d,ok in f.get('dates_present',{}).items() if ok)
+    lines.append(f"원자료 날짜 {len({d for s,d in seen})}일 · 지점별 원자료 행 합계 {len(seen)}개 · 유효 관측값 {result['n_valid']}건")
     if q['aggregate']!='rows':lines.append('집계: 유효 원본 관측행 기준이며 날짜를 보간하지 않았습니다.')
     return lines
 
@@ -141,10 +149,11 @@ def sections(request,record,*,use_generated=True):
         sources += [Path(v['source']).name for v in obs['versions'].values()]
     batch=ev.get('forecast_result');base=ev.get('forecast');changed=ev.get('scenario_forecast')
     forecasts=ev.get('forecasts',[]) or ([base] if base else [])
+    peers=[x['q_cells']['q0.5'] for x in [*forecasts,changed]] if changed else []
     if batch and batch.get('analysis'):
         from forecast_analysis import render
         answer.extend(plain(x) for x in render(batch)[0])
-    else:answer.extend(forecast_line(f) for f in forecasts)
+    else:answer.extend(forecast_line(f,peers=peers) for f in forecasts)
     from result_operations import render as render_operations
     answer[0:0]=render_operations(ev.get('result_operations',[]))[0]
     if ev.get('scenario_result'):
@@ -154,10 +163,11 @@ def sections(request,record,*,use_generated=True):
         from forecast_analysis import render
         answer.extend(plain(x) for x in render(batch)[0])
     if changed:
-        answer.append(forecast_line(changed,'조건 변경 후 '))
+        answer.append(forecast_line(changed,'조건 변경 후 ',peers))
         compare=ev.get('comparison')
         if compare:
-            ratio=f" ({fmt(compare['relative_percent'],1)}%)" if compare['relative_percent'] is not None else ' (기준값이 0이므로 변화율은 정의하지 않음)'
+            from answer_generation import scenario_percent
+            ratio=f" ({scenario_percent(compare['relative_percent'])}%)" if compare['relative_percent'] is not None else ' (기준값이 0이므로 변화율은 정의하지 않음)'
             answer.append(f"기준 대비 예측값 차이: {fmt_delta(compare['delta'])} cells/mL{ratio}. [{compare['id']}]")
         from scenario_conditions import describe_change
         for c in changed.get('applied_changes',[]):
@@ -167,7 +177,7 @@ def sections(request,record,*,use_generated=True):
         if '단계' in context_text(request) or 'Stage' in context_text(request):answer.append(f"모델 Stage: {base['stage'] if base else '기준 없음'} → {changed['stage']}. 공식 경보 발령 단계가 아닙니다.")
     for c in ev.get('forecast_calculations',[]):
         ratio=f" ({fmt(c['percent'],2)}%)" if c['percent'] is not None else ' (기준값 0: 변화율 정의 불가)'
-        answer.append(f"{site_name(c['site'])}: {c['asof']} 관측 {fmt(c['before'])} → {c['target_date']} 예측값 {fmt(c['after'])} cells/mL. 관측 대비 예측 차이 {fmt(c['delta'])} cells/mL{ratio}. [{c['id']}]")
+        answer.append(f"{site_name(c['site'])}: {c.get('observation_date',c['asof'])} 관측 {fmt(c['before'])} → {c['target_date']} 예측값 {fmt(c['after'])} cells/mL. 관측 대비 예측 차이 {fmt(c['delta'])} cells/mL{ratio}. [{c['id']}]")
     q=request.get('forecast_query') or {}
     if q.get('context_sites') or q.get('context_variables'):
         from forecast_context import render
@@ -177,6 +187,17 @@ def sections(request,record,*,use_generated=True):
             answer.append(f"{site_name(f['site'])} 모델 Stage: {f['stage']}. 공식 조류경보 발령 단계가 아닙니다. [{f['id']}]")
         criteria.append(f"지점: {site_name(f['site'])} · 기준일: {f['asof']} · 예측 대상일: {f['target_date']}")
         if f.get('encoder_weeks'):criteria.append('입력 관측일: '+', '.join(x['date'] for x in f['encoder_weeks']))
+        if re.search(r'기온\s*예보|예보\s*(?:최고\s*)?기온|입력자료|예보값',context_text(request)):
+            for col,value in f.get('known_future_inputs',{}).items():
+                answer.append(f"대상 주 {f['target_date']}의 기온 예보 입력은 {value:g} °C ({col})입니다. [{f['id']}]")
+            if re.search('실측|관측일',context_text(request)):
+                answer.append('입력 관측일은 '+', '.join(x['date'] for x in f['encoder_weeks'])+f"입니다. 대상 주의 실측값은 예측 입력에서 제외했습니다. [{f['id']}]")
+        if re.search('변경값|변경한 지점|어떤 열|변경 전후|기존값',context_text(request)):
+            for change in f.get('applied_changes',[]):
+                for x in change['values']:
+                    code=x['column'].rsplit('_',1)[-1]
+                    from observation_catalog import registry
+                    answer.append(f"{x['date']} {site_name(code) if code in registry() else code} {x['column']} 입력은 {x['before']:g} → {x['after']:g} {VARIABLES[change['variable']][1]}입니다. [{f['id']}]")
         sources.append(f"{f['id']}: {site_name(f['site'])} TFT · "+f.get('model_file','등록 체크포인트'))
     for o in ev.get('observations',[]):
         if o.get('source'):sources.append(Path(o['source']).name)
@@ -202,21 +223,37 @@ def sections(request,record,*,use_generated=True):
     criteria.extend(site_criteria(targets));sources.extend(site_source(targets))
     if not answer:answer=['요청한 조건에 답할 유효 근거를 확보하지 못했습니다.']
     notices=material_notices(request,record)
-    if len(answer)>12 and request['tasks']==['observation']:
+    if len(answer)>12 and request['tasks']==['observation'] and not record.get('claim_map'):
         notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 {EVIDENCE_LINK}에서 확인하세요.');answer=answer[:12]
     sources=unique(sources)
     if len(sources)>8:sources=sources[:8]+[f'전체 출처는 {EVIDENCE_LINK}에서 확인하세요. (총 {len(sources)}개)']
     if use_generated and record.get('answer_generation',{}).get('status')=='generated':
         answer=[record['grounded_answer']]
     if use_generated and record.get('answer_generation',{}).get('status') in ('unverified','partial_response','evidence_only'):
-        answer=[record['available_answer']]
+        raise ValueError('검증되지 않은 종전 공개 경로 차단')
     if use_generated and record.get('answer_generation',{}).get('status')=='failed':
         from grounded_response import FAILURE_NOTICE
         answer=[FAILURE_NOTICE]
+    if record.get('claim_map') and use_generated:
+        answer=[record['answer_text']]
+        proofs=[x['proof'] for x in record['claim_map']]
+        if any(p.get('sections') for p in proofs):
+            from manual_actions import M
+            labels=list(dict.fromkeys(f"{x['locator']} p.{','.join(map(str,x['printed']))}" for p in proofs for x in p.get('sections',{}).values()))
+            sources=[M['edition']+' · '+', '.join(labels)]
+            criteria=site_criteria(targets)+['관리문서 기준일: '+str(request['time']['policy_asof'])]
+            if request['supplied_values']:criteria.append('제시 순서: '+' → '.join(str(v['value']) for v in request['supplied_values'])+' cells/mL')
+        if record['answer_generation'].get('status')=='binding_incomplete':
+            notices.append('실행 근거와 연결되지 않은 요청이 있어 일부 항목은 확인할 수 없습니다.')
+        if record['answer_generation'].get('reason'):notices.append('확보한 근거 직접 표시 · 생성문 검증을 완료하지 못해 대조한 실행 결과로 답변을 구성했습니다.')
     return {'answer':unique(answer),'criteria':unique(criteria),'notices':unique(notices),'sources':sources}
 
 def validate(view,record):
     issues=[]
+    if record.get('claim_map'):
+        from grounded_response import validate_published
+        issues+=validate_published(record)['issues']
+        if view['answer']!=[record['answer_text']]:issues.append('ANSWER_CHANGED')
     if record.get('answer_generation',{}).get('status') in ('generated','failed','unverified','partial_response','evidence_only'):
         from grounded_response import validate_published
         issues.extend(validate_published(record)['issues'])
@@ -238,18 +275,27 @@ def build(response):
     record=response.data.get('record');request=response.data.get('request') or {}
     if not record:
         label='확인 필요' if response.intent=='clarify' else '지원 범위' if response.intent in ('unsupported','out_of_scope') else '답변'
-        return {'text':f"{RULE}\n[{label}]\n{plain(response.text)}\n{RULE}",'validation':{'passed':True,'scope':'No execution; existing response only.'}}
+        return {'answer_text':plain(response.text),'text':f"{RULE}\n[{label}]\n{plain(response.text)}\n{RULE}",'validation':{'passed':True,'scope':'No execution; existing response only.'}}
     view=sections(request,record);check=validate(view,record)
     if not check['passed']:raise ValueError('화면 답변 검증 실패: '+', '.join(check['issues']))
     title='조회 기준' if request['tasks']==['observation'] else '적용 기준'
     label='답변 생성 실패' if record.get('answer_generation',{}).get('status')=='failed' else '답변'
-    blocks=['['+label+']\n'+'\n\n'.join(plain(x) for x in view['answer'])]
+    body=record.get('answer_text')
+    if not body:
+        from grounded_response import CITE
+        body='\n\n'.join(re.sub(r' +([.,])',r'\1',CITE.sub('',plain(x))).strip() for x in view['answer'])
+        record['answer_text']=body
+    blocks=['['+label+']\n'+body]
     if view['criteria']:blocks.append('['+title+']\n'+'\n'.join(view['criteria']))
     if view['notices']:blocks.append('[주의·자료 한계]\n'+'\n'.join('- '+plain(x) for x in view['notices']))
     blocks.append('[출처]\n'+'\n'.join(view['sources'] or ['사용 가능한 원본 근거 없음']))
     if not runtime.web_interface():
         blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
-    return {'text':RULE+'\n'+'\n\n'.join(blocks)+'\n'+RULE,'sections':view,'validation':check}
+    screen=RULE+'\n'+'\n\n'.join(blocks)+'\n'+RULE
+    restored=re.split(r'\n\n\[(?:조회 기준|적용 기준|주의·자료 한계|출처)\]\n',screen.split(']\n',1)[1])[0]
+    if not body or restored!=body:raise ValueError('BODY_RENDER_CHANGED')
+    check.update(render_preserved=True,publication=record['final_validation'].get('publication'))
+    return {'text':screen,'answer_text':body,'sections':view,'validation':check}
 
 def evidence_text(response):
     if not response:return '아직 답변한 질문이 없습니다.'
@@ -258,6 +304,8 @@ def evidence_text(response):
         if response.data.get('reference_request_id'):return '[상세 근거]\n직전 실행 기록의 조건 확인입니다. 새 예측을 실행하지 않았습니다.\n\n'+response.text
         return '[상세 근거]\n이 답변은 실행 전 안내입니다. 아직 조회·예측·문서 검색 근거가 없습니다.'
     ev=record['evidence'];lines=['[상세 근거]','질문: '+response.data['question']]
+    for c in record.get('claim_map',[]):
+        lines.append(c['text']+'\n'+json.dumps(c['proof'],ensure_ascii=False,default=str))
     if ev.get('observation_result'):
         from observation_answer import render
         from copy import deepcopy
@@ -279,7 +327,8 @@ def evidence_text(response):
     for f in forecasts:
         inputs=[f"{row['date']} · {column}: {number(value)}" for row in f.get('encoder_input_values',[]) for column,value in row['values'].items()]
         if inputs:lines.append(f"[실제 모델 입력 {f['id']}]\n"+'\n'.join(inputs))
-    incomplete = record.get('answer_generation', {}).get('status') in ('partial_response', 'unverified', 'evidence_only', 'failed')
+    incomplete = record.get('answer_generation', {}).get('status') in ('partial_response', 'unverified', 'evidence_only', 'failed',
+                                                                       'verified_structured', 'binding_incomplete')
     heading = '[전체 답변]' if incomplete else '[전체 검증 답변]'
     lines.append(heading+'\n'+response.text)
     if record.get('template_answer'):

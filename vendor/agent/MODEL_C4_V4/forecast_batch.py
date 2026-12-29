@@ -27,14 +27,23 @@ def run_query(request,deadline_seconds=300):
                     from request_types import new_request
                     from observation_understanding import blank_query
                     from observation_service import run_query as read_observation
-                    obs_request=new_request(request['original_text']);query=blank_query();query.update(sites=[site],variables=['Cyanocell'],mode='exact',dates=[asof]);obs_request['observation_query']=query
+                    from forecast_context import comparison_day
+                    day=comparison_day(q,asof,forecast['target_date'])
+                    obs_request=new_request(request['original_text']);query=blank_query();query.update(sites=[site],variables=['Cyanocell'],mode='exact',dates=[day]);obs_request['observation_query']=query
                     actual=read_observation(obs_request)
-                    if len(actual['rows'])!=1 or actual['rows'][0]['status']!='ok':raise ds.ServiceError('COMPARISON_OBSERVATION_UNAVAILABLE','예측은 산출했지만 기준일의 원본 관측값이 없어 증감량을 계산하지 않았습니다.')
+                    if len(actual['rows'])!=1 or actual['rows'][0]['status']!='ok':raise ds.ServiceError('COMPARISON_OBSERVATION_UNAVAILABLE',f'예측은 산출했지만 {day}의 원본 관측값이 없어 증감량을 계산하지 않았습니다.')
                     o=actual['rows'][0];o['id']=f'O{len(observations)+1}';observations.append(o)
                     before=o['value'];after=forecast['q_cells']['q0.5'];delta=after-before
-                    calculations.append({'id':f'C{len(calculations)+1}','kind':'forecast_calculation','operation':'forecast_vs_observation','site':site,'asof':asof,'target_date':forecast['target_date'],'before':before,'after':after,'delta':delta,'percent':100*delta/before if before else None,'source_ids':[o['id'],forecast['id']]})
+                    calculations.append({'id':f'C{len(calculations)+1}','kind':'forecast_calculation','operation':'forecast_vs_observation','site':site,'asof':asof,'target_date':forecast['target_date'],'observation_date':day,'before':before,'after':after,'delta':delta,'percent':100*delta/before if before else None,'source_ids':[o['id'],forecast['id']]})
             except Exception as exc:
-                failures.append({'site':site,'asof':asof,'code':getattr(exc,'code','FORECAST_ERROR'),'message':str(exc)})
+                from datetime import date,timedelta
+                failed=dict(site=site,asof=asof,code=getattr(exc,'code','FORECAST_ERROR'),message=str(exc))
+                if failed['code'] in ('FORECAST_RANGE','FORECAST_INPUT_MISSING'):
+                    df,_=ds.forecast_frame(site);target=(date.fromisoformat(asof)+timedelta(days=7)).isoformat()
+                    path,_=ds.site_paths(site)
+                    failed.update(target_date=target,row_present=target in df.index,end=str(df.index[-1].date()),
+                                  source=str(path),version=ds.version(path),columns=[c for c in df if c.startswith('Forecast_')])
+                failures.append(failed)
     status='complete' if forecasts and not failures else 'partial' if forecasts else 'unavailable'
     result={'kind':'forecast_result','status':'ok','result_status':status,'forecasts':forecasts,'failures':failures,'query':q,
             'observations':observations,'context_failures':context_failures,'calculations':calculations,'show_stage':bool(re.search(r'단계|Stage',context_text(request),re.I))}
@@ -56,7 +65,7 @@ def render(result):
     lines.extend(render_context(result))
     for c in result.get('calculations',[]):
         delta=c['delta'];direction='증가' if delta>0 else '감소' if delta<0 else '변화 없음';ratio=f" ({fmt(abs(c['percent']),2)}%)" if c['percent'] is not None else ' (기준값이 0이어서 변화율은 계산하지 않음)'
-        lines.append(f"{site_name(c['site'])}의 {c['asof']} 관측값 {fmt(c['before'])} → {c['target_date']} 예측값 {fmt(c['after'])} cells/mL로, {fmt(abs(delta))} cells/mL {direction}{ratio}입니다. 관측값과 예측값의 비교이며 실제 미래 변화를 확인한 값은 아닙니다. [{c['id']}]")
+        lines.append(f"{site_name(c['site'])}의 {c.get('observation_date',c['asof'])} 관측값 {fmt(c['before'])} → {c['target_date']} 예측값 {fmt(c['after'])} cells/mL로, {fmt(abs(delta))} cells/mL {direction}{ratio}입니다. 관측값과 예측값의 비교이며 실제 미래 변화를 확인한 값은 아닙니다. [{c['id']}]")
         sources.append((c['id'],'원본 관측 대비 예측값 계산',str(c['delta'])))
     for o in result.get('observations',[]):sources.append((o['id'],f"원본 관측 CSV · {o['site']} · {o['date']} · {o['column']}",str(o['value'])))
     lines.append('[예측 결과]')

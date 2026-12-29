@@ -22,7 +22,10 @@ def notes(request,evidence):
         types=[classify(s) for s in comparison]
         lines.append('적용 대상 비교: '+', '.join(site_name(s['site'])+' — '+s['label'] for s in types)+'. 등록된 지점 유형을 기준으로 비교했으며, 한 지점에 제시한 농도를 다른 지점의 관측값으로 사용하지 않았습니다.')
         if len({s['category'] for s in types})>1:lines.append('지점 유형이 다르므로 같은 경보 발령 기준과 단계별 조치를 일괄 적용할 수 없습니다. 관찰지점에는 관찰지점의 조사·자료 관리 절차를 확인해야 합니다.')
-    if rule.get('determination')=='not_applicable' and rule.get('reason'):lines.append(rule['reason'])
+    if rule.get('id') and rule.get('reason') and not rule.get('band'):
+        lines.append(rule['reason']+' ['+rule['id']+']')
+    if request['management'].get('reported_predictions') and rule.get('id'):
+        lines.append('다음 주 예측은 실측으로 셀 수 없습니다. 다음 공식 조사에서 같은 기준에 연속으로 해당하는지 확인해야 합니다. ['+rule['id']+']')
     if 'missing_forecast' in ops:
         lines.append('[판단 범위]\n예측 결과가 없는 상황으로 해석했습니다. 현재 관측값은 측정 당시 상태를 설명할 수 있지만, 그것만으로 7일 후 농도나 일별 최고일을 정량적으로 확정할 수 없습니다. 새로운 예측을 대신 실행하지 않았습니다.')
     if re.search(r'낮지만|높지만|발령된\s*상태|예상된다|예측된다',text):

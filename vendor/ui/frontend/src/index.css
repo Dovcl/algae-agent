@@ -1140,6 +1140,33 @@ ul {
   border-radius: 2px;
   background: linear-gradient(var(--chart-band-2) 50%, var(--chart-band-1) 50%);
 }
+.key-band.is-attention {
+  background: var(--chart-band-1);
+}
+/* 관리지침 판정: 질문이 가정한 상태와 입력값에 따른 판단을 나눠 보인다 */
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-default);
+  font-size: 13px;
+  line-height: 19px;
+}
+.verdict > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.verdict dt {
+  color: var(--text-secondary);
+}
+.verdict dd {
+  margin: 0;
+  color: var(--brand-blue-ink);
+  font-weight: 600;
+}
 .chart-notes {
   display: flex;
   flex-direction: column;

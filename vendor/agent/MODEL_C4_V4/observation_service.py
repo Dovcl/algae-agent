@@ -48,7 +48,7 @@ def run_query(request):
             warnings.append(f'{d["name"]}: 요청 기간 일부가 자료 범위({dates[0]}~{min(dates[-1],cutoff)}) 밖입니다.')
         for var in q['variables']:
             if var not in d['columns']:
-                failures.append({'site':site,'variable':var,'code':'OBSERVATION_COLUMN_MISSING','message':f'{d["name"]}: {var}_{site} 관측 열이 없습니다. 다른 지점 자료로 대체하지 않습니다.'});continue
+                failures.append({'site':site,'variable':var,'code':'OBSERVATION_COLUMN_MISSING','dates_present':{day:day in d['rows'] for day in q['dates']},'message':f'{d["name"]}: {var}_{site} 관측 열이 없습니다. 다른 지점 자료로 대체하지 않습니다.'});continue
             if q['mode']=='exact':selected=q['dates']
             elif q['mode']=='latest':
                 valid=[x for x in available if (not q['end'] or x<=q['end']) and d['rows'][x].get(var) is not None]
@@ -78,7 +78,7 @@ def run_query(request):
                 else:
                     value=d['rows'][day].get(var);code='OK' if value is not None else 'OBSERVATION_MISSING'
                 row={'id':f'O{serial}','kind':'observation','site':site,'name':d['name'],'date':day,'variable':var,'unit':d['units'][var],
-                     'value':value,'status':'ok' if code=='OK' else 'empty','code':code,'column':d['columns'][var],'source':d['source'],'version':d['version']}
+                     'row_present':day in d['rows'],'value':value,'status':'ok' if code=='OK' else 'empty','code':code,'column':d['columns'][var],'source':d['source'],'version':d['version']}
                 if code=='DATE_ABSENT':row['adjacent_dates']=sorted(sorted(dates,key=lambda x:abs((date.fromisoformat(x)-date.fromisoformat(day)).days))[:2])
                 rows.append(row);cells.append(row)
             if q['aggregate']!='rows':

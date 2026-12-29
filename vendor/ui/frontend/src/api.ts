@@ -41,7 +41,7 @@ export interface EngineResponse {
 
 /** 엔진 결과(record.evidence)에서 고른 그래프 값. 예측은 중앙값(q0.5)만 온다. */
 export interface Chart {
-  kind: 'forecast' | 'scenario' | 'observation'
+  kind: 'forecast' | 'scenario' | 'observation' | 'guidance'
   site: string
   site_name: string
   site_category: string
@@ -55,6 +55,8 @@ export interface Chart {
   observed: { date: string; value: number | null; ref: string | null; imputed: boolean }[] // value null = 결측
   forecasts: { date: string; value: number; ref: string | null; role: 'base' | 'changed' }[]
   condition: string | null // 조건 변경 문구 (엔진 describe_change)
+  // 관리지침(guidance): 질문에서 제시한 연속 측정값과 엔진 규칙의 단계. 실측 조회값이 아니다.
+  reported?: { values: number[]; band: string; table: string | null } | null
 }
 
 /** 다음 질문이 이어받는 지점·기준일 (엔진 bot.site, bot.asof). */

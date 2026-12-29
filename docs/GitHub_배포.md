@@ -19,14 +19,15 @@ cd "/path/to/Agent_배포"
 python3 scripts/export_sources.py \
   --ui-root "/path/to/Algae_Agent_App" \
   --agent-root "/path/to/LLM_RAG" \
+  --engine-root "/path/to/ALGent" \
   --replace
 ```
 
-위 경로는 실제 개발 폴더로 바꿉니다. `Agent_배포`가 `LLM_RAG` 바로 아래에 있고 `Algae_Agent_App`과 `LLM_RAG`가 같은 부모 폴더에 있으면, 배포 폴더 안에서 `python3 scripts/export_sources.py --replace`로 기본 경로를 사용할 수 있습니다.
+위 경로는 실제 개발 폴더로 바꿉니다. `Agent_배포`가 `LLM_RAG` 바로 아래에 있고 `Algae_Agent_App`과 `LLM_RAG`가 같은 부모 폴더에 있으면, 배포 폴더 안에서 `python3 scripts/export_sources.py --replace`로 기본 경로를 사용할 수 있습니다. 엔진의 기본 경로는 `LLM_RAG/최종에이전트/ALGent`입니다. 다른 판을 묶을 때는 `release_manifest.json`이 있는 엔진 폴더를 `--engine-root`로 지정합니다. 1.3.0은 4.7.5 폴더를 지정해 만들었습니다.
 
-내보내기는 UI와 V4의 필요한 소스, 등록된 실행 자료를 복사하고 출처·해시 목록을 갱신합니다. `--replace`는 기존에 생성한 `vendor/`, `resources/`와 manifest를 갱신하는 옵션이므로, 이 폴더를 직접 수정했다면 먼저 별도로 보관하세요. 원본 폴더의 `.env`를 복사하지 않습니다. 배포 환경용 경로·Ollama 연결 설정은 복사본에만 적용합니다.
+내보내기는 UI와 엔진의 필요한 소스, 등록된 실행 자료를 복사하고 출처·해시 목록을 갱신합니다. `--replace`는 기존에 생성한 `vendor/`, `resources/`와 manifest를 갱신하는 옵션이므로, 이 폴더를 직접 수정했다면 먼저 별도로 보관하세요. 원본 폴더의 `.env`를 복사하지 않습니다. 배포 환경용 경로·Ollama 연결 설정은 복사본에만 적용합니다.
 
-1.1.0부터 배포 전용 단계 알림, 모델 호출 시간 예산과 CPU 옵션은 `scripts/engine/`의 변경을 반영해 재현합니다. 원본 V4가 달라져 패치가 맞지 않으면 내보내기는 중단됩니다. 엔진 회귀 시험과 `tests/test_engine_runtime.py`를 배포용 에이전트 Python으로 함께 검증하세요.
+1.1.0부터 배포 전용 단계 알림, 모델 호출 시간 예산과 CPU 옵션은 `scripts/engine/`의 변경을 반영해 재현합니다. 원본 엔진이 달라져 패치가 맞지 않으면 내보내기는 중단됩니다. 엔진 회귀 시험과 `tests/test_engine_runtime.py`를 배포용 에이전트 Python으로 함께 검증하세요.
 
 갱신 뒤에는 `SOURCE_MANIFEST.json`, 자료 manifest, 변경된 `vendor/` 차이를 검토하세요. 실행 결과나 임시 파일을 수동으로 `vendor/` 안에 넣지 않습니다. 원본 소스의 의미나 의존성이 달라졌다면 단순히 새 파일을 복사했다고 호환성이 검증된 것은 아닙니다.
 

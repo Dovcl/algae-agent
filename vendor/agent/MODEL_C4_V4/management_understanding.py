@@ -15,6 +15,21 @@ def _reference_candidates(record,source,site):
     else:items=ev.get('forecasts') or [ev.get('forecast')]
     return [x for x in items if x and x.get('status')=='ok' and (not site or x.get('site')==site)]
 
+def stated_pair(text):
+    from measurement_contract import concentration_numbers
+    if not (re.search(MG,text) and re.search('실측|관측|측정',text) and re.search('예측|전망',text)):return None
+    observed=[];predicted=[];end=0
+    for item in concentration_numbers(text):
+        match,value,unit=item
+        if unit not in ('cells/mL','cells/L'):continue
+        prefix=text[end:match.start()]
+        roles=re.findall('예측|전망|관측|실측|측정',prefix)
+        is_prediction=(roles and roles[-1] in ('예측','전망')) or re.match(r'\s*(?:로|으로)?\s*예측',text[match.end():])
+        (predicted if is_prediction else observed).append(item)
+        end=match.end()
+    return (observed,predicted) if observed and predicted else None
+
+
 def parse_management(text,state,clock):
     from question_understanding import DATE_RE,FUTURE,parse_changes,variable_mentions,_dates,slot_only
     from observation_understanding import site_mentions,variable_names
@@ -25,10 +40,11 @@ def parse_management(text,state,clock):
     names=site_mentions(text);mentions=list(dict.fromkeys(v for _,_,v in variable_mentions(text)))
     # Combined data/model work is handled by the shared planner; never convert a
     # conditional model-input change into a supplied concentration.
-    edits=parse_changes(text)
+    pair=stated_pair(text)
+    edits=[] if pair else parse_changes(text)
     stated_measurements=bool(explicit and re.search(r'측정|관측|연속',text) and not re.search(r'%|퍼센트|다음\s*주|예측',text) and all(c['variable']=='Cyanocell' and c['unit']=='cells/mL' for c in edits))
     if edits and not stated_measurements and (any(c['variable']!='Cyanocell' or c['operation']!='set' for c in edits) or re.search(FUTURE,text)) and (not old or re.search(FUTURE,text)):return None
-    if re.search(FUTURE,text) and re.search(r'예측|예보|다음\s*주|뒤|후',text):return None
+    if not pair and re.search(FUTURE,text) and re.search(r'예측|예보|다음\s*주|뒤|후',text):return None
     if re.search(r'관측|조회|실측|측정',text) and not explicit and not (old and slot_only(text)):return None
     follow=bool(prior and not new_topic and (re.search(r'그럼|그\s*결과|그\s*예측|그\s*관측|그\s*조건|거기|그\s*지점|같은|그날|문서.*기준|규정.*기준',text) or
           (old and (slot_only(text) or canonical_unit(text.strip()) or names or mentions or numbers(DATE_RE.sub(' ',text)) or re.search(r'농도|단위|기준|그대로|다시',text)))))
@@ -63,6 +79,8 @@ def parse_management(text,state,clock):
     elif reported_count is not None:m['reported_consecutive_count']=reported_count
     current=re.search(r'(관심|경계|조류\s*대발생)(?:\s*경보)?(?:가|이)?\s*발령(?:된|돼|되어)',text)
     if current:m['current_stage']=current[1].replace(' ','')
+    if re.search(r'경보(?:가|는)?\s*발령(?:되지\s*않|되지\s*못)|발령\s*중인\s*(?:조류)?경보(?:가|는)?\s*없|경보\s*미발령|경보가\s*없는',text):
+        m['current_stage']='없음'
     from management_evidence import requested_scope
     stage,segment,topic=requested_scope(text)
     if stage:m['requested_stage']=stage
@@ -88,9 +106,15 @@ def parse_management(text,state,clock):
     qtext=DATE_RE.sub(' ',text)
     qtext=re.sub(r'\d+\s*회',lambda m:' '*len(m[0]),qtext)
     quantities=concentration_numbers(text)
+    if pair:
+        quantities,forecasts=pair
+        m['reported_predictions']=[match[0] for match,v,u in forecasts]
+        if len(quantities)==1 and reported_count is None:reported_count=1
+        m['reported_consecutive_count']=reported_count or 1
+        r['notices'].append('제시된 예측값은 연속 실측 횟수에 포함하지 않았습니다.')
     if quantities and reported_count is None:m.pop('reported_consecutive_count',None)
     sequence=bool(len(quantities)>1 and ordered_measurements and set(mentions)<= {'Cyanocell'} and any(u in ('cells/mL','cells/L') for _,_,u in quantities))
-    if sequence and not count and re.search(r'지난.*이번|이전.*이번',text):m['reported_consecutive_count']=len(quantities)
+    if sequence and reported_count is None:m['reported_consecutive_count']=len(quantities)
     if sequence and reported_count is not None and reported_count!=len(quantities):issue(r,'MEASUREMENT_COUNT_MISMATCH','/supplied_values','연속 측정 횟수와 제시한 값의 개수가 다릅니다. 관측 순서와 값을 확인해 주세요.')
     if old and follow and not quantities and not policy_edit and not dates and not names and re.search(r'농도|값',text) and re.search(r'바꿔|수정|변경',text):
         issue(r,'UNRESOLVED_VALUE_CHANGE','/supplied_values','변경할 농도 값과 단위를 알려주세요. 이전 값으로 다시 실행하지 않았습니다.')

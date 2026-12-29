@@ -39,7 +39,7 @@ def calculate(result):
                 add('threshold',[f['id']],value=v,threshold=bound,operator=t['operator'],passed=passed,**scope)
         if 'ratio_observation' in ops:
             c=next((c for c in result.get('calculations',[]) if c['site']==f['site'] and c['asof']==f['asof']),None)
-            if c:add('ratio_observation',c['source_ids'],numerator=v,denominator=c['before'],ratio=v/c['before'] if c['before'] else None,**scope)
+            if c:add('ratio_observation',c['source_ids'],observation_date=c.get('observation_date',f['asof']),numerator=v,denominator=c['before'],ratio=v/c['before'] if c['before'] else None,**scope)
     if len(q['asof_dates'])>1 and 'compare_dates' in ops:
         from itertools import combinations
         for site in q['sites']:
@@ -66,8 +66,8 @@ def render(items):
             op={'ge':'이상','gt':'초과','le':'이하','lt':'미만'}[c['operator']]
             line=f"{label}: {c['target_date']} 예측값 {fmt(c['value'])} cells/mL는 {fmt(c['threshold'],2)} cells/mL {op} 조건을 {'충족합니다' if c['passed'] else '충족하지 않습니다'}. 반올림 전 예측값으로 비교했습니다."
         elif c['operation']=='ratio_observation':
-            ratio=(fmt(c['ratio'],4)+'배입니다') if c['ratio'] is not None else '기준일 관측값이 0이므로 배수를 정의할 수 없습니다'
-            line=f"{label}: {c['target_date']} 예측값은 기준일 관측값({fmt(c['denominator'])} cells/mL) 대비 {ratio}. 배수는 반올림 전 예측값으로 계산했습니다."
+            ratio=(fmt(c['ratio'],4)+'배입니다') if c['ratio'] is not None else '비교 관측값이 0이므로 배수를 정의할 수 없습니다'
+            line=f"{label}: {c['target_date']} 예측값은 {c.get('observation_date',c['asof'])} 관측값({fmt(c['denominator'])} cells/mL) 대비 {ratio}. 배수는 반올림 전 예측값으로 계산했습니다."
         elif c['operation']=='site_difference':
             line=f"{label} · {c['target_date']} 대상: {site_name(c['other_site'])} 예측 {fmt(c['after'])} − {site_name(c['site'])} 예측 {fmt(c['before'])} = {fmt(c['delta'])} cells/mL."
         else:

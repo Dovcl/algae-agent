@@ -23,17 +23,27 @@ const GENERATION: Record<string, { label: string; tone: string }> = {
   unverified: { label: '미검증 초안', tone: 'warn' },
   evidence_only: { label: '확보한 근거만 제공', tone: 'warn' },
   failed: { label: '답변 생성 실패', tone: 'danger' },
+  binding_incomplete: { label: '일부 항목 확인 못함', tone: 'warn' },
 }
 
+/** 문장까지 근거와 대조를 마친 답변 (엔진 4.7부터 constrained_generation·reviewed_structured 추가) */
+const REVIEWED = new Set(['generated', 'constrained_generation', 'reviewed_structured'])
+
+/** 모델 문장 대신 도구 결과로 구성한 답변. 사유가 있으면 모델 작성·검토가 끝나지 못한 것이다. */
+const direct = (r: EngineResponse) => r.generation_status === 'verified_structured' && !!r.generation_reason
+
 export function retryableAnswer(r: EngineResponse) {
-  return !!GENERATION[r.generation_status ?? '']
+  return !!GENERATION[r.generation_status ?? ''] || direct(r)
 }
 
 export function answerStatus(r: EngineResponse) {
   if (r.generation_status === 'evidence_only' && !r.evidence_available) {
     return { label: '답변에 필요한 근거를 확보하지 못함', tone: 'warn' }
   }
-  if (r.generation_status === 'generated' && r.result_status === 'answered') {
+  if (direct(r) && r.result_status === 'answered') {
+    return { label: '조회·계산 결과로 구성한 답변', tone: 'warn' }
+  }
+  if (REVIEWED.has(r.generation_status ?? '') && r.result_status === 'answered') {
     return { label: '검증된 답변', tone: 'muted' }
   }
   return GENERATION[r.generation_status ?? ''] ?? STATUS[r.result_status]

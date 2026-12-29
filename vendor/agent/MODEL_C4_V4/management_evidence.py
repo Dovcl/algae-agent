@@ -35,4 +35,12 @@ def verified_sections(request,values,index,manifest):
         if original['published']>request['time']['policy_asof']:continue
         if original['doc'] not in manifest['documents']:raise ServiceError('SECTION_UNREGISTERED','등록되지 않은 문서의 구절은 사용할 수 없습니다.')
         sections.append(dict(original,text=section['text'],selection_strategy='verified_section',section_stage=stage,section_segment=segment))
+    from request_types import context_text
+    if re.search('조사\\s*기관|물환경연구소|시료|독소',context_text(request)) and segment=='water_intake':
+        ref=json.loads((config.MODEL_DIR/'specs/actor_section.json').read_text())
+        row=next((x for x in index.rows if all(x[k]==ref[k] for k in ('doc','page','part'))),None)
+        if row and row['doc'] in manifest['documents'] and row['published']<=request['time']['policy_asof']:
+            if hashlib.sha256(row['text'].encode()).hexdigest()!=ref['sha256']:
+                raise ServiceError('SECTION_STALE','조사기관 업무 원문 해시 불일치')
+            sections.append(dict(row,selection_strategy='verified_section',section_stage='all',section_segment=segment,section_topics=['roles']))
     return sections

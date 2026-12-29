@@ -14,7 +14,7 @@ from request_types import new_request, issue, provenance, today, VARIABLES, vali
 DATE_RE=re.compile(r'(20\d{2})\s*(?:[-./]|년)\s*(\d{1,2})\s*(?:[-./]|월)\s*(\d{1,2})\s*일?')
 NUM=r'[-+]?\d[\d,]*(?:\.\d+)?'
 ALIASES={
- 'Forecast_Temp':r'예보\s*최고기온|최고\s*기온|Forecast_Temp',
+ 'Forecast_Temp':r'예보\s*(?:최고\s*)?기온|(?:최고\s*)?기온\s*예보(?:값)?|최고\s*기온|Forecast_Temp',
  'WT':r'수온|물\s*온도|(?<![A-Za-z])WT(?![A-Za-z])',
  'Chla':r'클로로필\s*-?\s*a|클로로필|Chla', 'TP':r'총\s*인|(?<![A-Za-z])TP(?![A-Za-z])',
  'TN':r'총\s*질소|(?<![A-Za-z])TN(?![A-Za-z])', 'Temp':r'대기\s*온도|기온|(?<![A-Za-z_])Temp(?![A-Za-z])',

@@ -13,12 +13,15 @@ def count_info(text):
             count=WORD_COUNT[m[1]] if m[1] in WORD_COUNT else int(m[1]);break
     if re.search(r'단회',text):count=1
     ordered=bool(re.search(r'연속|연달|차례로|순서대로|순으로|지난.*이번|이전.*이번',text) or count and count>1)
+    rounds=list(dict.fromkeys(int(n) for n in re.findall(r'(\d+)\s*차(?!례)',text)))
+    if len(rounds)>1 and rounds==list(range(1,len(rounds)+1)):ordered=True
     return count,ordered
 
 def concentration_numbers(text):
     from question_understanding import DATE_RE
     masked=DATE_RE.sub(lambda m:' '*len(m[0]),text)
     masked=re.sub(COUNT,lambda m:' '*len(m[0]),masked)
+    masked=re.sub(r'\d+\s*차(?!례)',lambda m:' '*len(m[0]),masked)
     return numbers(masked)
 
 def site_spans(text):

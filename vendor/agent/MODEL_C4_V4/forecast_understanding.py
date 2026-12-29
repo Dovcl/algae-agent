@@ -15,7 +15,7 @@ def explicit_date_roles(text):
     roles={};conflicts=[]
     for match in DATE_RE.finditer(text):
         before=text[max(0,match.start()-16):match.start()];after=text[match.end():match.end()+12]
-        role='asof' if re.search(r'기준(?:일|날짜)?\s*(?:은|는|:|이|을|를)?\s*$',before) else 'target' if re.search(r'(?:대상일|목표일|예측일)\s*(?:은|는|:|이|을|를)?\s*$',before) else 'asof' if re.match(r'\s*(?:을|를)?\s*기준',after) else 'target' if re.match(r'\s*(?:을|를)?\s*(?:예측\s*)?(?:대상일|목표일)',after) else None
+        role='asof' if re.search(r'기준(?:일|날짜)?\s*(?:은|는|:|이|을|를)?\s*$',before) else 'target' if re.search(r'(?:대상일|목표일|예측일)\s*(?:은|는|:|이|을|를)?\s*$',before) else 'asof' if re.match(r'\s*(?:을|를)?\s*기준',after) else 'target' if re.match(r'\s*(?:을|를)?\s*(?:예측\s*)?(?:대상일|대상으로|목표일)',after) else None
         if role=='asof' and 'asof' in roles and re.search(r'DATE\s*기준\s*$',DATE_RE.sub('DATE',before)):role=None
         if role:
             try:value=date(*map(int,match.groups())).isoformat()
@@ -107,9 +107,17 @@ def parse_forecast(text,state,clock,default_asof=None,semantic_forecast=False,al
         provenance(r,'/forecast_query/asof_dates',text,transformation='confirmed_asof_shift')
     elif values or re.search(r'기준일.*그대로|같은\s*기준일|기준일.*(?:일주일|한\s*주|7\s*일).*바꿔|다음\s*기준일',text):q.pop('pending_time_shift',None)
     role_dates,conflicts=explicit_date_roles(text)
+    if compare_observed:
+        from forecast_context import comparison_role
+        role=comparison_role(text)
+        q['comparison_date']=role
+        if role in values and len(values)>1 and role not in role_dates.values():
+            values.remove(role)
+
     comparing_dates=bool(len(values)>1 and re.search(r'비교|달라|차이',text) and re.search(r'각각|각기|기준일별|기준.*기준',text))
     if conflicts and not comparing_dates and not re.search(r'각각|각기|기준일별|여러\s*기준일',text):issue(r,'CONFLICTING_DATE_ROLES','/forecast_query','기준일이나 대상일이 중복 지정됐습니다. 각각 기준일로 쓸지, 단일 기준일·대상일인지 알려주세요.')
     target_only=bool(re.search(r'대상일|목표일|예측\s*대상|예측일',text)) and not re.search(r'기준일|기준으로|기준',text)
+    if len(values)==1 and role_dates:target_only='target' in role_dates
     if completed_partial:target_only=pending_partial['role']=='target'
     if values:
         if len(values)>1 and (comparing_dates or re.search(r'각각|각기|기준일별|여러\s*기준일',text)):q['asof_dates']=values;q['target_date']=None
@@ -133,7 +141,7 @@ def parse_forecast(text,state,clock,default_asof=None,semantic_forecast=False,al
     if q.get('pending_time_shift'):issue(r,'AMBIGUOUS_TIME','/forecast_query','예측 기준일 이동 여부를 확인해 주세요. “네”, 날짜 또는 “같은 기준일”로 알려주세요.')
     if is_prior and time_change_requested(text) and not values and q['asof_dates']==original_dates and not q.get('pending_time_shift') and not re.search('같은\s*기준일|그대로',text):
         issue(r,'UNRESOLVED_TIME_CHANGE','/forecast_query','기준일 변경을 해석하지 못했습니다. 날짜 또는 “다음 기준일”로 알려주세요. 이전 조건으로 다시 예측하지 않았습니다.')
-    rank=bool(re.search(r'가장.*(?:높|클|큰)|우선.*관리|관리.*우선|최고|높은\s*순|큰\s*순|순위|더\s*많이.*증가',text))
+    rank=bool(re.search(r'가장.*(?:높|클|큰)|우선.*관리|관리.*우선|최고(?!\s*기온)|높은\s*순|큰\s*순|순위|더\s*많이.*증가',text))
     screen_new=bool(re.search(r'현재.*(?:낮|높).*?(?:증가|감소)',text) and re.search(FUTURE,text))
     if screen_new or q.get('screen'):
         if screen_new:q['screen']={'direction':'decrease' if re.search(r'감소',text) else 'increase'}
@@ -164,8 +172,14 @@ def parse_forecast(text,state,clock,default_asof=None,semantic_forecast=False,al
     if re.search(r'다음\s*주\s*[월화수목금토일]요일',text):issue(r,'HORIZON_UNSUPPORTED','/forecast_query','요일 지정 예측은 지원하지 않습니다. 현재 모델은 기준일의 정확히 7일 뒤만 예측합니다. 기준일·대상일 날짜를 알려주세요.','unsupported')
     if re.search(r'학습\s*기간.*재현|학습.*포함.*(?:허용|재현)|재현\s*실험|과거\s*재현',text):q['history_policy']='training_replay'
     elif re.search(r'독립\s*(평가|예측)|재현\s*말고',text):q['history_policy']='independent'
-    if variables and any(v!='Cyanocell' for v in variables) and not allow_management:
+    extra=[v for v in variables if v!='Cyanocell']
+    input_detail=('Cyanocell' in variables and
+                  (set(extra)=={'Forecast_Temp'} or re.search(r'입력|실측|관측|예보값|사용할|참고',text)))
+    if extra and not input_detail and not allow_management:
         r['target_variable']=variables[0];issue(r,'TARGET_UNSUPPORTED','/target_variable','현재 TFT의 예측 대상은 유해남조류 세포수입니다. 수온·TN·TP 등은 입력 변수이며 직접 예측하지 않습니다.','unsupported')
+    if input_detail and not allow_management and not re.search('실측.*(?:사용|입력|가능)',text):
+        context_vars=[v for v in extra if v!='Forecast_Temp']
+        if context_vars:q['context_variables']=context_vars
     for code,msg in validate_query(q):issue(r,code,'/forecast_query',msg,'unsupported' if code in ('HORIZON_UNSUPPORTED','FORECAST_TOO_LARGE') else 'clarify')
     if q['site_candidates'] and not any(i['code'] in ('AMBIGUOUS_SITE','AMBIGUOUS_REFERENCE_SITE') for i in r['issues']):issue(r,'AMBIGUOUS_SITE','/forecast_query/sites','예측할 지점을 확인해 주세요.')
     if re.search(r'비교\s*(?:없이|말고)|기본\s*예측|예측(?:값)?\s*만',text):

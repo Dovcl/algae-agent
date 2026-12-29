@@ -26,7 +26,7 @@ def displayed_scalar(value, unit, source_id, facts, default):
                 matches.append(abs(literal))
     if not matches:return default
     selected=min(matches,key=lambda v:abs(abs(raw)-v))
-    return str((-selected if raw<0 else selected).normalize())
+    return format((-selected if raw<0 else selected).normalize(),'f')
 
 
 def provenance(evidence):
@@ -91,18 +91,20 @@ def required_results(request, evidence, facts):
         from request_types import context_text
         question=context_text(request) if 'provenance' in request else request.get('original_text','')
         rate=bool(re.search(r'변화율|증감률|증가율|감소율|몇\s*(?:%|퍼센트|프로)',question))
-        difference=bool(re.search(r'차이|변화량|증감량',question))
+        difference=bool(re.search(r'차이|변화량|증감량|얼마나\s*(?:달라|변하|증가|감소)',question))
         cs=result.get('comparisons',[]) or ([evidence['comparison']] if evidence.get('comparison') else [])
         if derived:
             for c in derived:calculation(c)
             covered.add('scenario')
         elif (rate or difference) and cs:
+            if re.search(r'(?:예측값|예측치|예측 결과)(?!\s*(?:차이|변화량|증감량|변화율))',question):
+                for f in changed:add(f['id'],scalar(f['id'],f['q_cells']['q0.5'],default=fmt(f['q_cells']['q0.5'])))
             for c in cs:
                 value=c.get('relative_percent',c.get('percent')) if rate else c.get('delta')
                 add(c['id'],scalar(c['id'],value,'%' if rate else 'cells/mL') if value is not None else '')
             covered.add('scenario')
         elif changed:
-            for f in changed:add(f['id'],fmt(f['q_cells']['q0.5'])+' cells/mL')
+            for f in changed:add(f['id'],scalar(f['id'],f['q_cells']['q0.5'],default=fmt(f['q_cells']['q0.5'])))
             covered.add('scenario')
     if 'forecast' in tasks:
         result=evidence.get('forecast_result') or {}
@@ -121,7 +123,12 @@ def required_results(request, evidence, facts):
         rules=[item['rule'] for item in batch.get('items',[])]
         if evidence.get('rule'):rules.append(evidence['rule'])
         for rule in rules:
-            if rule.get('id'):add(rule['id'])
+            key=rule.get('id')
+            if key and (rule.get('reason') or rule.get('band')):
+                statement=rule.get('reason') or rule['band']
+                if not any(key in f['source_ids'] for f in facts):
+                    facts.append({'text':statement+' ['+key+']','source_ids':[key]})
+                add(key,statement)
         # The semantic reviewer verifies conditions, actors and actual actions;
         # numeric recitation of user-supplied inputs cannot prove those things.
         docs=[d['id'] for d in evidence.get('documents',[])]

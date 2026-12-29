@@ -118,7 +118,7 @@ export function AnswersPage({ next }: { next: ReactNode }) {
         <Row title="답변의 근거">
           <p>답변에 나온 수치와 문서는 “상세 근거”에서 확인합니다.</p>
           <p>
-            “미검증 초안”이나 “확보한 근거만 제공”이 보이면, 실제로 조회된 관측값이나 문서 발췌를 상세 근거에서 확인하세요.
+            “조회·계산 결과로 구성한 답변”은 언어모델의 문장 대신 조회하고 계산한 값으로 채운 답변입니다. “일부 항목 확인 못함”이나 “답변 생성 실패”가 보이면 확보한 자료를 상세 근거에서 확인하세요.
           </p>
         </Row>
         <Row title="단위">
@@ -254,7 +254,7 @@ export function GuidePage() {
       </div>
       <div className="manual-intro is-second">
         <h2>사용한 자료</h2>
-        <p className="manual-lead">ALGent 1.2.0, 예측 모델 C4 V4 기준입니다.</p>
+        <p className="manual-lead">ALGent 1.3.0, 답변 엔진 4.7.5 기준입니다.</p>
       </div>
       <div className="manual-rows">
         <Row title="관리 문서">

@@ -1,6 +1,21 @@
 """Bind each stated feature to its own quantity, shared predicate and input scope."""
 import math,re
 
+def spatial_sources(text):
+    from measurement_contract import site_spans
+    return [(a,b,site) for a,b,site in site_spans(text)
+            if re.search(r'상류(?:\s*지점)?\s*$',text[:a])
+            and re.match(r'\s*(?:지점)?\s*(?:의|에서)?\s*(?:방류량|수위|WL|Discharge)',text[b:],re.I)]
+
+
+def prediction_sites(text):
+    from observation_understanding import site_mentions
+    from measurement_contract import site_spans
+    sources=spatial_sources(text)
+    if not sources:return site_mentions(text)
+    return list(dict.fromkeys(site for a,b,site in site_spans(text) if (a,b,site) not in sources))
+
+
 def parse(text):
     from question_understanding import variable_mentions,change_quantities,ASSUME,HISTORY
     from quantity_parsing import normalize
@@ -23,6 +38,14 @@ def parse(text):
         before=text[max(0,start-15):start]
         if var!='Forecast_Temp' and re.search(r'다음\s*주\s*$',before):period='target_week'
         scope='all_matching' if var not in ('WL','Discharge') or re.search(r'(?:전체|모든).*열|상류와.*지점|상류·지점',text) else 'site' if re.search(r'지점만|지점\s*자체|해당\s*지점',text) else 'upstream' if '상류' in text else 'unknown'
+        source_start=start
+        if var in ('WL','Discharge') and scope!='all_matching':
+            clause=re.split(r'[,;]|하고|시키고|올리고|줄이고|낮추고',text[:start])[-1]
+            marker=list(re.finditer(r'자체|상류|지점만|해당\s*지점',clause))
+            if marker:scope='upstream' if marker[-1][0]=='상류' else 'site'
+            for a,b,site in spatial_sources(text):
+                if b<=start and re.fullmatch(r'\s*(?:지점)?\s*(?:의|에서)?\s*',text[b:start]):
+                    source_start=text.rfind('상류',0,a);scope='upstream'
         special=None
         if not quantities and var=='Cyanocell' and re.search(r'절반|반\s*수준',segment):special=('mul',.5,'ratio')
         if not quantities and var=='Prec' and re.search(r'(?:이|가|은|는)?\s*(?:없|내리지\s*않)',segment):special=('set',0.,'mm')
@@ -56,5 +79,5 @@ def parse(text):
                     v,unit=normalize(v,unit,var)
                 entries.append((op,v,unit))
         for op,v,unit in entries:
-            result.append({'variable':var,'operation':op,'value':v if math.isfinite(v) else None,'unit':unit,'period':period,'date':None,'column_scope':scope,'raw_text':text[start:source_end]})
+            result.append({'variable':var,'operation':op,'value':v if math.isfinite(v) else None,'unit':unit,'period':period,'date':None,'column_scope':scope,'raw_text':text[source_start:source_end]})
     return result

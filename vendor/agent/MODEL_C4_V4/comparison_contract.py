@@ -22,7 +22,7 @@ def interpret(text):
         operations.append('delta_difference')
     elif re.search(r'(?:조건|경우|대안).*(?:간|사이|두).*차이|예측\s*값(?:의|\s|간|사이)*차이',text) and not re.search(r'기존|기본|변경\s*전',text):
         operations.append('prediction_difference')
-    if not operations and '비교' in text:operations.extend(['case_argmin','case_argmax'])
+    if not operations and '비교' in text and not re.search(r'기존|기본|변경\s*전',text):operations.extend(['case_argmin','case_argmax'])
     return {'operations':list(dict.fromkeys(operations)),'evidence_quote':text}
 
 def calculate(result):

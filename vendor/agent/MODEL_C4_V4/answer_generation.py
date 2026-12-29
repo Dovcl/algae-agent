@@ -19,9 +19,24 @@ SELECT_SYSTEM='''사용자 질문에 답하는 문서 근거를 최대 3개 선�
 def fmt(n,digits=0):
     return format(Decimal(str(n)).quantize(Decimal(1).scaleb(-digits),rounding=ROUND_HALF_UP),f',.{digits}f')
 
+def scenario_value(n,peers=()):
+    # Preserve sub-unit separations when both predictions round to the same integer.
+    value=fmt(n,6).rstrip('0').rstrip('.')
+    if (n!=0 and value=='0') or any(x!=n and fmt(x,6)==fmt(n,6) for x in peers):
+        return quantity(n,None)
+    return value
+
+
+def scenario_percent(n,digits=1):
+    shown=fmt(n,digits)
+    if n!=0 and Decimal(shown.replace(',',''))==0:
+        return format(Decimal(format(n,'.5g')),'f')
+    return shown
+
+
 def fmt_delta(n):
     if n == 0:return '0'
-    return format(float(n),'.4g') if abs(n)<1 else fmt(n)
+    return format(Decimal(format(float(n),'.4g')),'f') if abs(n)<1 else fmt(n)
 
 
 def quantity(value,var):
@@ -64,10 +79,12 @@ def generate(request,execution,selector=None):
         batch_lines,batch_sources=render(ev['forecast_result']);lines.extend(batch_lines);sources.extend(batch_sources)
         lines.extend(request.get('notices',[]));f=None
     if scn:lines.append(applied_conditions(scn))
+    peers=[x['q_cells']['q0.5'] for x in (f,scn) if x]
     for forecast in [x for x in (f,scn) if x]:
         q=forecast['q_cells'];label='조건 변경 후' if forecast is scn else '기준'
-        lines.append(f"{name}, {forecast['asof']} 기준 **{forecast['target_date']} {label} 예측값은 {fmt(q['q0.5'])} cells/mL**입니다. [{forecast['id']}]")
-        sources.append((forecast['id'],f"TFT · {forecast['target_date']}",f"예측값 {fmt(q['q0.5'])} cells/mL"))
+        shown=scenario_value(q['q0.5'],peers) if scn else fmt(q['q0.5'])
+        lines.append(f"{name}, {forecast['asof']} 기준 **{forecast['target_date']} {label} 예측값은 {shown} cells/mL**입니다. [{forecast['id']}]")
+        sources.append((forecast['id'],f"TFT · {forecast['target_date']}",f"예측값 {shown} cells/mL"))
         if forecast.get('encoder_weeks'):lines.append('입력 관측일: '+', '.join(x['date'] for x in forecast['encoder_weeks']))
         if forecast.get('known_future_inputs'):lines.append('실제 사용한 대상 주 예보 입력: '+', '.join(f'{k}={v:g}' for k,v in forecast['known_future_inputs'].items()))
         if forecast.get('model_version') and forecast.get('data_version'):lines.append('자료 버전: '+forecast['data_version'][:12]+' · 모델 버전: '+forecast['model_version'][:12]+' · 전처리: '+forecast.get('preprocessing_version','legacy-v2'))
@@ -75,13 +92,13 @@ def generate(request,execution,selector=None):
         if forecast.get('imputed_input_cells'):lines.append(f"입력 결측 {len(forecast['imputed_input_cells'])}개 셀을 보완했습니다. 위치와 값은 근거 패킷에 기록했습니다.")
         if forecast.get('column_aliases'):lines.append('등록된 동일 지점 열 이름 보정: '+', '.join(f'{a} → {b}' for a,b in forecast['column_aliases'].items()))
     if f or scn:
-        lines.append('예측 수치는 표시할 때 정수로 반올림했습니다. 현재 모델은 성능 재현이 확인되지 않은 연구용 잠정값이며, 예보 발행시각도 검증되지 않았습니다.')
+        lines.append(('비교는 반올림 전 예측값으로 계산했습니다. ' if scn else '예측 수치는 표시할 때 정수로 반올림했습니다. ')+'현재 모델은 성능 재현이 확인되지 않은 연구용 잠정값이며, 예보 발행시각도 검증되지 않았습니다.')
         if '단계' in context_text(request) or 'Stage' in context_text(request):
             if f and scn:lines.append(f"모델 Stage는 기준 {f['stage']} → 조건 변경 {scn['stage']}입니다. 공식 조류경보 발령 단계의 변화가 아닙니다.")
             else:lines.append(f"모델 Stage는 {(scn or f)['stage']}입니다. 공식 조류경보 단계와는 별도입니다.")
     comparison=ev.get('comparison')
     if comparison:
-        pct=comparison['relative_percent'];tail=f" ({fmt(pct,1)}%)" if pct is not None else ' (기준값이 0이므로 변화율은 계산하지 않음)'
+        pct=comparison['relative_percent'];tail=f" ({scenario_percent(pct)}%)" if pct is not None else ' (기준값이 0이므로 변화율은 계산하지 않음)'
         lines.append(f"기준 대비 예측값 차이는 {fmt_delta(comparison['delta'])} cells/mL{tail}입니다. [C1]")
         lines.append('이는 나머지 입력을 유지한 모델 민감도 실험이며, 실제 환경에서의 인과효과를 의미하지 않습니다.')
         sources.append(('C1','코드 계산 · F2−F1',str(comparison['delta'])))

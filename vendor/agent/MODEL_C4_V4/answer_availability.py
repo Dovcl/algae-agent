@@ -81,15 +81,6 @@ def available_publication(context, attempts):
             'validation_passed':False}
 
 def publish(record,base_check):
-    generation=record['answer_generation']
-    publication=available_publication(generation['context'],generation['attempts'])
-    generation['status']=publication['status'];generation['publication']=publication
-    generation['validation']={'passed':False,'published':True,'status':publication['status']}
-    record['status']='partial'
-    record['answer_method']={'unverified':'exaone_unverified_draft','partial_response':'exaone_partial_response',
-                             'evidence_only':'evidence_direct_display'}[publication['status']]
-    record['available_answer']=publication['text']
-    record['display_text']=publication['text'];record['answer']['answer']=publication['text']
-    record['answer']['recommendations']=[];record['answer']['evidence']=[]
-    record.pop('grounded_answer',None);record.pop('generated_citations',None);record.pop('generated_citation_ids',None)
-    record['final_validation']=dict(base_check,grounded_generation=generation['validation'])
+    """Compatibility entry point now fails closed. Candidate recovery is audit only."""
+    from grounded_response import fail_answer
+    return fail_answer(record,base_check)

@@ -111,10 +111,10 @@ index d5a01bc..f1682f1 100644
                      failure='CONTROLLER_ERRORS';break
          if audit['status']!='completed':
 diff --git a/vendor/agent/MODEL_C4_V4/answer_generation.py b/vendor/agent/MODEL_C4_V4/answer_generation.py
-index 7cb3924..b11ab8d 100644
+index 37ebce0..5b31967 100644
 --- a/vendor/agent/MODEL_C4_V4/answer_generation.py
 +++ b/vendor/agent/MODEL_C4_V4/answer_generation.py
-@@ -28,6 +28,11 @@ def quantity(value,var):
+@@ -43,6 +43,11 @@ def quantity(value,var):
      rendered=format(Decimal(str(value)),',f')
      return rendered.rstrip('0').rstrip('.') if '.' in rendered else rendered
  
@@ -126,7 +126,7 @@ index 7cb3924..b11ab8d 100644
  def generate(request,execution,selector=None):
      packet=execution['packet'];ev=packet['evidence'];lines=[];sources=[];recommendations=[]
      raw=[];tokens={'prompt':0,'output':0};fallback=False
-@@ -46,7 +51,7 @@ def generate(request,execution,selector=None):
+@@ -61,7 +66,7 @@ def generate(request,execution,selector=None):
          lines.extend(request.get('notices',[]))
      for o in ([] if ev.get('observation_result') or ev.get('forecast_result') else ev.get('observations',[])):
          if o.get('status')=='ok':
@@ -136,7 +136,7 @@ index 7cb3924..b11ab8d 100644
          elif o.get('code')=='DATE_ABSENT':lines.append(f"{name}의 {o['date']}에는 관측 행이 없습니다. 인접 관측일은 {', '.join(o.get('adjacent_dates',[]))}입니다. 다른 날짜의 값으로 대체하지 않았습니다.")
          else:lines.append(f"{name}의 {o.get('date') or '해당 시점'} {VARIABLES[o['variable']][0]} 관측값은 결측이거나 조회할 수 없습니다.")
 diff --git a/vendor/agent/MODEL_C4_V4/assistant.py b/vendor/agent/MODEL_C4_V4/assistant.py
-index 6c7685b..82ac01f 100644
+index 6f6f1e8..4bbcf8d 100644
 --- a/vendor/agent/MODEL_C4_V4/assistant.py
 +++ b/vendor/agent/MODEL_C4_V4/assistant.py
 @@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
@@ -147,7 +147,7 @@ index 6c7685b..82ac01f 100644
  import c4_pipeline as c4
  from conversation_state import ConversationState
  from question_understanding import Understanding,sites_in,DATE_RE,parse_changes
-@@ -58,9 +59,16 @@ class Assistant:
+@@ -60,9 +61,16 @@ class Assistant:
  
      def parse(self,message):return self.understanding.parse(message,self.state,self.default_asof)
  
@@ -166,7 +166,7 @@ index 6c7685b..82ac01f 100644
          d={'request':request,'intent':request['intent'],'site':request['site'],
             'asof':request['time']['asof'] or request['time']['observation_date'],
             'question':message,'llm_parse':self.understanding.last_parse}
-@@ -73,7 +81,7 @@ class Assistant:
+@@ -75,7 +83,7 @@ class Assistant:
              elif 'thanks' in request['notices']:text='천만에요. 물환경 정보가 더 필요하면 이어서 질문해 주세요.'
              elif 'smalltalk' in request['notices']:text='질문을 기다리고 있어요. 궁금한 물환경 관측값이나 예측을 말씀해 주세요. 필요한 지점이나 날짜가 빠지면 이어서 여쭤볼게요.'
              elif '지점' in message or message.strip()=='/sites':text=self.sites_text()
@@ -175,7 +175,7 @@ index 6c7685b..82ac01f 100644
              response=Response(text,'control',d)
          elif request['intent']=='out_of_scope':
              self.state.remember(request)
-@@ -92,7 +100,10 @@ class Assistant:
+@@ -94,7 +102,10 @@ class Assistant:
                  if context:text='조건 변경 예측: '+' · '.join(context)+'\n'+text
              response=Response(text,request['status'],d)
          else:
@@ -187,8 +187,50 @@ index 6c7685b..82ac01f 100644
              rec=c4.execute(request,self.index,self.state.last_record,self.show_truth,self.selector,self.executor,answer_writer=self.answer_writer,controller=self.controller)
              self.last_packet=rec['packet'];self.state.remember(request,rec)
              d['record']=rec
+diff --git a/vendor/agent/MODEL_C4_V4/bound_response.py b/vendor/agent/MODEL_C4_V4/bound_response.py
+index 7a67f88..0767a8a 100644
+--- a/vendor/agent/MODEL_C4_V4/bound_response.py
++++ b/vendor/agent/MODEL_C4_V4/bound_response.py
+@@ -3,6 +3,7 @@ import json,re,time,hashlib
+ from copy import deepcopy
+ import jsonschema
+ import config
++import query_runtime as runtime
+ from result_contract import goals
+ from fact_plan import obs_fact,forecast_fact,scenario_fact
+ from manual_actions import management_fact,M
+@@ -124,11 +125,13 @@ def realize(claims,writer,question,audit):
+         if props:
+             prompt='검증된 근거를 바탕으로 사용자에게 전달할 결론을 한국어로 구성하세요. 문장별 허용된 동의 표현 중 문맥상 자연스러운 문장을 완성하고 다른 필수 항목은 유지합니다.'
+             payload=dict(question=question,results=context,expressions={k:v['enum'] for k,v in props.items()})
++            runtime.stage('답변을 작성하고 있습니다')
+             draft,meta=writer(prompt,json.dumps(payload,ensure_ascii=False),schema,config.ANSWER_MAX_TOKENS)
+             a.update(raw_candidate=draft,writer_metadata=meta);jsonschema.validate(draft,schema)
+             for key,line in draft.items():lines[int(key[1:])]=line
+         a.update(candidate=lines,postprocessing=[],validation_details=check(claims,lines))
+         if a['validation_details']:raise ValueError('UNBOUND_CLAIM')
++        runtime.stage('답변 문장과 원문을 대조하고 있습니다')
+         payload=dict(question=question,claims=[dict(text=line,source_ids=[c['goal']['key']]) for line,c in zip(lines,claims)],
+                      sources={c['goal']['key']:dict(fact=c['options'][0],role=c['goal'],evidence=c['proof']) for c in claims})
+         review,meta,_,errors=review_candidate(writer,payload,a['review_attempts'])
+@@ -206,6 +209,7 @@ def single_observation(claims,writer,question,audit):
+         a=dict(errors=[],review_attempts=[],attempt=i+1);audit['attempts'].append(a)
+         payload=dict(question=question,facts=[fact],wordings=c['options'],validation_feedback=feedback)
+         try:
++            runtime.stage('답변을 작성하고 있습니다' if not i else '검증 결과를 반영해 답변을 다시 작성하고 있습니다')
+             value,meta=writer('질문에 간결하게 답하세요. 제시된 근거와 일치하는 문장과 인용 ID를 JSON으로 반환하세요.',json.dumps(payload,ensure_ascii=False),schema,config.ANSWER_MAX_TOKENS)
+             a.update(raw_candidate=value,candidate=value,writer_metadata=meta,postprocessing=[])
+             jsonschema.validate(value,schema)
+@@ -215,6 +219,7 @@ def single_observation(claims,writer,question,audit):
+                 a['postprocessing'].append(dict(kind='separate_source_label',source=oid,label=label))
+             a['validation_details']=check(claims,lines)
+             if a['validation_details']:raise ValueError('UNBOUND_CLAIM')
++            runtime.stage('답변 문장과 원문을 대조하고 있습니다')
+             payload=dict(question=question,claims=[dict(text=raw,source_ids=[oid])],sources={oid:c['proof']})
+             review,_,_,errors=review_candidate(writer,payload,a['review_attempts']);a.update(review=review,errors=errors)
+             if not errors:return lines,'generated'
 diff --git a/vendor/agent/MODEL_C4_V4/c4_pipeline.py b/vendor/agent/MODEL_C4_V4/c4_pipeline.py
-index 66fe217..f4f89a6 100644
+index 27d6174..e2f1109 100644
 --- a/vendor/agent/MODEL_C4_V4/c4_pipeline.py
 +++ b/vendor/agent/MODEL_C4_V4/c4_pipeline.py
 @@ -5,6 +5,7 @@ import time
@@ -205,9 +247,9 @@ index 66fe217..f4f89a6 100644
  
 +@runtime.budgeted_pipeline
  def execute(request,index=None,reference=None,truth=False,selector=structured,executor=None,answer_writer=_DEFAULT_WRITER,controller=_DEFAULT_CONTROLLER):
-     started=time.monotonic();plan=build_plan(request)
-     if plan['decision']!='planned':
-@@ -41,6 +43,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
+     from result_contract import goals
+     requirements=goals(request)
+@@ -43,6 +45,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
      else:
          execution=(executor or Executor(index)).run(plan,request,reference)
      evidence_seconds=time.monotonic()-started
@@ -215,13 +257,13 @@ index 66fe217..f4f89a6 100644
      generated=generate(request,execution,selector)
      from answer_validation import enforce
      generated['final_validation']=enforce(execution,generated)
-@@ -61,13 +64,21 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
+@@ -63,13 +66,21 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
      writer=selector if answer_writer is _DEFAULT_WRITER else answer_writer
      # Final-answer repair already owns the retry budget. Tool control retains its policy.
      apply(record, structured_once if writer is structured else writer)
 +    blocked = runtime.failure()
 +    publication = record.get('answer_generation', {})
-+    if blocked and publication.get('status') != 'generated':
++    if blocked and publication.get('status') not in ('generated','constrained_generation','reviewed_structured'):
 +        publication['reason'] = blocked.kind
 +        if not any(status in ('complete', 'partial') for status in record['task_status'].values()):
 +            raise blocked
@@ -232,14 +274,14 @@ index 66fe217..f4f89a6 100644
          raise ServiceError('GENERATED_ANSWER_VALIDATION_FAILED', '생성 답변 검증 실패: '+', '.join(check['issues']))
      if record['agent_control']['status']=='workflow_fallback' and record.get('answer_generation',{}).get('status')!='failed':
 -        from agent_controller import FALLBACK_NOTICE
--        if FALLBACK_NOTICE not in record['display_text']:record['display_text']+='\n\n'+FALLBACK_NOTICE
+-        if not record.get('answer_text') and FALLBACK_NOTICE not in record['display_text']:record['display_text']+='\n\n'+FALLBACK_NOTICE
 +        from agent_controller import fallback_notice
 +        notice = fallback_notice(record['agent_control'])
-+        if notice not in record['display_text']:record['display_text']+='\n\n'+notice
++        if not record.get('answer_text') and notice not in record['display_text']:record['display_text']+='\n\n'+notice
      record['seconds']['llm']=round(time.monotonic()-started-evidence_seconds,2)
      if truth and 'scenario' not in request['tasks'] and record['evidence'].get('forecast'):
          # Evaluation occurs strictly after answer generation. It never enters the evidence packet.
-@@ -77,6 +88,9 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
+@@ -79,6 +90,9 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
          truth_request['time'].update(observation_date=record['evidence']['forecast']['target_date'],lookup_mode='exact_date')
          o=observation(truth_request)
          record['ground_truth']={'cells_per_mL':o['value']} if o['status']=='ok' else None
@@ -283,7 +325,7 @@ index 6953867..7c1f19e 100644
              from observation_service import run_query
              return run_query(r)
 diff --git a/vendor/agent/MODEL_C4_V4/grounded_response.py b/vendor/agent/MODEL_C4_V4/grounded_response.py
-index e675312..7e71644 100644
+index ae0e294..0d69bfc 100644
 --- a/vendor/agent/MODEL_C4_V4/grounded_response.py
 +++ b/vendor/agent/MODEL_C4_V4/grounded_response.py
 @@ -10,13 +10,15 @@ import re
@@ -303,7 +345,7 @@ index e675312..7e71644 100644
  SCHEMA = {'type':'object','additionalProperties':False,'properties':{
      'paragraphs':{'type':'array','minItems':1,'maxItems':24,'items':{
          'type':'object','additionalProperties':False,'properties':{
-@@ -84,6 +86,33 @@ def quantities(text):
+@@ -87,6 +89,33 @@ def quantities(text):
      return numbers,dates,units
  
  
@@ -337,9 +379,9 @@ index e675312..7e71644 100644
  def make_context(record, view):
      """Only filtered execution evidence; evaluation ground truth is never read."""
      request=record['request'];documents=[]
-@@ -103,6 +132,19 @@ def make_context(record, view):
+@@ -114,6 +143,24 @@ def make_context(record, view):
          primary_docs.update(i for f in facts for i in f['source_ids'] if i.startswith('D'))
-         documents=[d for d in documents if d['id'] in primary_docs]
+         documents=[d for d in documents if d['id'] in primary_docs or d.get('requested_actor_rows')]
      ev=record['evidence']
 +    # Persist the policy used at generation time so replay of historical records
 +    # does not depend on the reviewing machine, interface or accelerator.
@@ -347,17 +389,22 @@ index e675312..7e71644 100644
 +    if snapshot is None:
 +        include_tool_facts = runtime.cpu_web_interface()
 +    else:
-+        recorded_facts = snapshot.get('context', {}).get('facts', [])
++        # Claim-bound answers record a list of claims here, not a paragraph context.
++        recorded = snapshot.get('context')
++        recorded_facts = recorded.get('facts', []) if isinstance(recorded, dict) else []
 +        include_tool_facts = snapshot.get('include_mixed_tool_facts', any(f.get('verbatim_tool_fact') for f in recorded_facts))
 +    if include_tool_facts:
 +        existing = {key for fact in facts for key in fact['source_ids']}
 +        for fact in mixed_source_facts(request, ev):
-+            if fact['source_ids'][0] not in existing:
++            shown = next((f for f in facts if f == fact), None)
++            if shown:
++                shown['verbatim_tool_fact'] = True  # The view already carries this exact tool sentence.
++            elif fact['source_ids'][0] not in existing:
 +                facts.append(dict(fact, verbatim_tool_fact=True))
      forecasts=ev.get('forecasts',[]) or ([ev['forecast']] if ev.get('forecast') else [])
      forecast_results=[]
      from datetime import date
-@@ -256,6 +298,25 @@ def check_and_render(value, context, diagnostics=None):
+@@ -278,6 +325,25 @@ def check_and_render(value, context, diagnostics=None):
      return '\n\n'.join(rendered),list(dict.fromkeys(errors)),[]
  
  
@@ -383,7 +430,7 @@ index e675312..7e71644 100644
  def filter_unsupported_extras(value, context):
      """Remove only identified unsupported extra sentences; never rewrite a fact.
  
-@@ -379,6 +440,8 @@ def apply(record, writer):
+@@ -404,6 +470,8 @@ def apply(record, writer):
      generation = {'mode': 'exaone_grounded_generation', 'status': 'pending', 'attempts': [],
                    'model': config.LLM_MODEL, 'context': context,
                    'validation_scope': 'Source-scoped numeric/date/unit literals, result coverage, citation identity, preserved criteria/disclosures; LLM semantic review is not a proof.'}
@@ -392,7 +439,7 @@ index e675312..7e71644 100644
      record['answer_generation'] = generation
      if writer is None:
          generation['status'] = 'disabled'
-@@ -406,14 +469,25 @@ def apply(record, writer):
+@@ -431,14 +499,25 @@ def apply(record, writer):
              audit = {'attempt': attempt+1}
              try:
                  payload=json.dumps(dict(writer_context,output_instructions=OUTPUT_INSTRUCTIONS,validation_feedback=feedback),ensure_ascii=False,allow_nan=False)
@@ -418,7 +465,7 @@ index e675312..7e71644 100644
                      review_input=make_review_input(context,value)
                      audit['review_attempts']=[]
                      review, review_meta, review_attempts, review_errors = review_candidate(writer,review_input,audit['review_attempts'])
-@@ -461,7 +535,7 @@ def apply(record, writer):
+@@ -486,7 +565,7 @@ def apply(record, writer):
                                   recovered_candidate=recover_paragraphs(exc.raw_output),incomplete=True)
                  feedback = '\n이전 출력이 유효하지 않았다. 검증된 facts와 JSON 형식을 지켜라.'
                  # A dead transport should not produce multiple long waits.
@@ -502,7 +549,7 @@ index 12abeac..44e073e 100644
 -        raise IncompleteOutput('구조화 출력 검증 실패: '+str(exc)[:400],raw,meta) from exc
 +        raise IncompleteOutput('구조화 출력 검증 실패: '+str(exc)[:400],raw,meta,interrupted=False) from exc
 diff --git a/vendor/agent/MODEL_C4_V4/presentation.py b/vendor/agent/MODEL_C4_V4/presentation.py
-index e67323c..e55e915 100644
+index 2d3b081..147163d 100644
 --- a/vendor/agent/MODEL_C4_V4/presentation.py
 +++ b/vendor/agent/MODEL_C4_V4/presentation.py
 @@ -3,8 +3,10 @@ import json,re
@@ -516,7 +563,7 @@ index e67323c..e55e915 100644
  
  def plain(text):
      text=re.sub(r'\*\*(.*?)\*\*',r'\1',str(text))
-@@ -50,13 +52,13 @@ def observation_lines(request,ev):
+@@ -51,13 +53,13 @@ def observation_lines(request,ev):
              table.append(f"| {stat['name']} | {VARIABLES[stat['variable']][0]} | {stat['period']} | {labels[stat['aggregate']]} | {value} | {stat['n_valid']} | [{stat['id']}] |")
          lines.append('\n'.join(table))
          if any(x['aggregate']=='mean' for x in result['summaries']):lines.append('평균은 소수점 여섯째 자리까지 반올림해 표시했습니다. 계산은 반올림 전 원본값을 사용했습니다.')
@@ -532,7 +579,7 @@ index e67323c..e55e915 100644
              return lines
          for o in selected:
              if o['status']=='ok':lines.append(f"{site_name(o['site'])}의 {o['date']} {VARIABLES[o['variable']][0]} 관측값은 {number(o['value'])} {o['unit']}입니다. [{o['id']}]")
-@@ -83,8 +85,8 @@ def material_notices(request,record):
+@@ -91,8 +93,8 @@ def material_notices(request,record):
      """These disclosures must survive collapsing the evidence and technical details."""
      ev=record['evidence'];lines=[];obs=ev.get('observation_result') or {}
      if record.get('agent_control',{}).get('status')=='workflow_fallback':
@@ -543,7 +590,7 @@ index e67323c..e55e915 100644
      from parsed_retrieval import notices as parsed_notices
      lines.extend(parsed_notices(ev.get('documents',[])))
      lines.extend(obs.get('warnings',[]));lines.extend(f['message'] for f in obs.get('failures',[]))
-@@ -105,9 +107,9 @@ def material_notices(request,record):
+@@ -113,9 +115,9 @@ def material_notices(request,record):
          lines.append('연구용 잠정 예측입니다. 예보 발행시각은 자료에서 확인되지 않았습니다.')
      for f in forecasts:
          if f.get('history_policy')=='training_replay':lines.append('학습 기간 재현 실험 모드입니다. 독립적인 과거 예측·성능 평가로 사용하지 않습니다.')
@@ -555,7 +602,7 @@ index e67323c..e55e915 100644
      if ev.get('scenario_forecast') or ev.get('scenario_result'):
          lines.append('조건 변경 결과는 모델 민감도 실험이며 실제 환경의 인과효과를 뜻하지 않습니다.')
          lines.append('차이·변화율은 반올림 전 예측값으로 계산합니다. 표시값은 각각 반올림하므로 화면의 예측값끼리 뺀 값과 다를 수 있습니다.')
-@@ -122,7 +124,7 @@ def material_notices(request,record):
+@@ -130,7 +132,7 @@ def material_notices(request,record):
          if missing:lines.append(plain(missing).replace('document_general','관련 관리문서'))
      for fail in json.loads(record['packet']).get('failures',[]):lines.append(fail.get('message') or fail['code'])
      for c in (ev.get('observation_analysis') or {}).get('coverage',[]):
@@ -564,10 +611,10 @@ index e67323c..e55e915 100644
      lines.extend(request.get('notices',[]))
      if any(s!='complete' for s in record.get('task_status',{}).values()):
          labels={'observation':'조회','forecast':'예측','scenario':'시나리오','management':'관리·문서'}
-@@ -201,9 +203,9 @@ def sections(request,record,*,use_generated=True):
+@@ -222,9 +224,9 @@ def sections(request,record,*,use_generated=True):
      if not answer:answer=['요청한 조건에 답할 유효 근거를 확보하지 못했습니다.']
      notices=material_notices(request,record)
-     if len(answer)>12 and request['tasks']==['observation']:
+     if len(answer)>12 and request['tasks']==['observation'] and not record.get('claim_map'):
 -        notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 /근거에서 확인하세요.');answer=answer[:12]
 +        notices.append(f'답변 항목 {len(answer)}개 중 앞의 12개를 표시했습니다. 전체 항목과 근거는 {EVIDENCE_LINK}에서 확인하세요.');answer=answer[:12]
      sources=unique(sources)
@@ -576,22 +623,23 @@ index e67323c..e55e915 100644
      if use_generated and record.get('answer_generation',{}).get('status')=='generated':
          answer=[record['grounded_answer']]
      if use_generated and record.get('answer_generation',{}).get('status') in ('unverified','partial_response','evidence_only'):
-@@ -245,7 +247,8 @@ def build(response):
+@@ -287,7 +289,8 @@ def build(response):
      if view['criteria']:blocks.append('['+title+']\n'+'\n'.join(view['criteria']))
      if view['notices']:blocks.append('[주의·자료 한계]\n'+'\n'.join('- '+plain(x) for x in view['notices']))
      blocks.append('[출처]\n'+'\n'.join(view['sources'] or ['사용 가능한 원본 근거 없음']))
 -    blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
 +    if not runtime.web_interface():
 +        blocks.append('상세 관측값·계산·문서 원문: "/근거" 입력')
-     return {'text':RULE+'\n'+'\n\n'.join(blocks)+'\n'+RULE,'sections':view,'validation':check}
- 
- def evidence_text(response):
-@@ -276,7 +279,9 @@ def evidence_text(response):
+     screen=RULE+'\n'+'\n\n'.join(blocks)+'\n'+RULE
+     restored=re.split(r'\n\n\[(?:조회 기준|적용 기준|주의·자료 한계|출처)\]\n',screen.split(']\n',1)[1])[0]
+     if not body or restored!=body:raise ValueError('BODY_RENDER_CHANGED')
+@@ -324,7 +327,10 @@ def evidence_text(response):
      for f in forecasts:
          inputs=[f"{row['date']} · {column}: {number(value)}" for row in f.get('encoder_input_values',[]) for column,value in row['values'].items()]
          if inputs:lines.append(f"[실제 모델 입력 {f['id']}]\n"+'\n'.join(inputs))
 -    lines.append('[전체 검증 답변]\n'+response.text)
-+    incomplete = record.get('answer_generation', {}).get('status') in ('partial_response', 'unverified', 'evidence_only', 'failed')
++    incomplete = record.get('answer_generation', {}).get('status') in ('partial_response', 'unverified', 'evidence_only', 'failed',
++                                                                       'verified_structured', 'binding_incomplete')
 +    heading = '[전체 답변]' if incomplete else '[전체 검증 답변]'
 +    lines.append(heading+'\n'+response.text)
      if record.get('template_answer'):

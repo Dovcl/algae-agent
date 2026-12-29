@@ -13,7 +13,7 @@ PATTERNS={
  'change':r'증감|증가(?:폭|량)|감소(?:폭|량)|얼마나.*(?:증가|감소|늘|줄)|얼마.*(?:달라|변했)|변화량',
  'trend':r'추세|흐름|오르내|변화\s*(?:경향|추이)|어떻게\s*변화|어떻게\s*변했|어떤\s*변화|변화.*나타',
  'extrema':r'가장\s*(?:높|낮)|최대|최소|최댓|최솟|최고|최저',
- 'site_difference':r'얼마나\s*차이|차이(?:는|를|가)|두\s*지점.*비교',
+ 'site_difference':r'(?:어느|어디|누가|어떤).{0,18}(?:높|낮|많|적|크|큰)|얼마나\s*(?:더\s*)?(?:높|낮|많|적|큰|크)|얼마나\s*차이|차이(?:는|를|가)|두\s*지점.*비교',
  'rank':r'상위\s*\d+|높은\s*\d+|높은\s*(?:다섯|세)|순위|가장\s*빠르게.*지점',
  'cadence':r'몇\s*차례|측정\s*간격|관측\s*간격|측정.*몇\s*회',
  'freshness':r'며칠\s*전|얼마나\s*최신|경과\s*일|최신성',
@@ -116,6 +116,9 @@ def prepare(text,q,r,classifier,clock,default_asof=None,prior=None):
         except (ValueError,TypeError,KeyError,OSError,TimeoutError,jsonschema.ValidationError) as exc:
             source='rules_after_semantic_failure';meta={**meta,'operation_plan_error':str(exc)[:500]}
     ops=list(dict.fromkeys(x['operation'] for x in required));assumptions=[]
+    if q['mode']=='exact' and len(q['sites'])==2 and re.search('차이|비교|얼마나.*더',text) and not re.search('기간|순위|추세',text):
+        if 'site_difference' not in ops:
+            ops.append('site_difference');required.append({'operation':'site_difference','quote':text})
     if 'site_difference' in ops and len(q['sites'])<2:
         required=[{'operation':'change','quote':x['quote']} if x['operation']=='site_difference' else x for x in required]
         ops=list(dict.fromkeys(x['operation'] for x in required))

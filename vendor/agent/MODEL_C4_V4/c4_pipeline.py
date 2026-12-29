@@ -33,6 +33,8 @@ def write_log(record):
 
 @runtime.budgeted_pipeline
 def execute(request,index=None,reference=None,truth=False,selector=structured,executor=None,answer_writer=_DEFAULT_WRITER,controller=_DEFAULT_CONTROLLER):
+    from result_contract import goals
+    requirements=goals(request)
     started=time.monotonic();plan=build_plan(request)
     if plan['decision']!='planned':
         raise ValueError('실행할 수 없는 요청: '+'; '.join(i['message'] for i in plan['issues']))
@@ -52,7 +54,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
         generated['display_text']+='\n\n관리 답변은 관련성 확인이 충분하지 않아 부분 완료로 기록했습니다.'
         generated['answer']['answer']=generated['display_text']
     packet=json.dumps(execution['packet'],ensure_ascii=False,allow_nan=False,default=str)
-    record={'engine_version':'4.5','request_id':request['request_id'],'time':datetime.now(ZoneInfo('Asia/Seoul')).isoformat(),
+    record={'engine_version':'4.7.5','requirements':requirements,'request_id':request['request_id'],'time':datetime.now(ZoneInfo('Asia/Seoul')).isoformat(),
             'condition':'C4_V4','site':request['site'],'asof':request['time']['asof'] or request['time']['observation_date'],
             'question':request['original_text'],'request':request,'plan':plan,'execution':execution['nodes'],
             'task_status':execution['task_status'],'packet':packet,'evidence':execution['packet']['evidence'],
@@ -66,7 +68,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
     apply(record, structured_once if writer is structured else writer)
     blocked = runtime.failure()
     publication = record.get('answer_generation', {})
-    if blocked and publication.get('status') != 'generated':
+    if blocked and publication.get('status') not in ('generated','constrained_generation','reviewed_structured'):
         publication['reason'] = blocked.kind
         if not any(status in ('complete', 'partial') for status in record['task_status'].values()):
             raise blocked
@@ -78,7 +80,7 @@ def execute(request,index=None,reference=None,truth=False,selector=structured,ex
     if record['agent_control']['status']=='workflow_fallback' and record.get('answer_generation',{}).get('status')!='failed':
         from agent_controller import fallback_notice
         notice = fallback_notice(record['agent_control'])
-        if notice not in record['display_text']:record['display_text']+='\n\n'+notice
+        if not record.get('answer_text') and notice not in record['display_text']:record['display_text']+='\n\n'+notice
     record['seconds']['llm']=round(time.monotonic()-started-evidence_seconds,2)
     if truth and 'scenario' not in request['tasks'] and record['evidence'].get('forecast'):
         # Evaluation occurs strictly after answer generation. It never enters the evidence packet.

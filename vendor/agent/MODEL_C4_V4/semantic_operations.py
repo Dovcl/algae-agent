@@ -21,6 +21,7 @@ def propose(request,classifier):
     if not classifier or not q or request['status']!='ready':return None
     if q.get('comparison',{}).get('operations'):return None
     text=request['original_text']
+    if re.search(r'(?:기존|기본|변경 전|기준 조건).{0,16}(?:대비|보다|차이|비교)',text) and not re.search(r'어느|유리|좋은|순위|조건 간|대안 간',text):return None
     if not re.search(r'어느|차이|쪽|큰|작은|많|적|유리|좋은',text):return None
     before=deepcopy(q)
     def reject(reason):

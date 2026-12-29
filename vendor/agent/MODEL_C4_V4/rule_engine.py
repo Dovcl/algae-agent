@@ -58,10 +58,12 @@ def sequence_explanation(rule):
         conclusion='같은 단계의 연속 2회 조건이 확인되지 않았습니다. 마지막 값 하나의 수치 구간만으로 새 경보 발령·상향·하향·해제를 확정할 수 없습니다.'
     else:
         band=s['last_bands'][-1]
-        if band=='관심 기준 미만':conclusion='제시한 연속 2회의 값은 모두 해제 수치 조건에 해당합니다. 현재 발령 상태와 공식 측정 조건을 확인한 뒤 해제를 검토할 수 있습니다.'
+        if band=='관심 기준 미만' and s.get('current_stage')=='없음':
+            conclusion='현재 발령된 경보가 없다는 조건이므로 해제할 경보가 없고 제시한 두 값은 모두 관심 기준 미만입니다.'
+        elif band=='관심 기준 미만':conclusion='제시한 연속 2회의 값은 모두 해제 수치 조건에 해당합니다. 현재 발령 상태와 공식 측정 조건을 확인한 뒤 해제를 검토할 수 있습니다.'
         else:
             order={'관심':1,'경계':2,'조류대발생':3};old=s.get('current_stage')
-            direction='하향' if old and order.get(old,0)>order[band] else '상향' if old and order.get(old,0)<order[band] else '발령 또는 유지'
+            direction='신규 발령' if old=='없음' else '하향' if old and order.get(old,0)>order[band] else '상향' if old and order.get(old,0)<order[band] else '발령 또는 유지'
             conclusion=f"제시한 연속 2회의 값은 모두 ‘{band}’ 수치 구간에 해당하므로, 공식 측정 조건이 충족된다는 가정에서 해당 단계의 {direction}을 검토할 수 있습니다."
     return [(prefix+conclusion+' 실제 발령 이력을 확인하거나 발령을 결정한 답변은 아닙니다. [R1]').replace('[R1]',f"[{rule['id']}]")]
 

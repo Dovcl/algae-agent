@@ -3,7 +3,7 @@ from pathlib import Path
 import json as _json
 
 MODEL_DIR = Path(__file__).resolve().parent
-ROOT = MODEL_DIR.parent
+ROOT = MODEL_DIR.parent.parent
 
 DATA_DIR = ROOT / "DATA"                      # weekly site CSVs ({river}/{site}_{river.lower()}_total.csv)
 PICKLE_DIR = ROOT / "selected pickle"         # {river}/{site}_final/*.pt

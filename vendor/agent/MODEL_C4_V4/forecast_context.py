@@ -2,6 +2,29 @@
 import re
 
 
+def comparison_role(text):
+    from question_understanding import DATE_RE
+    from datetime import date
+    observed=r'\s*(?:의|에|당일)?\s*(?:유해남조류\s*)?(?:세포수\s*)?(?:실측|관측|측정)'
+    for m in DATE_RE.finditer(text):
+        if re.match(observed,text[m.end():]):
+            try:return date(*map(int,m.groups())).isoformat()
+            except ValueError:continue
+    year=DATE_RE.search(text)
+    if year:
+        for m in re.finditer(r'(\d{1,2})\s*월\s*(\d{1,2})\s*일',text):
+            if re.match(observed,text[m.end():]):
+                try:return date(int(year[1]),int(m[1]),int(m[2])).isoformat()
+                except ValueError:continue
+    if re.search(r'(?:대상일|예측일|목표일|대상\s*날짜|7\s*일\s*후)'+observed,text):return 'target'
+    return 'asof'
+
+
+def comparison_day(q,asof,target):
+    role=q.get('comparison_date','asof')
+    return {'target':target,'asof':asof}.get(role,role)
+
+
 def annotate(request,text):
     from observation_understanding import site_mentions,variable_names
     from observation_catalog import registry

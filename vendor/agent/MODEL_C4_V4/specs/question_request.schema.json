@@ -181,8 +181,10 @@
           "minimum": 1,
           "maximum": 100
         },
+        "reported_predictions": {"type":"array","items":{"type":"string"}},
         "current_stage": {
           "enum": [
+            "없음",
             "관심",
             "경계",
             "조류대발생"
@@ -939,6 +941,7 @@
               ],
               "additionalProperties": false
             },
+            "comparison_date": {"type":"string","pattern":"^(asof|target|[0-9]{4}-[0-9]{2}-[0-9]{2})$"},
             "compare_observation": {
               "type": "boolean"
             },

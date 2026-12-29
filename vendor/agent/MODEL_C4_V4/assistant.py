@@ -37,6 +37,8 @@ class Response:
     data:dict=field(default_factory=dict)
 
     @property
+    def answer_text(self):return self.data.get('presentation',{}).get('answer_text',self.text)
+    @property
     def screen_text(self):return self.data.get('presentation',{}).get('text',self.text)
 
 class Assistant:
@@ -107,7 +109,9 @@ class Assistant:
             rec=c4.execute(request,self.index,self.state.last_record,self.show_truth,self.selector,self.executor,answer_writer=self.answer_writer,controller=self.controller)
             self.last_packet=rec['packet'];self.state.remember(request,rec)
             d['record']=rec
-            response=Response(rec['display_text'],request['intent'],d)
+            # Preserve the explicit no-writer programmatic diagnostics channel.
+            diagnostic=rec.get('template_answer',{}).get('display_text') if self.selector is None and self.answer_writer is c4._DEFAULT_WRITER else None
+            response=Response(diagnostic or rec['display_text'],request['intent'],d)
         from presentation import build
         response.data['presentation']=build(response)
         self.last_response=response

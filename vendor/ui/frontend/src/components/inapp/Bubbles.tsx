@@ -153,6 +153,17 @@ function ChartBubble({ chart, onChart }: { chart: Chart; onChart: () => void }) 
   )
 }
 
+/** 같은 문서·쪽을 가리키는 출처 줄은 근거 ID만 모아 한 줄로 보인다. 글자는 그대로 둔다. */
+function mergeSources(lines: string[]) {
+  const ids = new Map<string, string>()
+  for (const line of lines) {
+    const m = line.match(/^((?:\[[A-Z]\d+\])+)\s*(.+)$/s)
+    const text = m ? m[2] : line
+    ids.set(text, (ids.get(text) ?? '') + (m ? m[1] : ''))
+  }
+  return [...ids].map(([text, id]) => (id ? `${id} ${text}` : text))
+}
+
 export function AnswerBubble({ response, onChart, onEvidence, onRetry, busy }: {
   response: EngineResponse; onChart: () => void; onEvidence: () => void; onRetry: () => void; busy: boolean
 }) {
@@ -165,7 +176,15 @@ export function AnswerBubble({ response, onChart, onEvidence, onRetry, busy }: {
       : null
   const wide = !!response.chart || !!s?.answer.some((l) => splitBlocks(l).some((b) => b.kind === 'table'))
   const at = Date.parse(response.created_at)
-  const sources = s?.sources ?? []
+  // 관리지침은 그래프·판정을 먼저 보이고 바로 아래에서 조치와 출처를 읽게 한다.
+  const guide = response.chart?.kind === 'guidance'
+  const sources = guide ? mergeSources(s?.sources ?? []) : (s?.sources ?? [])
+  const chart = response.chart && <ChartBubble chart={response.chart} onChart={onChart} />
+  const notices = s?.notices.map((line, i) => (
+    <p key={i} className="inapp-notice">
+      <RichText text={line} />
+    </p>
+  ))
 
   return (
     <article className={`inapp-bubble is-bot ${wide ? 'is-wide' : ''}`} aria-label="엔진 답변">
@@ -178,15 +197,22 @@ export function AnswerBubble({ response, onChart, onEvidence, onRetry, busy }: {
       {generationReason(response) && <p className="inapp-notice">{generationReason(response)}</p>}
       {s ? (
         <>
+          {guide && chart}
           {s.answer.map((line, i) => (
             <Line key={i} text={line} />
           ))}
-          {response.chart && <ChartBubble chart={response.chart} onChart={onChart} />}
-          {s.notices.map((line, i) => (
-            <p key={i} className="inapp-notice">
-              <RichText text={line} />
-            </p>
-          ))}
+          {!guide && chart}
+          {guide && sources.length > 0 && (
+            <div className="inapp-guide-src">
+              <strong>근거</strong>
+              {sources.map((line, i) => (
+                <p key={i}>
+                  <RichText text={line} />
+                </p>
+              ))}
+            </div>
+          )}
+          {notices}
         </>
       ) : (
         <Plain response={response} />
@@ -197,7 +223,7 @@ export function AnswerBubble({ response, onChart, onEvidence, onRetry, busy }: {
         <button type="button" className="inapp-retry" disabled={busy} onClick={onRetry}>다시 시도</button>
       </>}
       <div className="inapp-meta">
-        {sources.length > 0 && (
+        {!guide && sources.length > 0 && (
           <span className="inapp-meta-src">
             출처 <RichText text={sources.join(' · ')} />
           </span>

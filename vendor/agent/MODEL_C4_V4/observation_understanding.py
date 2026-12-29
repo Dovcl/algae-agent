@@ -36,21 +36,26 @@ def month_range(y,m):return date(y,m,1).isoformat(),date(y,m,calendar.monthrange
 
 def temporal(text,q,clock,r,record=None):
     from question_understanding import DATE_RE
-    values=[];masked=text
-    for m in DATE_RE.finditer(text):
-        try:values.append(date(*map(int,m.groups())).isoformat())
-        except ValueError:issue(r,'INVALID_DATE','/observation_query','존재하지 않는 날짜입니다. 날짜를 다시 알려주세요.')
-    masked=DATE_RE.sub(' ',text)
+    values=[]
     anchor=(q['dates'][-1] if q['dates'] else q['end'] or q['start'])
     years={x['date'][:4] for x in (record or {}).get('evidence',{}).get('observations',[]) if x.get('date')}
-    inherited_year=int(anchor[:4]) if anchor else int(next(iter(years))) if len(years)==1 else None
-    partial=list(re.finditer(r'(?<!\d)(\d{1,2})\s*월\s*(\d{1,2})\s*일',masked))
-    for m in partial:
-        year=int(values[0][:4]) if values else inherited_year
-        if year is None:issue(r,'MISSING_YEAR','/observation_query','몇 년의 날짜인지 알려주세요.');continue
-        try:values.append(date(year,int(m[1]),int(m[2])).isoformat())
+    year=int(anchor[:4]) if anchor else int(next(iter(years))) if len(years)==1 else None
+    inherited_year=year
+    token=re.compile(DATE_RE.pattern+r'|(?<!\d)(\d{1,2})\s*월\s*(\d{1,2})\s*일|(?<!\d)(\d{1,2})\s*일(?!\s*(?:후|전|뒤|간))')
+    month=None;last=None;range_join=False
+    for m in token.finditer(text):
+        gap=text[last:m.start()].strip() if last is not None else ''
+        if m[6] and (month is None or not re.fullmatch(r'과|와|및|,|·|~|부터|에서|그리고|랑|하고',gap)):continue
+        if m[1]:year,month,day=map(int,m.groups()[:3])
+        else:
+            if year is None:issue(r,'MISSING_YEAR','/observation_query','몇 년의 날짜인지 알려주세요.');continue
+            if m[4]:month=int(m[4])
+            day=int(m[5] or m[6])
+            if not DATE_RE.search(text):r['notices'].append(f'생략한 연도는 이전 조회의 {year}년으로 해석했습니다.')
+        try:values.append(date(year,month,day).isoformat())
         except ValueError:issue(r,'INVALID_DATE','/observation_query','존재하지 않는 날짜입니다.')
-        if not DATE_RE.search(text):r['notices'].append(f'생략한 연도는 이전 조회의 {year}년으로 해석했습니다.')
+        if gap in ('부터','~','에서','–','-'):range_join=True
+        last=m.end()
     values=list(dict.fromkeys(values));span=None
     month_move=re.search(r'(?:그\s*)?(다음|이전|전|직전)\s*달',text)
     day_move=re.search(r'(?:그\s*)?(다음|이전|전|직전)\s*(주|날)(?!짜)',text)
@@ -121,7 +126,7 @@ def temporal(text,q,clock,r,record=None):
     elif span:
         q.update(mode='range',dates=[],start=span[0],end=span[1])
     elif values:
-        if len(values)>1 and re.search(r'부터|까지|~|사이|에서',text):q.update(mode='range',dates=[],start=values[0],end=values[-1])
+        if len(values)>1 and (range_join or re.match(r'\s*까지',text[last:])):q.update(mode='range',dates=[],start=values[0],end=values[-1])
         else:q.update(mode='exact',dates=values,start=None,end=None)
     if r['issues'] and any(i['code'] in ('INVALID_DATE','MISSING_YEAR') for i in r['issues']):q.update(dates=[],start=None,end=None)
     return bool(values or span or latest)
